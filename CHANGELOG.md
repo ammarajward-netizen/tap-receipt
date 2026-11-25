@@ -1,0 +1,247 @@
+# Changelog
+
+Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
+Each release bumps `VERSION` in `src/version.js`.
+
+## 1.33.0 (2026-11-26)
+- New `tools/` folder with three Mac scripts (nothing changes in the running app):
+  - `setup.sh` sets up a new shop in one go: installs missing tools, signs in to GitHub and Cloudflare, copies the app from the source repo (`stable` branch), writes that shop's own `wrangler.jsonc` and `config.json`, creates a private GitHub repo, deploys, and asks for the admin password and Square token with hidden input.
+  - `update.sh` updates a shop to the latest approved version. It never touches `wrangler.jsonc`, `config.json` or secrets.
+  - `publish.sh` (owner only) copies the app, without any shop files, to the private source repo and moves `stable` when you say so.
+- Shops made by `setup.sh` get the Worker address turned on automatically (`workers_dev`).
+
+## 1.32.0 (2026-11-26)
+- Home now has a "Next step" card while a shop is still being set up. In plain words it names the first thing not done yet (add the Square token, register the webhook with one click, make a small sale, name the shop, name the registers, try a receipt, write the NFC cards) and gives a button for it. It disappears after "Go live". Home now runs the setup check by itself while setup is unfinished.
+
+## 1.31.1 (2026-11-25)
+- "Create the webhook for me" now also appears when Square has no subscription for this address even though a key is saved (for example after switching to a token from another Square app). Pressing it makes a new subscription and replaces the saved key.
+
+## 1.31.0 (2026-11-25)
+- New button "Create the webhook for me" (Home checklist and Setup wizard). With the SQUARE_ACCESS_TOKEN secret in place, it registers this app's address in Square (event payment.updated) and saves the signature key inside the app, so you no longer copy the key from Square into Cloudflare. If the webhook already exists it asks Square for a fresh key. A SQUARE_WEBHOOK_SIGNATURE_KEY secret, when present, still takes priority and is never changed.
+
+## 1.30.0 (2026-11-25)
+- Setup is shorter: the app now works out its own webhook address, so you no longer have to edit `SQUARE_NOTIFICATION_URL` in `wrangler.jsonc` and redeploy. Use `<your address>/webhook` in Square. Shops that already have `SQUARE_NOTIFICATION_URL` set keep working unchanged (it is used when present). The admin checklist text was updated to match.
+
+## 1.29.1 (2026-11-22)
+- Refunds: when Square does not send a refund number with the payment (seen on a cash refund), the refund reason and date are now taken from the sale's order record, so the "Reason: ... · date" line still shows. Nothing changes for refunds that already worked.
+
+## 1.29.0 (2026-11-22)
+- New optional "Chat with us on WhatsApp" button on the receipt page (Settings → WhatsApp message → tick the box; off by default). It opens the WhatsApp app straight to the shop's number from Design → Brand (no ready-made message); if the app doesn't open, the wa.me web link opens instead. Numbers starting with 0 get the country code added.
+
+## 1.28.5 (2026-11-18)
+- QR codes: the Copy link / SVG / PNG buttons no longer spill out of the card; they wrap, are centred and all look the same.
+
+## 1.28.4 (2026-11-18)
+- QR codes: new PNG button next to SVG. It downloads a large (1600 px) PNG with a transparent background, ready to place on any design. (Dark modules on a dark background will not scan, so use it on light backgrounds.)
+
+## 1.28.3 (2026-11-17)
+- Refunds: the receipt page, the saved image and the PDF now show the refund reason and date (for example "Reason: Cancelled Order · 14 Nov 2026, 22:25"), the same as Square's own refund receipt. Taken from Square's refund record when the refund arrives.
+
+## 1.28.2 (2026-11-17)
+- PDF on iPad / Safari: another attempt at the blank second page. One-page PDFs now print with no page margin and a plain block layout (the page margins are only used by multi-page PDFs).
+- iPhone / iPad no longer turns the shop's phone number in the PDF into a blue underlined link.
+
+## 1.28.1 (2026-11-17)
+- Refunds: in the PDF the "Refunded" line now sits under the Total (it was above it, which looked wrong), in red. A fully refunded sale also gets a red REFUNDED stamp at the top of the receipt, the saved picture and the PDF. A partial refund only shows the refund line.
+- PDF: guards against a blank extra page when printing from Safari / iPad (single-page PDFs can no longer run past the page; nothing else is printed after the receipt).
+
+## 1.28.0 (2026-11-17)
+- Sales page: the WhatsApp button now opens the WhatsApp app directly (whatsapp://send) instead of the web page (wa.me). Same message template; the text is URL-encoded; the number is turned into digits only with a leading 0 replaced by the country code (94 by default).
+- Sales page: the number box opens the number keypad, shows the country code (+94) as a fixed prefix, only accepts digits, and allows 10 digits with a leading 0 or 9 without. The WhatsApp button stays off until the number is complete.
+- Sales page on iPad (landscape): the Items / Branch / Payment column titles no longer overlap. Branch and Payment are hidden at that width; the Branch filter at the top still works.
+
+## 1.27.4 (2026-11-17)
+- PDF: on long sales every page now fills top to bottom. The rows on each page are spaced out automatically (more space when there are fewer rows, less when there are more), instead of leaving a big empty gap at the bottom of page 1.
+
+## 1.27.3 (2026-11-16)
+- PDF: long sales are now split evenly over pages instead of being cut wherever the page ends. Till slip: up to 22 items on one page; 44 items = 22 + 22; 66 = 22 + 22 + 22. Clean and Brand header split the same way with their own limits.
+- The total, return policy, custom text and tagline always stay together at the end, never split across pages.
+- Text keeps a readable size (no more tiny print for long sales). Pages after the first get a proper top and bottom margin.
+
+## 1.27.2 (2026-11-16)
+- "Save to photos": the saved picture now has a roomy margin (12% of the width) around the receipt, so text is not close to the edge of the phone screen.
+
+## 1.27.1 (2026-11-16)
+- Till slip PDF: shrinks automatically for longer sales, so about 34 items with the return policy still fit on one page (was spilling a few lines onto page 2 from about 13).
+- Admin: dropdowns redrawn (even padding, chevron 14px from the edge, same height as the other fields).
+- Admin: Settings page title no longer sits on top of the first column; both columns start on the same line.
+
+## 1.27.0 (2026-11-16)
+- New "Test sale" tab in Admin: your real Square items (with search), a cart with quantities, discount / tax % / tip, and "Checkout & open receipt". It makes a test receipt only, nothing is charged. A custom item can be added if Square has none. Needs test mode on.
+- New admin call for the Square item list (cached 10 minutes).
+
+## 1.26.7 (2026-11-16)
+- Brand header PDF: with many items the list now sits under the card, so nothing is cut at the page break. Rows never split across pages.
+
+## 1.26.6 (2026-11-16)
+- Fixed: "Save to photos" joined the words of the heading ("Yourreceipt"). Words are now spaced explicitly in the saved picture.
+
+## 1.26.5 (2026-11-16)
+- "Save to photos" now includes the return policy and custom text (when switched on) at the bottom of the saved picture.
+
+## 1.26.4 (2026-11-16)
+- Fixed: the Till slip PDF still ran to a second page with a long return policy. It is now more compact and stays on one page (tested with A4 and Letter).
+- Fixed: "Save to photos" could squash the heading ("Yourreceipt"). It now waits for the fonts to load before taking the picture.
+
+## 1.26.3 (2026-11-16)
+- Fixed: the Till slip PDF spilled onto a second page. It now stays on one page.
+- Fixed: the PDF tab in the admin preview showed unstyled text. It now shows the real layout.
+
+## 1.26.2 (2026-11-16)
+- Test receipts (and the demo receipt) with no branch now also show the return policy, custom text and socials from your first Square branch.
+
+## 1.26.1 (2026-11-16)
+- The admin preview now matches the real receipt exactly, including return policy, custom text and social links pulled from Square (it uses the same code as the live receipt).
+- New "PDF" tab in the preview shows the PDF page, with the policy and custom text.
+
+## 1.26.0 (2026-11-16)
+- PDF redesigned. Admin > Design > "PDF layout" now has three layouts: Clean (dark total band), Till slip (fills the whole page) and Brand colour header. The PDF uses the shop logo, name, address, phone, website, return policy and custom text from Square when switched on.
+- Sales page has a Light / Dark / Auto button (bottom of the sidebar, top right on phones). It remembers your choice on that device.
+
+## 1.25.1 (2026-11-16)
+- Fixed: the Sales page showed a leftover old sidebar with giant icons below the table. Removed.
+
+## 1.25.0 (2026-11-16)
+- Sales page redone to match Square's item list closely (measured from your recording): grey sidebar with the shop name and menu, white page, round search box, outlined filter chips that show "Date  Last 7 days", a compact table with a bold header line, one line per sale, pale-green Sent / grey Not sent pills, total on the right, then the WhatsApp number box and button. On phones: no sidebar, a two-line row per sale. The private link hides the Admin link.
+- Admin follows the same colours: grey sidebar (shop box on top, medium-weight menu, grey selected row), white pages, light-grey borders, softer outlined fields, Square's pale green and black buttons.
+
+## 1.24.0 (2026-11-15)
+- **Sales page rebuilt like Square's item list**: white page, title, search box and filter chips (date, branch, WhatsApp sent / not sent), a count, and one row per sale (time, total, items, branch and register, payment, WhatsApp number and button, a green "Sent" tag). On phones each sale becomes a compact two-line row.
+- **Admin made quieter** (less clutter): smaller type, lighter weights, one level of boxes, no boxes inside boxes, thin lines, a page title on every tab, compact left sidebar. The duplicate "Sales" link at the bottom of the sidebar is gone (Sales is in the menu).
+
+## 1.23.0 (2026-11-15)
+- **Real SQ Market font** for the admin, the Sales page and the customer receipt's "Square (SQ Market)" font choice (Regular, Medium, Bold). The font files come from Square's open source portal (github.com/square/square.github.io, Apache License 2.0); they are served by the Worker itself (`/fonts/...`), so nothing is loaded from Google. Licence notice: `THIRD-PARTY.md` and `LICENSE-square-fonts.txt`.
+- The Square look preset now uses SQ Market too.
+
+## 1.22.1 (2026-11-15)
+- **Admin now follows the Square Dashboard look**: left sidebar on tablets and computers (bottom bar on phones, as before), light-grey page with white cards, black pill buttons, Inter font. The Sales page matches. It is all in one block of style rules at the end of the admin's style section, so it can be removed to go back to the old look. Nothing else changes.
+
+## 1.22.0 (2026-11-15)
+- **Square look**: new one-click preset in Design (white page, black text and buttons, flat grey cards, Inter font) and a new font choice "Square-style (Inter)". Existing receipts do not change until you press it. Square's own font (SQ Market) is proprietary, so Inter, the closest open font, is used.
+- The **Sales page** now uses the same look (flat grey cards, black text, Inter, underlined links), light and dark.
+
+## 1.21.3 (2026-11-15)
+- The Square return policy and custom text now show **directly under the receipt card** instead of at the very bottom of the page.
+- Withdrew the 1.21.2 "Check what Square sends" button; this release is 1.21.1 plus the placement change only.
+
+## 1.21.1 (2026-11-15)
+- Fix: the return policy and custom receipt text did not appear. Square only returns them from API version 2026-08-19, so the branch lookup now asks for that version (falling back to the old one if Square refuses). The saved copy of branch details from older versions is also refreshed on its own instead of waiting up to an hour.
+
+## 1.21.0 (2026-11-15)
+- Design -> **Show from Square on every receipt**: three switches (all off by default). They take the **return policy**, the **custom receipt text** and the **social links** (Instagram, Facebook, X) live from each branch's Square location, so every branch shows its own. Policy and text appear at the bottom of the receipt. If Square has nothing for a branch, nothing extra is shown and your own social links stay.
+- Update-safe: this release changes only code files. `config.json` and `wrangler.jsonc` are not part of the update zip, so existing setups keep their settings.
+
+## 1.20.1 (2026-11-13)
+- The default Sales home-screen icon is now a plain receipt (no shop-specific picture), so the project can be given to anyone. A PNG/JPEG logo set in the admin still takes priority.
+
+## 1.20.0 (2026-11-13)
+- The Sales page can be opened without a password from a **private link** (Settings -> Sales link). Bookmark it, or on iPad/iPhone use Share -> Add to Home Screen; it opens full screen like an app. Anyone with the link can see sales, names and phones, so keep it to staff devices. The link comes from your ADMIN_TOKEN: changing ADMIN_TOKEN makes a new link and the old one stops working.
+- Home-screen icon: your logo if it is a PNG or JPEG, otherwise a plain receipt picture.
+
+## 1.19.0 (2026-11-13)
+- When a customer signs up from their receipt, that sale is now put under them: their name and phone show on the Sales page (ready for WhatsApp), and, if **Collect real stamps** is on and the signup is added to Square, they get the first stamp for that bill. Once per sale.
+
+## 1.18.0 (2026-11-13)
+- New staff page **/sales** (also a "Sales" button in the admin header). Same sign-in as the admin. Lists every sale, newest first, with search, branch and date filters.
+- Each sale has a **WhatsApp** button: it opens WhatsApp with a ready message and the receipt link; you press Send. Type the number, or it is filled in when a Square customer was attached to the sale. Numbers starting with 0 get the country code (default 94). Sent sales show "sent".
+- Settings -> **WhatsApp message**: change the message ({name}, {shop}, {total}, {link}) and the country code.
+- The customer's name and phone (from Square) are kept for this page only and are never shown on the receipt.
+
+## 1.17.0 (2026-11-12)
+- Own loyalty program, for shops without Square Loyalty. Switch on **Collect real stamps** (Design -> Email signup & loyalty). Every paid order that has a Square customer attached earns one stamp, automatically, even if the customer never taps. A split bill counts once. Optional smallest sale that earns a stamp.
+- The receipt shows the customer's real stamps (or "Give your phone number at the till" when no customer was attached). The receipt never shows name or phone.
+- Customers tab -> **Loyalty**: members with stamps, +1 / -1, **Redeem** (takes the stamps, counts the reward), Remove, and "Add a customer by hand" (finds them in Square by phone or email).
+- New wording labels for the loyalty card (Design -> Wording).
+- Refunds do not take stamps back; use -1 if needed.
+
+## 1.16.1 (2026-11-11)
+- Split payments: when one order is paid in several parts (several people, or one person with two methods such as card + cash), each receipt now shows "Split payment · Share 1 of 3" with every part's method and amount, and marks which part is this receipt. Other people's card digits are never shown. The wording is editable under Design -> Wording. Everything else on the receipt is unchanged.
+
+## 1.16.0 (2026-11-11)
+- Receipt signup now asks for name, email and an optional phone number (each can be switched off under Design -> Email signup). Wording is editable.
+- New switch **Add signups to Square customers** (off by default). People already in Square (same email or phone) are skipped and never changed. Each signup shows Added / Already in Square / Not sent / Failed, with Try again.
+- Only a real receipt can add one customer, so strangers cannot fill your Square list.
+- Customers tab and CSV export show name, phone and Square status.
+- Connect button now also asks Square for customer permissions (accounts connected before this must be reconnected). A Production token already has them.
+- With only one Square account the Connect button and its setup steps fold away under "Need more than one Square account?".
+
+## 1.15.0 (2026-11-09)
+- Several Square accounts in one admin and on one web address. **Connect a Square account** (Locations tab) sends you to Square to approve; repeat for each account. Connections renew themselves.
+- Each account has its own card: business details from Square, last notification, sales, its branches, and rules (own name, counter-sales-only override, pause receipts).
+- One webhook and one signature key cover every connected account. The old `SQUARE_ACCESS_TOKEN` secret keeps working and shows up as one more account.
+- Needs two new secrets for the button: `SQUARE_APP_ID` and `SQUARE_APP_SECRET` (see README).
+- Home warns when an account needs reconnecting. Setup checks list each account.
+
+## 1.14.0 (2026-11-04)
+- Home on desktop: Results and Recent sales sit side by side (phone layout unchanged).
+- Shorter hint text across the admin.
+- Locations: each branch keeps name, link and tagline up front; address, links, promo, social and sections are folded away under "More details".
+- README: new "Environment variables" section and a guide for putting Cloudflare Access in front of `/admin`.
+
+## 1.13.0 (2026-11-03)
+- Home starts with one card that says "All good" or lists what needs fixing, each with a button (rejected Square notifications, no recent sale, stored sales with no register, registers not named yet).
+- Results chart shows every day with labels, taps next to receipts opened. Recent sales show whether each receipt was opened, saved or reviewed.
+- Registers are cards with a QR thumbnail, copy-link and a shortcut to print.
+- Design: the save bar sits under the form, and the live preview can switch between Phone and Desktop width.
+- Customers: search box for signups and feedback.
+
+## 1.12.1 (2026-11-03)
+- Admin laid out for desktop: wider page with two-column cards (Home, Locations, NFC & QR, Customers, Settings); phone layout unchanged.
+
+## 1.12.0 (2026-11-03)
+- Admin panel and sign-in page restyled with the Ledger design system: calm blue accent, hairline cards, system font, automatic dark mode (plus an Appearance setting), floating bottom navigation with icons on phones, icon status marks instead of text glyphs. The customer receipt keeps your shop's own brand colours.
+
+## 1.11.0 (2026-11-03)
+- Admin redesigned to be calmer and more professional: Home, Design, Locations, NFC & QR, Customers, Settings. Long forms are grouped into collapsible sections, and the live preview sits beside Design.
+- First-time setup guide: connect Square (with a live check), your business, reviews, registers, try it with test mode (QR to scan with your phone), then go live. It opens automatically on a fresh install and can be reopened from Settings.
+- Home shows what matters: mode, last sale, results and recent sales. Connection checks live under "Connection details".
+
+## 1.10.0 (2026-11-02)
+- QR codes redesigned: round dots, rounded corner eyes (or sharp ones for maximum scanner compatibility), logo in the middle, business name underneath, in black, brand colour or a gradient. Classic squares still available. Style is saved in the admin.
+- "Save to photos" and "Download PDF" now include your logo and address at the top and leave out the official Square link (the link stays on the page itself).
+
+## 1.9.0 (2026-11-02)
+- Registers show which Square branch they were used at (also in Recent sales and the QR list), and suggested tag names include the branch when you have several.
+- QR codes carry the business logo in the middle (Brand logo, else Square's logo, else a monogram badge) and can be downloaded as SVG to resize freely. Codes with a logo use the strongest error correction so they still scan.
+
+## 1.8.0 (2026-11-02)
+- Tap queue: each sale can be claimed by one tap, oldest first, so two customers at the same register never get each other's receipt.
+  If more than one sale is waiting, the customer confirms the total ("Is this your total?", amount only) before the receipt opens.
+  Tapping again straight away reopens the same receipt. A short wait page covers payments that reach us a few seconds after the tap.
+- Printable QR codes per location/register on the Dashboard, for phones without NFC.
+- Dashboard banner when no sale has arrived for N hours (or Square notifications are being rejected), with an optional phone alert link (e.g. ntfy.sh).
+- Results on the Dashboard: taps, receipts opened, saves/PDF, Google review clicks and signups, per register (no personal data).
+- Page sections can be switched on/off and reordered per location.
+- Wording & language: every customer-facing text can be changed or translated, per location too; date language setting.
+- Automatic deletion of receipts and private feedback after a retention period (default 90 days). Signups are kept until you delete them.
+- Download and restore all settings from the admin.
+
+## 1.7.0 (2026-11-01)
+- Version tracking: shown in the admin header, at `/version`, and in a `generator` meta tag on receipt pages.
+- Currency: proper symbols (Rs, $, £, €) instead of codes like "LKR", and correct amounts for zero-decimal
+  currencies such as JPY (previously 100x too small).
+- Review block: tidier spacing; private feedback button is full width.
+
+## 1.6.0
+- "Match my Square brand": fills details from Square and sets accent/background/text colours from the Square logo.
+- Web orders: stricter detection (Square Online, e-commerce, invoices), a log of what Square sent for ignored orders,
+  and a button to remove older stored web orders.
+
+## 1.5.0
+- Registers card: every register that has taken a sale, one-click "Name it", per-register tap link.
+- Counter sales only: web orders never reach the tap link and are not stored.
+
+## 1.4.0
+- Settings: on/off switches for every section and receipt line, look-and-feel options, live preview.
+
+## 1.3.0
+- Test mode (self-expiring after 48 h), setup check, richer Square data (items, tax, tip, payment method, refunds, loyalty).
+
+## 1.2.0
+- Locations, import from Square, per-location branding, receipt times in the location's timezone.
+
+## 1.1.0
+- Admin panel with sign-in lockout, signups/feedback export.
+
+## 1.0.0
+- Square webhook -> Durable Object -> branded receipt page opened by an NFC tap.

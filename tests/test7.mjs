@@ -1,0 +1,16 @@
+import { call, sale } from './harness.mjs';
+import { writeFileSync } from 'node:fs';
+const ok=(n,c)=>console.log(c?'PASS':'FAIL',n);
+const H={'Content-Type':'application/json','X-Admin':'1'};
+const li=await call('/admin/login',{method:'POST',headers:H,body:JSON.stringify({token:'adm-secret'})});
+const A={...H,Cookie:li.headers.get('Set-Cookie').split(';')[0]};
+await sale('R1','L1',2500);
+const cfg=(await (await call('/admin/api/state',{headers:A})).json()).config;
+cfg.review.googleUrl='https://g.page/r/CRJQulrYlZ4WEBM/review';
+await call('/admin/api/config',{method:'PUT',headers:A,body:JSON.stringify(cfg)});
+const pg=await (await call('/receipt/R1')).text(); writeFileSync('review.html',pg);
+ok('your review link is used as-is', pg.includes('href="https://g.page/r/CRJQulrYlZ4WEBM/review"'));
+ok('Google button opens in a new tab safely', /Leave a Google review/.test(pg) && /target="_blank" rel="noopener"[^>]*>Leave a Google review/.test(pg));
+ok('Google button is not hidden', !/id="gr"[^>]*hidden/.test(pg) && !pg.includes("getElementById('gr')"));
+cfg.review.googleUrl=''; await call('/admin/api/config',{method:'PUT',headers:A,body:JSON.stringify(cfg)});
+ok('no link set -> no dead button', !(await (await call('/receipt/R1')).text()).includes('Leave a Google review'));

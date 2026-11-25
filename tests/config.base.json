@@ -1,0 +1,78 @@
+{
+  "brand": {
+    "name": "Your Shop",
+    "tagline": "Good things, every day.",
+    "bg": "#ffffff",
+    "ink": "#14192b",
+    "accent": "#1b3b34",
+    "logoUrl": ""
+  },
+  "sections": [
+    "receipt",
+    "actions",
+    "send",
+    "loyalty",
+    "review",
+    "promo",
+    "social",
+    "signup",
+    "custom"
+  ],
+  "send": [
+    {
+      "name": "Xero",
+      "url": ""
+    },
+    {
+      "name": "Hubdoc",
+      "url": ""
+    },
+    {
+      "name": "Dext",
+      "url": ""
+    },
+    {
+      "name": "Expensify",
+      "url": "mailto:receipts@expensify.com?subject=Receipt"
+    }
+  ],
+  "loyalty": {
+    "title": "A little thank you.",
+    "reward": "10% off your next shop",
+    "stamps": 5,
+    "have": 0,
+    "enabled": false
+  },
+  "review": {
+    "googleUrl": "https://search.google.com/local/writereview?placeid=YOUR_PLACE_ID",
+    "prompt": "How was your visit?"
+  },
+  "promo": {
+    "title": "Everyday collection",
+    "text": "Thoughtfully chosen for everyday living.",
+    "image": "",
+    "buttonText": "Shop the collection",
+    "url": "https://example.com"
+  },
+  "social": [
+    {
+      "name": "Instagram",
+      "url": "https://instagram.com/yourshop"
+    },
+    {
+      "name": "Facebook",
+      "url": "https://facebook.com/yourshop"
+    },
+    {
+      "name": "TikTok",
+      "url": "https://tiktok.com/@yourshop"
+    }
+  ],
+  "signup": {
+    "title": "Join the list",
+    "text": "New arrivals and offers, straight to your inbox.",
+    "consentText": "I'd like to receive news and offers."
+  },
+  "customHtml": "",
+  "locations": {}
+}

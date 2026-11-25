@@ -1,0 +1,13 @@
+import nodeCrypto from 'node:crypto';
+import { env, call } from './harness.mjs';
+const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n)};
+const mk=(url,b)=>nodeCrypto.createHmac('sha256','k').update(url+b).digest('base64');
+const body=JSON.stringify({type:'payment.updated',data:{object:{payment:{id:'z1',status:'COMPLETED'}}}});
+const post=sig=>call('/webhook',{method:'POST',body,headers:{'x-square-hmacsha256-signature':sig}});
+delete env.SQUARE_NOTIFICATION_URL;
+ok('auto address accepted (no variable)', (await post(mk('https://x.dev/webhook',body))).status!==403);
+ok('wrong address rejected', (await post(mk('https://evil.dev/webhook',body))).status===403);
+ok('wrong key rejected', (await post('abc')).status===403);
+env.SQUARE_NOTIFICATION_URL='https://other.dev/webhook';
+ok('explicit variable still wins', (await post(mk('https://other.dev/webhook',body))).status!==403);
+env.SQUARE_NOTIFICATION_URL='https://x.dev/webhook';

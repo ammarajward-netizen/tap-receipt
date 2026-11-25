@@ -1,0 +1,31 @@
+import nodeCrypto from 'node:crypto';
+import { env, call } from './harness.mjs';
+const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n)};
+const mk=(key,url,b)=>nodeCrypto.createHmac('sha256',key).update(url+b).digest('base64');
+const body=JSON.stringify({type:'payment.updated',data:{object:{payment:{id:'z9',status:'COMPLETED'}}}});
+const post=sig=>call('/webhook',{method:'POST',body,headers:{'x-square-hmacsha256-signature':sig}});
+const li=await call('/admin/login',{method:'POST',headers:{'Content-Type':'application/json','X-Admin':'1'},body:JSON.stringify({token:'adm-secret'})});
+const ck=li.headers.get('Set-Cookie').split(';')[0];
+const adm=(p,m='GET')=>call(p,{method:m,headers:{Cookie:ck,'X-Admin':'1','Content-Type':'application/json'}}).then(r=>r.json());
+// Square mock
+let subs=[], calls=[];
+globalThis.fetch=async(url,o={})=>{const path=new URL(url).pathname;calls.push((o.method||'GET')+' '+path);
+  const R=(d,s=200)=>new Response(JSON.stringify(d),{status:s});
+  if(path==='/v2/webhooks/subscriptions'&&!o.method) return R({subscriptions:subs});
+  if(path==='/v2/webhooks/subscriptions'&&o.method==='POST'){const b=JSON.parse(o.body).subscription;const s={id:'S1',enabled:true,...b,signature_key:'KEY-CREATED'};subs.push({...s,signature_key:undefined});return R({subscription:s})}
+  if(path.endsWith('/signature-key')) return R({signature_key:'KEY-RENEWED'});
+  return R({},404)};
+delete env.SQUARE_NOTIFICATION_URL; delete env.SQUARE_WEBHOOK_SIGNATURE_KEY; delete env.SQUARE_ACCESS_TOKEN;
+let r=await adm('/admin/api/webhook/create','POST'); ok('needs the token first', r.ok===false && /SQUARE_ACCESS_TOKEN/.test(r.error));
+env.SQUARE_ACCESS_TOKEN='tok';
+let d=await adm('/admin/api/diagnostics'); ok('offers button when no key', d.signatureKeySet===false && d.canAutoWebhook===true);
+r=await adm('/admin/api/webhook/create','POST'); ok('creates subscription', r.ok && r.how==='created');
+ok('registered the right address', subs[0].notification_url==='https://x.dev/webhook' && subs[0].event_types.includes('payment.updated'));
+ok('webhook accepted with saved key', (await post(mk('KEY-CREATED','https://x.dev/webhook',body))).status!==403);
+ok('wrong key rejected', (await post(mk('nope','https://x.dev/webhook',body))).status===403);
+d=await adm('/admin/api/diagnostics'); ok('shows key saved by app', d.signatureKeySet && d.sigKeyAuto);
+r=await adm('/admin/api/webhook/create','POST'); ok('second click renews, no duplicate', r.ok && r.how==='renewed' && subs.length===1);
+ok('renewed key works', (await post(mk('KEY-RENEWED','https://x.dev/webhook',body))).status!==403);
+env.SQUARE_WEBHOOK_SIGNATURE_KEY='k';
+r=await adm('/admin/api/webhook/create','POST'); ok('refuses when secret key exists', r.ok===false);
+ok('secret key wins over saved one', (await post(mk('k','https://x.dev/webhook',body))).status!==403 && (await post(mk('KEY-RENEWED','https://x.dev/webhook',body))).status===403);

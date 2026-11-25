@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:1280,height:900}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:3085/admin');await p.fill('#t','adm-secret');await p.click('button');await p.waitForTimeout(1500);await p.evaluate(()=>{S.config.setupDone=false;setTab('home')});await p.waitForTimeout(1500);
+const txt=async()=>(await p.$$eval('.attn',e=>e.map(x=>x.innerText.replace(/\n+/g,' | ')))).join(' || ');
+console.log('A:',await txt());
+await p.evaluate(()=>{DG.tokenSet=false;redraw()});console.log('no token:',(await txt()).slice(0,70));
+await p.evaluate(()=>{DG.tokenSet=true;DG.token={ok:true};DG.signatureKeySet=false;DG.canAutoWebhook=true;redraw()});console.log('no key:',(await txt()).slice(0,90));
+await p.evaluate(()=>{DG.signatureKeySet=true;DG.webhook={checked:true,registered:false};redraw()});console.log('no sub:',(await txt()).slice(0,70));
+await p.evaluate(()=>{DG.webhook={checked:true,registered:true,enabled:true,hasEvent:true};DG.lastWebhook=null;S.alert=S.alert||{};S.alert.lastSaleAt=0;redraw()});console.log('no sale:',(await txt()).slice(0,70));
+await p.evaluate(()=>{DG.lastWebhook={at:Date.now()};S.config.brand.name='Your Shop';redraw()});console.log('name:',(await txt()).slice(0,60));
+await p.evaluate(()=>{S.config.setupDone=true;redraw()});console.log('after go live shows next step:',(await txt()).includes('Next step'));
+console.log(errs.join('|')||'no errors');await b.close()})();

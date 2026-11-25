@@ -1,0 +1,13 @@
+import mk from './src/render.mjs';
+let f=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)f++};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'),money=(a)=>'Rs'+(a/100);
+const r={id:'X',at:1,total:100,currency:'LKR',items:[]};
+const mkc=(phone,btn,country)=>({sections:['receipt','actions'],brand:{phone},show:{},appearance:{},labels:{},whatsapp:{button:btn,country}});
+const act=c=>mk({CONFIG:c,esc,money,version:'x'}).renderReceipt(r);
+ok('off by default', !/href="https:\/\/wa\.me\//.test(act(mkc('077 123 4567',false,'94'))));
+ok('local 0 number -> 94', /wa\.me\/94771234567"/.test(act(mkc('077 123 4567',true,'94'))));
+ok('+ number kept', /wa\.me\/94771234567"/.test(act(mkc('+94 77 123 4567',true,'94'))));
+ok('first of two numbers', /wa\.me\/94771234567"/.test(act(mkc('0771234567 / 0812222222',true,'94'))));
+ok('no phone -> no button', !/href="https:\/\/wa\.me\//.test(act(mkc('',true,'94'))));
+ok('too short -> no button', !/href="https:\/\/wa\.me\//.test(act(mkc('123',true,'94'))));
+process.exit(f?1:0);

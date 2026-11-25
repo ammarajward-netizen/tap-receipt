@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b2232'/%3E%3Crect x='7' y='8' width='13' height='16' rx='3' fill='%232f6fdb'/%3E%3Crect x='12' y='11' width='13' height='16' rx='3' fill='%236ea2f5'/%3E%3C/svg%3E"><script>try{var t=localStorage.getItem("ra_theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<title>Receipt admin</title>
+<style>
+/* Ledger design system: tokens + components (see DESIGN_GUIDE.md). Dark follows the phone; data-theme forces one. */
+:root{--bg:#ffffff;--card:#ffffff;--ink:#1e293b;--mute:#64748b;--line:#e2e8f0;--ac:#2f6fdb;--aci:#ffffff;--pos:#1a7f5a;--bad:#d14343;--bar:#e2ecfb;--tint:#f4f8fc;--hero:#1e293b;--heroi:#f8fafc;--page:#f2f2f7;
+  --sys:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,"Segoe UI",Roboto,sans-serif;
+  --spring:linear(0,.056,.1761,.3144,.4474,.5647,.663,.7426,.8055,.8543,.8917,.92,.9412,.957,.9687,.9773,.9836,.9881,.9915,.9939,.9956,.9969,.9978,.9984,1);--spring-d:.45s;
+  --r-card:14px;--r-ctl:10px;--r-pill:99px;--hair:.5px;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--ink:#fff;--mute:#98989f;--line:#38383a;--ac:#0a84ff;--aci:#00121f;--pos:#30d158;--bad:#ff453a;--bar:#25375a;--tint:#2c2c2e;--hero:#1c1c1e;--heroi:#fff;--page:#000;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--ink:#fff;--mute:#98989f;--line:#38383a;--ac:#0a84ff;--aci:#00121f;--pos:#30d158;--bad:#ff453a;--bar:#25375a;--tint:#2c2c2e;--hero:#1c1c1e;--heroi:#fff;--page:#000;color-scheme:dark}
+:root{--muted:var(--mute);--soft:var(--tint);--accent:var(--ac);--on:var(--aci);--ok:var(--pos);--warn:#6b5200;--warnbg:#ffeb9c;--badbg:color-mix(in srgb,var(--bad) 10%,var(--card));--okbg:color-mix(in srgb,var(--pos) 10%,var(--card))}
+*{box-sizing:border-box}html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--sys);padding:env(safe-area-inset-top,0) 0 0}
+a{color:var(--ac)}h2{margin:0 0 4px;font-size:1.05rem}h3{margin:18px 0 8px;font-size:.95rem}.muted{color:var(--mute)}.small{font-size:.88rem}.num{font-variant-numeric:tabular-nums}.r{text-align:right}
+.top{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:var(--hair) solid var(--line);padding:0 16px;min-height:56px;display:flex;gap:14px;align-items:center}
+.brand{display:flex;align-items:center;gap:10px;white-space:nowrap}.brand svg{width:30px;height:30px;border-radius:8px;flex:0 0 30px}.brand b{font-size:1.05rem;font-weight:800;letter-spacing:-.02em}
+.sp{flex:1}
+.pill{font-size:.8rem;font-weight:600;padding:2px 10px;border-radius:var(--r-pill);white-space:nowrap}.pill.warn{background:var(--warnbg);color:var(--warn)}
+/* navigation: segmented control on wide screens, floating pill bar at the bottom on phones */
+nav{position:relative;display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--tint);border:var(--hair) solid var(--line)}
+nav .hl{position:absolute;top:3px;bottom:3px;left:0;border-radius:9px;background:var(--bar);transition:transform var(--spring-d) var(--spring),width var(--spring-d) var(--spring);pointer-events:none}
+nav button{position:relative;z-index:1;flex:1;display:flex;gap:7px;align-items:center;justify-content:center;border:0;background:transparent;color:var(--mute);font:inherit;font-weight:500;font-size:.92rem;padding:6px 12px;min-height:34px;border-radius:9px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ac);font-weight:600}nav button svg{width:18px;height:18px;flex:0 0 18px}
+nav.plain{background:none;border:0;padding:0}nav.plain span{color:var(--mute);font-weight:600;padding:0 4px}
+@media(max-width:820px){nav:not(.plain){position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0));z-index:40;padding:4px;border-radius:22px;border:0;
+  background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:0 8px 30px -6px rgba(0,0,0,.28),0 0 0 .5px color-mix(in srgb,var(--ink) 12%,transparent)}
+  nav .hl{top:4px;bottom:4px;border-radius:18px}nav button{border-radius:18px;min-height:44px;padding:6px 4px}nav button span{display:none}nav button svg{width:20px;height:20px}
+  #main{padding-bottom:128px!important}.save{bottom:calc(84px + env(safe-area-inset-bottom,0))!important}.toastbox{bottom:calc(140px + env(safe-area-inset-bottom,0))!important}}
+.tbar{background:var(--warnbg);color:var(--warn);padding:9px 16px;font-size:.9rem;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+main{width:100%;max-width:720px;margin:0 auto;padding:16px 16px 40px;display:grid;gap:14px;align-content:start}main.wide{max-width:1200px}main.narrow{max-width:960px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px}
+.head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}.head>div:first-child{flex:1;min-width:180px}main{min-width:0}.card{min-width:0}.head p{margin:2px 0 0}
+label{display:grid;gap:5px;font-size:.88rem;font-weight:500;color:var(--mute);margin:10px 0}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-ctl);padding:8px 10px;min-height:42px}
+input,select,textarea{width:100%}label.row>input[type=checkbox]{width:auto;min-height:0;flex:0 0 auto}input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input[type=checkbox]{width:auto;min-height:0}input[type=color]{padding:3px;height:42px}
+button{touch-action:manipulation;cursor:pointer;transition:transform var(--spring-d) var(--spring),background-color .2s}button:active{transform:scale(.97)}button:disabled{opacity:.55;cursor:default}
+button.b{font-weight:500;white-space:nowrap}button.p{background:var(--ac);border-color:var(--ac);color:var(--aci);font-weight:600}button.d{color:var(--bad)}button.g{border-color:transparent;background:none;color:var(--mute)}
+.head>.b,.head .row .b,td .b,.save .b,.seg button,.tbar .b{min-height:34px;padding:0 12px;font-size:.92rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}
+@media(max-width:600px){.g2,.g3{grid-template-columns:1fr}}
+.row{display:flex;gap:10px;align-items:center}.row.wrap{flex-wrap:wrap}.row>input{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}@media(max-width:600px){.tiles{grid-template-columns:1fr 1fr}}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:12px 14px}.tile small{display:block;color:var(--mute);font-size:.8rem}.tile b{font-size:1.05rem;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.card{overflow-x:auto}}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:8px 6px;border-top:var(--hair) solid var(--line);vertical-align:middle}th{color:var(--mute);font-weight:600;border-top:0}td.r,th.r{text-align:right}
+code{background:var(--tint);border:var(--hair) solid var(--line);padding:1px 6px;border-radius:6px;word-break:break-all;font-size:.82rem}
+.save{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0));transform:translateX(-50%);z-index:45;display:flex;gap:8px;align-items:center;padding:8px 8px 8px 16px;border-radius:22px;max-width:calc(100vw - 20px);
+  background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 8px 30px -6px rgba(0,0,0,.28),0 0 0 .5px color-mix(in srgb,var(--ink) 12%,transparent)}
+.save[hidden]{display:none}.save span{font-size:.92rem;margin-right:4px}
+.toastbox{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:60;max-width:90vw;background:var(--hero);color:var(--heroi);padding:10px 16px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:.92rem}.toastbox[hidden]{display:none}
+.sw{position:relative;width:46px;height:28px;flex:0 0 46px;display:block}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;min-height:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;background:color-mix(in srgb,var(--mute) 40%,var(--card));border-radius:99px;transition:background-color .2s}
+.sw i::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;background:#fff;border-radius:50%;transition:transform var(--spring-d) var(--spring);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked+i{background:var(--ac)}.sw input:checked+i::after{transform:translateX(18px)}.sw input:focus-visible+i{outline:2px solid var(--ac);outline-offset:2px}
+.swl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:var(--hair) solid var(--line);color:var(--ink);font-size:1rem;font-weight:400;margin:0}
+.swl small{display:block;color:var(--mute);font-size:.8rem}.swl.nb{border:0;padding:0}
+.acc{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card)}
+.acc>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;min-height:52px}.acc>summary::-webkit-details-marker{display:none}
+.acc>summary small{display:block;color:var(--mute);font-size:.85rem;margin-top:1px}.acc>summary b{font-size:1.05rem}
+.chev{width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s;flex:0 0 9px;margin-right:4px}.acc[open]>summary .chev{transform:rotate(-135deg)}
+.accb{padding:2px 16px 16px;border-top:var(--hair) solid var(--line)}.accb>:first-child{margin-top:14px}
+.split{display:grid;gap:14px}.forms{display:grid;gap:12px;min-width:0;align-content:start}
+.pvd{order:-1}.pvd summary{cursor:pointer;font-weight:600;margin-bottom:8px}
+@media(min-width:1000px){.split{grid-template-columns:minmax(0,1fr) 400px;align-items:start}.pvd{order:0;position:sticky;top:72px}.pvf{height:calc(100vh - 190px);min-height:520px}}
+.sec{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:var(--hair) solid var(--line)}.sec span{flex:1}
+.banner{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px}.banner.bad b{color:var(--bad)}
+.hero{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}.hero>div:first-child{flex:1;min-width:200px}.hero p{margin:2px 0 10px}
+.prog{height:6px;border-radius:9px;background:var(--line);overflow:hidden;max-width:340px}.prog i{display:block;height:100%;background:var(--ac);border-radius:9px}
+.status{display:grid;grid-template-columns:1fr 1fr auto;gap:18px;align-items:center}@media(max-width:640px){.status{grid-template-columns:1fr 1fr}.status .act{grid-column:1/-1}}
+.status .lbl{font-size:.8rem;color:var(--mute)}.status .val{font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px;margin-top:2px}.status p{margin:2px 0 0}
+.dotc{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--mute)}.dotc.ok{background:var(--pos)}.dotc.warn{background:#c9a400}
+.sub{border-top:var(--hair) solid var(--line);margin-top:16px;padding-top:14px}
+.seg{display:inline-flex;background:var(--tint);border:var(--hair) solid var(--line);border-radius:12px;padding:3px;gap:2px}.seg button{border:0;background:none;font-weight:500;color:var(--mute);border-radius:9px}.seg button.on{background:var(--bar);color:var(--ac);font-weight:600}
+.qrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}.qrs figure{margin:0;text-align:center;border:1px solid var(--line);border-radius:var(--r-card);padding:14px}.qrs img{width:100%;max-width:190px;height:auto;background:#fff;border-radius:8px}.qrs code{font-size:.72rem;display:block;margin:6px 0}.qrs figcaption .row{justify-content:center;margin-top:6px}
+.chart{display:flex;gap:6px;align-items:stretch;margin:16px 0 4px;height:150px}
+.chart .col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
+.chart .pair{flex:1;width:100%;display:flex;gap:2px;align-items:flex-end;justify-content:center}
+.chart .pair i{flex:1;max-width:22px;border-radius:4px 4px 0 0;min-height:2px;background:var(--ac)}.chart .pair i+i{background:var(--bar);box-shadow:inset 0 0 0 1px var(--ac)}
+.chart .v{font-size:.72rem;color:var(--mute);font-variant-numeric:tabular-nums;height:16px}.chart .d{font-size:.72rem;color:var(--mute);margin-top:4px;white-space:nowrap}
+.legend{display:flex;gap:14px;font-size:.8rem;color:var(--mute);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--ac);margin-right:5px;vertical-align:-1px}.legend span:last-child i{background:var(--bar);box-shadow:inset 0 0 0 1px var(--ac)}
+.chip{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 9px;border-radius:var(--r-pill);background:var(--tint);color:var(--mute);white-space:nowrap}
+.chip.ok{background:color-mix(in srgb,var(--pos) 14%,var(--card));color:var(--pos)}.chip.in{background:var(--bar);color:var(--ac)}.chip.wn{background:var(--warnbg);color:var(--warn)}
+.attn .it{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 0;border-top:var(--hair) solid var(--line)}.attn .ttl+.it{border-top:0;padding-top:8px}.attn .it>div{flex:1;min-width:200px}.attn .it p{margin:2px 0 0}
+.attn .ttl{display:flex;gap:10px;align-items:center;font-weight:700;font-size:1.05rem}.attn .ttl .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--pos);flex:0 0 22px}.attn .ttl .ic svg{width:14px;height:14px}.attn.bad .ttl .ic{background:var(--bad)}.attn.warn .ttl .ic{background:#c9a400}
+.regs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
+.regc{border:1px solid var(--line);border-radius:var(--r-card);padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}.regc .t{display:flex;gap:12px;align-items:flex-start}.regc img{width:72px;height:72px;border-radius:8px;border:var(--hair) solid var(--line);background:#fff;flex:0 0 72px}.regc code{font-size:.74rem;display:block}.regc .row{margin-top:auto;flex-wrap:wrap}
+.row.wrap .sbox{flex:1 1 220px;max-width:none;margin:0}
+.pvf{height:440px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}.pvd .pvf iframe{width:100%;height:100%;border:0;border-radius:0;display:block;transform-origin:0 0}
+.pvh{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.toast{color:var(--pos);font-weight:600}
+.wiz{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}@media(max-width:820px){.wiz{grid-template-columns:1fr}}
+.wiz aside{position:sticky;top:72px}@media(max-width:820px){.wiz aside{position:static}}.wiz aside h2{font-size:1.4rem;font-weight:800;letter-spacing:-.02em}
+.steps{list-style:none;margin:14px 0;padding:0;display:grid;gap:2px}
+.steps li{display:flex;gap:11px;align-items:center;padding:9px 10px;border-radius:12px;cursor:pointer;color:var(--mute);font-weight:500;min-height:42px}.steps li.cur{background:var(--bar);color:var(--ac);font-weight:600}
+.steps .n{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.75rem;flex:0 0 24px;background:var(--card);color:var(--mute)}.steps li.done .n{background:var(--ac);border-color:var(--ac);color:var(--aci)}
+.steps .n svg,.chk .ic svg{width:14px;height:14px}
+.wizc{padding:20px;min-height:420px}.wizc h2{font-size:1.4rem;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}.wizc .card{border:0;padding:0}
+.wnav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;padding-top:16px;border-top:var(--hair) solid var(--line)}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-card);border:1px solid var(--line);margin:10px 0;background:var(--tint)}.chk p{margin:3px 0 0;font-size:.88rem;color:var(--mute)}
+.chk .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:0 0 22px;margin-top:1px;color:#fff}
+.chk.ok .ic{background:var(--pos)}.chk.bad{background:var(--badbg);border-color:var(--bad)}.chk.bad .ic{background:var(--bad)}.chk.wait .ic{background:#c9a400}
+.how{margin:12px 0;padding-left:20px}.how li{margin:6px 0}
+.qrone{display:flex;gap:16px;align-items:center;margin:16px 0;flex-wrap:wrap}.qrone img{width:170px;height:170px;border:1px solid var(--line);border-radius:12px;background:#fff}
+details.help{margin:8px 0;color:var(--mute);font-size:.92rem}details.help summary{cursor:pointer;color:var(--ac);font-weight:500}
+.icb svg{width:18px;height:18px;vertical-align:-4px}
+@media(prefers-reduced-motion:reduce){button,nav .hl,.sw i,.sw i::after,.chev{transition:none}button:active{transform:none}}
+@media(min-width:1000px){main.cols{max-width:1240px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;padding:24px 24px 48px;gap:16px}
+ main.cols>.card:has(table,.qrs,.tiles,.qrone,.status,details.help,.regs),main.cols>.attn,main.cols>.acc,main.cols>#custList,main.cols>.row,main.cols>.banner,main.cols>.hero,main.cols>p{grid-column:1/-1}
+ main.cols.mason{display:block;columns:2;column-gap:16px}main.mason>*{break-inside:avoid;margin-bottom:16px}
+ main.wide{padding:24px}body[data-tab=design] .save{left:max(24px,calc((100vw - 1200px)/2 + 24px));transform:none}main.narrow{max-width:1040px}.top{padding:0 24px}}
+@media(min-width:1000px){.hgrid{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.hgrid{display:grid;gap:14px}.hgrid>.card{min-width:0}
+  .kvs{display:grid;gap:6px;margin:0 0 6px}.kv{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px;align-items:baseline}@media(max-width:600px){.kv{grid-template-columns:1fr;gap:0}}
+@media print{.top,.save,.tbar,nav,.noprint,main>.card:not(#qrc),main>.acc,.toastbox{display:none!important}body{background:#fff}#qrc{border:0}.qrs figure{break-inside:avoid;border-color:#999}.qrs code{color:#000}}
+
+/* Square Dashboard look: quiet, white, small type, one level of boxes, left sidebar on wide screens, SQ Market font (Apache-2.0, see THIRD-PARTY.md). Remove this block to go back to the Ledger look. */
+@font-face{font-family:"SQ Market";src:url(/fonts/sqmarket-regular.woff) format("woff");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"SQ Market";src:url(/fonts/sqmarket-medium.woff) format("woff");font-weight:500;font-style:normal;font-display:swap}@font-face{font-family:"SQ Market";src:url(/fonts/sqmarket-bold.woff) format("woff");font-weight:600 800;font-style:normal;font-display:swap}
+:root{--bg:#fff;--card:#fff;--ink:#000;--mute:#6b6b6b;--line:#ececec;--ac:#101010;--aci:#fff;--bar:#ededed;--tint:#f3f3f3;--hero:#1a1a1a;--heroi:#fff;--page:#fff;--side:#f9f9f9;--pos:#0a7a3d;--r-card:12px;--r-ctl:8px;--hair:1px;
+  --sys:"SQ Market","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ac:#fff;--aci:#000;--bar:#2c2c2e;--ink:#fff;--line:#2a2a2c;--page:#000;--side:#111}}
+:root[data-theme="dark"]{--ac:#fff;--aci:#000;--bar:#2c2c2e;--ink:#fff;--line:#2a2a2c;--page:#000;--side:#111}
+body{background:var(--page);font-size:13.5px;line-height:1.5}
+h2{font-size:15px;font-weight:600}h3{font-size:14px;font-weight:600;margin:16px 0 6px}.small{font-size:13px}label{font-size:13px;font-weight:400}
+.brand b{font-size:15px;font-weight:600;letter-spacing:0}
+main{gap:16px}main::before{grid-column:1/-1;font-size:24px;font-weight:600;line-height:1.2;margin:6px 2px 2px}
+body[data-tab=home] main::before{content:"Home"}body[data-tab=design] main::before{content:"Design"}body[data-tab=locations] main::before{content:"Locations"}body[data-tab=cards] main::before{content:"NFC & QR"}body[data-tab=customers] main::before{content:"Customers"}body[data-tab=settings] main::before{content:"Settings"}body[data-tab=testsale] main::before{content:"Test sale"}.tsl{max-height:430px;overflow:auto;margin-top:10px}.tsi{display:flex;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;margin:0 0 6px;text-align:left}.tsi:hover{background:var(--soft,rgba(128,128,128,.1))}.tsc{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.tsc .n{flex:1;min-width:0}.tsc .n small{display:block;color:var(--mute)}.tsq{display:flex;align-items:center;gap:6px}.tsq button{width:28px;height:28px;border-radius:50%;padding:0}.tst{display:flex;justify-content:space-between;font-weight:700;font-size:1.15rem;padding:12px 0}.tsg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.card,.acc,.banner{background:var(--card);border:1px solid #ececec;border-radius:12px;box-shadow:none}.card,.banner{padding:20px}
+.tile{border:0;background:none;padding:4px 0}.tile small{font-size:12px}.tile b{font-size:20px;font-weight:600}
+.chk{border-color:transparent}.regc,.qrs figure{border-color:var(--line)}
+.status .val,.attn .ttl,.acc>summary b{font-weight:600;font-size:15px}.wiz aside h2,.wizc h2{font-size:22px;font-weight:600;letter-spacing:0}
+input,select,textarea,button{font-size:14px;min-height:40px;border-width:1.5px;border-color:#e3e3e3}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(input,select,textarea,button){border-color:#3a3a3c}}:root[data-theme="dark"] :is(input,select,textarea,button){border-color:#3a3a3c}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:0}
+button{border-radius:999px}select,input,textarea{border-radius:10px}.sw i{border-radius:99px}
+select{-webkit-appearance:none;appearance:none;padding:8px 38px 8px 10px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23777' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px;text-overflow:ellipsis;cursor:pointer}
+main.mason::before{display:block;column-span:all;margin-bottom:16px}
+button.b{background:var(--tint);border-color:transparent;font-weight:500;padding:0 16px}
+button.b.p,button.p{background:var(--ac);border-color:var(--ac);color:var(--aci);font-weight:500}
+button.b.g,button.g{background:none;border-color:transparent;color:var(--mute)}button.b.d,button.d{color:var(--bad)}
+.head>.b,.head .row .b,td .b,.save .b,.tbar .b{min-height:32px;font-size:13px}
+th{font-size:13px;font-weight:500;color:var(--ink);border-bottom:2px solid #e2e2e2}th,td{padding:12px 8px;border-top:1px solid #f1f1f1}thead th{border-top:0}td{font-size:13px}
+.chip,.pill{font-weight:500;font-size:12px}.chip{background:var(--bar);color:var(--mute)}.chip.ok{background:#e5ffee;color:#137a37}.chip.in{background:#e8f0ff;color:#1d4ed8}
+main a:not(.b):not(.btn){color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.swl{font-size:14px}.sec{border-top-color:var(--line)}
+@media(min-width:821px){
+  body{display:grid;grid-template-columns:224px minmax(0,1fr);grid-auto-rows:min-content;min-height:100vh}
+  header.top{grid-column:1;grid-row:1/span 30;position:sticky;top:0;height:100vh;flex-direction:column;align-items:stretch;gap:4px;padding:14px 12px;border-bottom:0;border-right:1px solid #ececec;background:var(--side);overflow-y:auto}
+  body>*:not(header){grid-column:2}
+  header.top .brand{padding:11px 14px;margin-bottom:12px;border:1.5px solid #ececec;border-radius:14px}header.top .brand b{font-weight:500;font-size:14px}header.top .brand svg{width:24px;height:24px;flex-basis:24px;border-radius:6px}
+  nav:not(.plain){flex-direction:column;background:none;border:0;padding:0;gap:1px}
+  nav .hl{display:none}
+  nav button{justify-content:flex-start;gap:12px;padding:8px 12px;min-height:38px;border-radius:8px;color:var(--ink);font-weight:500;font-size:14px;background:none;border:0}
+  nav button svg{width:18px;height:18px;flex-basis:18px}
+  nav button:hover{background:var(--bar)}
+  nav button[aria-selected=true]{background:var(--bar);color:var(--ink);font-weight:500}
+  header.top .sp{flex:1}
+  header.top>a.b,header.top>button{display:block;text-align:left;padding:8px 12px;min-height:38px;border-radius:8px;font:inherit;font-size:14px;font-weight:500;color:var(--ink)!important;background:none;border:0}header.top>a.b:hover,header.top>button:hover{background:var(--bar)}
+  main{padding-top:24px}.pvd{top:16px!important}.pvf{height:calc(100vh - 140px)!important}
+}
+.qrs figcaption .row{flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}.qrs figcaption .row .b{min-height:32px;padding:0 12px;font-size:13px}
+</style></head>
+<body>
+<header class="top"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1b2232"/><rect x="7" y="8" width="13" height="16" rx="3" fill="#2f6fdb"/><rect x="12" y="11" width="13" height="16" rx="3" fill="#6ea2f5"/></svg><b>Receipts</b><span id="ver" class="muted small"></span></div><nav id="nav"></nav><span class="sp"></span><span id="tpill"></span><button class="b g" onclick="logout()">Sign out</button></header>
+<div id="tbar"></div>
+<main id="main"><p class="muted">Loading…</p></main>
+<div class="save" id="save" hidden><span>Unsaved changes</span><button class="b" onclick="discard()">Discard</button><button class="b p" onclick="saveCfg()">Save changes</button></div>
+<div id="toast" class="toastbox" hidden></div>
+<script>
+const ALL=['receipt','actions','send','loyalty','review','promo','social','signup','custom'];
+const NAMES={receipt:'Receipt details',actions:'Save to photos / PDF buttons',send:'Send to accounting apps',loyalty:'Loyalty card',review:'Reviews',promo:'Promo block',social:'Social links',signup:'Email signup',custom:'Custom HTML'};
+let OPEN={},wiz=0,cust='signups',showAll=false,first=true,statN=7,S,tab='home',dirty=false,SQ=null,SQM=null,sqErr='',sqNote='',DG=null,dgBusy=false,testMsg='';
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(p,method='GET',body){
+  const r=await fetch(p,{method,headers:{'Content-Type':'application/json','X-Admin':'1'},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){location.reload();throw 0}
+  if(!r.ok)throw new Error(await r.text());return r.json()}
+async function load(){S=await api('/admin/api/state');const v=document.getElementById('ver');if(v){v.textContent='v'+S.version;v.title='Built '+S.buildDate}
+  if(first){first=false;if(!S.customised&&!S.config.setupDone)tab='setup';if(location.hash==='#accounts'){tab='locations';history.replaceState(null,'',location.pathname);setTimeout(()=>flash('Square accounts updated'),300)}}
+  {const h=location.hash.slice(1);if(!window.__h){window.__h=1;if(h!=='accounts'&&TABS.some(x=>x[0]===h)&&tab!=='setup'){tab=h;history.replaceState(null,'',location.pathname)}}}
+  draw();if(tab==='setup')wizEnter()}
+async function logout(){await api('/admin/logout','POST');location.reload()}
+const g=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],S.config);
+function set(p,v){const k=p.split('.');let o=S.config;for(const x of k.slice(0,-1))o=o[x]=o[x]==null?{}:o[x];o[k[k.length-1]]=v;mark();if(tab==='design')schedulePreview()}
+function mark(){dirty=true;const s=document.getElementById('save');if(s)s.hidden=false}
+let toastT=null;function flash(t){if(!t)return;const m=document.getElementById('toast');m.textContent=t;m.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{m.hidden=true},2600)}
+function discard(){dirty=false;location.reload()}
+const acc=(id,title,sub,body,open)=>`<details class="acc" ${(OPEN[id]===undefined?open:OPEN[id])?'open':''} ontoggle="OPEN['${id}']=this.open"><summary><span><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span><i class="chev"></i></summary><div class="accb">${body}</div></details>`;
+function redraw(){const y=scrollY;draw();scrollTo(0,y)}
+const inp=(l,p,type='text',ph='')=>`<label>${E(l)}<input type="${type}" value="${E(g(p))}" placeholder="${E(ph)}" oninput="set('${p}',this.value)"></label>`;
+const colr=(l,p)=>`<label>${E(l)}<input type="color" value="${/^#[0-9a-f]{6}$/i.test(g(p))?g(p):'#000000'}" oninput="set('${p}',this.value)"></label>`;
+const area=(l,p,rows=4)=>`<label>${E(l)}<textarea rows="${rows}" oninput="set('${p}',this.value)">${E(g(p))}</textarea></label>`;
+const chk=(l,p)=>`<label class="row" style="color:var(--ink)"><input type="checkbox" ${g(p)?'checked':''} onchange="set('${p}',this.checked)"> ${E(l)}</label>`;
+function listEd(p,nameLbl,urlLbl,hint){
+  const a=g(p)||[];
+  return (hint?`<p class="muted small">${hint}</p>`:'')+a.map((x,i)=>`<div class="row" style="margin:6px 0"><input value="${E(x.name)}" placeholder="${nameLbl}" oninput="set('${p}.${i}.name',this.value)"><input value="${E(x.url)}" placeholder="${urlLbl}" oninput="set('${p}.${i}.url',this.value)"><button class="b d" onclick="delRow('${p}',${i})">✕</button></div>`).join('')
+   +`<button class="b" onclick="addRow('${p}')">+ Add</button>`}
+function addRow(p){if(!g(p))set(p,[]);g(p).push({name:'',url:''});dirty=true;redraw()}
+function delRow(p,i){g(p).splice(i,1);dirty=true;redraw()}
+function moveSec(i,d){const a=S.config.sections,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];dirty=true;redraw()}
+function toggleSec(n){const a=S.config.sections,i=a.indexOf(n);i<0?a.push(n):a.splice(i,1);dirty=true;redraw()}
+const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30);
+function fillBlank(o,k,v){if(v&&(o[k]==null||o[k]===''))o[k]=v}
+function sqSocial(q){return [['Instagram',q.instagram],['Facebook',q.facebook],['X',q.twitter]].filter(x=>x[1]).map(([name,url])=>({name,url}))}
+async function loadSquare(){
+  sqErr='';
+  try{const d=await api('/admin/api/square');SQ=d.locations;SQM=d.merchant}
+  catch(e){let m=e.message;try{m=JSON.parse(m).error||m}catch{}sqErr=m;SQ=null}
+  redraw()}
+function importLoc(id){
+  const q=SQ.find(x=>x.id===id);if(!q)return;
+  S.config.locations=S.config.locations||{};
+  const l=S.config.locations[id]=S.config.locations[id]||{label:'',tag:''};l.brand=l.brand||{};
+  fillBlank(l,'label',q.name);fillBlank(l,'tag',slug(q.name));
+  fillBlank(l.brand,'name',q.businessName||q.name);fillBlank(l.brand,'address',q.address);fillBlank(l.brand,'phone',q.phone);
+  fillBlank(l.brand,'website',q.website);fillBlank(l.brand,'timezone',q.timezone);fillBlank(l.brand,'logoUrl',q.logoUrl);
+  if(!(l.social&&l.social.length)){const s=sqSocial(q);if(s.length)l.social=s}
+  dirty=true;redraw();flash('Imported. Press Save changes to keep it')}
+async function fillBrand(){
+  if(!SQ){await loadSquare()}
+  if(!SQ){sqNote=sqErr;return redraw()}
+  const q=SQ.find(x=>x.status==='ACTIVE')||SQ[0];if(!q){sqNote='No Square locations found';return redraw()}
+  const b=S.config.brand;if(b.name==='Your Shop')b.name='';
+  fillBlank(b,'name',(SQM&&SQM.businessName)||q.businessName||q.name);fillBlank(b,'address',q.address);fillBlank(b,'phone',q.phone);fillBlank(b,'website',q.website);
+  fillBlank(b,'timezone',q.timezone);fillBlank(b,'logoUrl',q.logoUrl);
+  if(!(S.config.social&&S.config.social.length)){const s=sqSocial(q);if(s.length)S.config.social=s}
+  sqNote='Filled from '+(q.name||q.id);dirty=true;redraw()}
+// ---- brand colours from the Square logo ----
+const hx=n=>Math.round(Math.max(0,Math.min(255,n))).toString(16).padStart(2,'0');
+const toHex=c=>'#'+c.map(hx).join('');
+const mixc=(a,b,t)=>a.map((v,i)=>v*(1-t)+b[i]*t);
+const lumc=c=>{const [r,g,b]=c.map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return 0.2126*r+0.7152*g+0.0722*b};
+const contrast=(a,b)=>{const x=lumc(a),y=lumc(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)};
+function dominantColour(img){
+  const W=64,cv=document.createElement('canvas');cv.width=cv.height=W;const cx=cv.getContext('2d',{willReadFrequently:true});
+  const s=Math.min(W/img.width,W/img.height);cx.drawImage(img,(W-img.width*s)/2,(W-img.height*s)/2,img.width*s,img.height*s);
+  const d=cx.getImageData(0,0,W,W).data,buckets={};
+  for(let i=0;i<d.length;i+=4){
+    if(d[i+3]<160)continue;
+    const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),L=(mx+mn)/510,sat=mx===mn?0:(mx-mn)/(255-Math.abs(mx+mn-255));
+    if(L>0.93)continue;                                   // ignore white background
+    const k=(r>>4)+','+(g>>4)+','+(b>>4),w=0.3+sat*(L<0.12?0.2:1); // favour colourful pixels, mute near-black
+    const o=buckets[k]||(buckets[k]={w:0,n:0,r:0,g:0,b:0});o.w+=w;o.n++;o.r+=r;o.g+=g;o.b+=b}
+  const best=Object.values(buckets).sort((x,y)=>y.w-x.w)[0];
+  return best?[best.r/best.n,best.g/best.n,best.b/best.n]:null}
+function paletteFrom(base){
+  let acc=base.slice();
+  for(let i=0;i<12&&contrast(acc,[255,255,255])<4.5;i++)acc=mixc(acc,[0,0,0],0.12); // keep button text readable
+  return {accent:toHex(acc),bg:toHex(mixc(base,[255,255,255],0.955)),ink:toHex(mixc(base,[0,0,0],0.82))}}
+async function logoColours(locId){
+  const r=await fetch('/admin/api/square-logo?id='+encodeURIComponent(locId),{headers:{'X-Admin':'1'}});
+  if(!r.ok){let m='Could not load the logo.';try{m=(await r.json()).error||m}catch{}throw new Error(m)}
+  const url=URL.createObjectURL(await r.blob());
+  try{
+    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('The logo image could not be read.'));i.src=url});
+    const c=dominantColour(img);if(!c)throw new Error('The logo has no usable colour (it looks plain white).');
+    return paletteFrom(c)}
+  finally{URL.revokeObjectURL(url)}}
+async function matchBrand(){
+  sqNote='Reading Square…';redraw();
+  if(!SQ){await loadSquare()}
+  if(!SQ){sqNote=sqErr;return redraw()}
+  const q=SQ.find(x=>x.status==='ACTIVE')||SQ[0];if(!q){sqNote='No Square locations found';return redraw()}
+  const b=S.config.brand;if(b.name==='Your Shop')b.name='';
+  fillBlank(b,'name',(SQM&&SQM.businessName)||q.businessName||q.name);fillBlank(b,'address',q.address);fillBlank(b,'phone',q.phone);fillBlank(b,'website',q.website);
+  fillBlank(b,'timezone',q.timezone);fillBlank(b,'logoUrl',q.logoUrl);
+  if(!(S.config.social&&S.config.social.length)){const s=sqSocial(q);if(s.length)S.config.social=s}
+  dirty=true;
+  try{const p=await logoColours(q.id);b.accent=p.accent;b.bg=p.bg;b.ink=p.ink;sqNote='Matched to your Square brand ('+p.accent+').'}
+  catch(e){sqNote='Details filled, but colours not changed: '+e.message}
+  redraw()}
+async function purgeOld(){
+  if(!confirm('Remove every stored sale that has no register attached? This clears older web orders. Counter sales that came from a register are kept.'))return;
+  const r=await api('/admin/api/purge-noregister','POST',{});testMsg='Removed '+r.removed+' stored sale(s).';await load()}
+function registersCard(){
+  const L=S.config.locations||{},o=location.origin,R=(S.registers||[]).slice().sort((x,y)=>branchOf(x.locationId).localeCompare(branchOf(y.locationId))||y.lastAt-x.lastAt);
+  const multi=new Set(R.map(r=>r.locationId)).size>1,qs=qrQs();
+  const cardsH=R.map(r=>{
+    const m=L[r.deviceId],nm=r.name||('Register …'+r.deviceId.slice(-5)),url=o+'/r/'+(m?(m.tag||r.deviceId):''),
+      sug=slug((multi?branchOf(r.locationId)+' ':'')+(r.name||''))||('register-'+(R.indexOf(r)+1));
+    const info=`<b>${E(nm)}</b><div class="muted small">${E(branchOf(r.locationId)||'')}</div><div class="muted small">${r.count} sale${r.count===1?'':'s'} · last ${E(ago(r.lastAt))}</div>`;
+    return m?`<div class="regc"><div class="t"><img loading="lazy" alt="QR code for ${E(nm)}" src="/admin/qr?u=${encodeURIComponent(url)}${qs}"><div style="min-width:0">${info}</div></div><code>${E(url)}</code><div class="row"><button class="b" onclick="copy('${E(url)}')">Copy link</button><button class="b g" onclick="setTab('cards')">QR &amp; print</button></div></div>`
+     :`<div class="regc"><div>${info}</div><label style="margin:0">Link name<input id="rt-${E(r.deviceId)}" value="${E(sug)}" aria-label="Tag name"></label><div class="row"><button class="b p" onclick="nameReg('${E(r.deviceId)}')">Name it</button></div></div>`}).join('');
+  return `<div class="card"><h2>Registers</h2><p class="muted small">Each register that has taken a sale appears here. Name it and give it its own card, so customers never get each other's receipt.</p>
+   ${R.length?`<div class="regs">${cardsH}</div>`:'<p class="muted">No registers yet. Make a small sale on the register you want to name and it will appear here within seconds.</p>'}</div>`}
+async function nameReg(id){
+  const r=(S.registers||[]).find(x=>x.deviceId===id),inpEl=document.getElementById('rt-'+id);if(!r||!inpEl)return;
+  let tag=slug(inpEl.value)||'register',base=tag,n=2;const taken=t=>Object.entries(S.config.locations||{}).some(([k,l])=>l.tag===t&&k!==id);
+  while(taken(tag))tag=base+'-'+n++;
+  S.config.locations=S.config.locations||{};
+  S.config.locations[id]={label:r.name||tag,tag,brand:{}};
+  await saveCfg()}
+function addDev(id){if(!/^[\w:-]{1,80}$/.test(id))return alert('This device ID has unusual characters; add it manually.');S.config.locations=S.config.locations||{};S.config.locations[id]={label:((S.receipts.find(r=>r.deviceId===id)||{}).device)||('Register '+id.slice(-6)),tag:'',brand:{}};dirty=true;redraw()}
+function addLoc(){const id=document.getElementById('newLoc').value.trim();if(!/^[\w:-]{1,80}$/.test(id))return alert('Use the Square location ID (letters, numbers, - _ :)');
+  S.config.locations=S.config.locations||{};S.config.locations[id]={label:'',tag:''};dirty=true;redraw()}
+function delLoc(id){if(confirm('Remove this location?')){delete S.config.locations[id];dirty=true;redraw()}}
+async function saveCfg(){try{const r=await api('/admin/api/config','PUT',S.config);S.config=r.config;S.customised=true;dirty=false;redraw();flash('Saved')}catch(e){flash('Could not save: '+e.message)}}
+async function resetCfg(){if(!confirm('Discard all admin changes and go back to the config.json defaults?'))return;const r=await api('/admin/api/reset','POST');S.config=r.config;S.customised=false;dirty=false;redraw();flash('Reset')}
+async function del(key){if(!confirm('Delete this entry permanently?'))return;await api('/admin/api/delete','POST',{key});await load()}
+const when=t=>new Date(t).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'});
+const locName=id=>id?E(branchOf(id)):'—';
+async function toggleTest(on){try{await api('/admin/api/testmode','POST',{on});S.config.testMode=on;testMsg=on?'Test mode is ON.':'Test mode is off. Receipts are live.';redraw()}catch(e){testMsg='Failed: '+e.message;redraw()}}
+function tapUrl(id){const l=(S.config.locations||{})[id];return location.origin+'/r/'+(id?(l&&l.tag)||id:'any')}
+async function testSale(){
+  const id=(document.getElementById('testLoc')||{}).value||'';
+  try{await api('/admin/api/test-sale','POST',{locationId:id});testMsg='Test sale created. Opening what a customer sees…';redraw();window.open(tapUrl(id),'_blank')}
+  catch(e){let m=e.message;try{m=JSON.parse(m).error||m}catch{}testMsg=m;redraw()}}
+async function clearTest(){const r=await api('/admin/api/clear-test','POST',{});testMsg='Removed '+r.removed+' test receipt(s).';await load()}
+function copy(t){navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>flash('Copied'),()=>{})}
+async function makeHook(){if(!confirm('This registers your webhook address in Square and saves its key. Continue?'))return;try{const r=await api('/admin/api/webhook/create','POST');if(!r.ok)alert(r.error);else if(/;/.test(r.how))alert('Done ('+r.how+')')}catch(e){alert(e.message)}runCheck()}
+async function runCheck(){dgBusy=true;redraw();try{DG=await api('/admin/api/diagnostics')}catch(e){DG={error:e.message}}dgBusy=false;redraw()}
+const ago=t=>{const s=Math.round((Date.now()-t)/1000);return s<90?s+'s ago':s<5400?Math.round(s/60)+' min ago':s<172800?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago'};
+function checklist(){
+  if(dgBusy)return '<p class="muted">Checking…</p>';
+  if(!DG)return '<p class="muted small">Click the button to test your Square connection and webhook.</p>';
+  if(DG.error)return '<p class="small" style="color:var(--bad)">'+E(DG.error)+'</p>';
+  const ok=(g,t,d)=>`<div class="sec"><span style="flex:0 0 18px;width:18px;height:18px;color:${g===true?'var(--pos)':g===false?'var(--bad)':'#c9a400'}">${g===true?CHK:g===false?CRS:EXC}</span><span>${t}${d?`<br><span class="muted small">${d}</span>`:''}</span></div>`;
+  const w=DG.webhook;
+  return ok(DG.tokenSet,'A Square account is connected',DG.tokenSet?'':'Connect one on the Locations tab, or add the SQUARE_ACCESS_TOKEN secret.')
+   +(DG.accounts&&DG.accounts.length>1?DG.accounts.map(x=>ok(x.ok,E(acctName(x.id)||x.business||'Square account')+(x.ok?' is accepted by Square':' is not accepted'),x.ok?'':E(x.error))).join(''):'')
+   +(DG.tokenSet&&!(DG.accounts&&DG.accounts.length>1)?ok(DG.token&&DG.token.ok,'Square accepts the connection'+(DG.token&&DG.token.ok?' ('+E(DG.token.business)+')':''),DG.token&&!DG.token.ok?E(DG.token.error)+'. If you use a token, it must be the Production token with no spaces or "Bearer".':''):'')
+   +ok(DG.signatureKeySet,'Webhook signature key saved',DG.signatureKeySet?(DG.sigKeyAuto?'Saved by the app':''):(DG.canAutoWebhook?'<button class="b" onclick="makeHook()">Create the webhook for me</button> or add the SQUARE_WEBHOOK_SIGNATURE_KEY secret.':'Add the SQUARE_WEBHOOK_SIGNATURE_KEY secret (from Square → Webhooks → your subscription → Signature key).'))
+   +ok(DG.urlLooksReal,'Webhook address matches this Worker',DG.urlLooksReal?'':'Delete SQUARE_NOTIFICATION_URL from wrangler.jsonc (recommended), or set it to exactly <b>'+E(DG.expectedUrl)+'</b> and use the same address in Square.')
+   +(w?(w.checked?ok(w.registered&&w.enabled&&w.hasEvent,'Webhook registered in Square',w.registered?(w.enabled?(w.hasEvent?'':'Add the payment.updated event.'):'The subscription is disabled.'):'No Square subscription uses '+E(DG.notificationUrl)+'. '+(DG.canAutoWebhook?'<button class="b" onclick="makeHook()">Create the webhook for me</button>':'Add it under Webhooks → Subscriptions.')):ok(null,'Could not check webhook registration','Square said: '+E(w.error)+'. This is optional; use the next lines instead.')):'')
+   +ok(DG.lastWebhook?true:null,'Last Square notification: '+(DG.lastWebhook?ago(DG.lastWebhook.at)+' ('+E(DG.lastWebhook.type)+')':'none yet'),DG.lastWebhook?'':'Make a sale on Square; this should update within seconds.')
+   +(DG.onlineSkipped?ok(null,'Ignored '+DG.onlineSkipped.n+' web/online order'+(DG.onlineSkipped.n===1?'':'s')+', last '+ago(DG.onlineSkipped.at),'These were not counter sales, so they get no tap receipt. If one was really a sale at your counter, switch off "Counter sales only" in Settings and let me know.<br>'+(DG.onlineSkipped.recent||[]).map(x=>E(ago(x.at))+' · '+E(String(x.product).toLowerCase().replace(/_/g,' '))+' · '+(x.hasDevice?'has a register':'no register')).join('<br>')):'')
+   +(DG.rejected?ok(false,DG.rejected.n+' notification(s) rejected (bad signature), last '+ago(DG.rejected.at),'The signature key in Cloudflare does not match the one Square shows, or the webhook address differs by even one character.'):'');
+}
+const LB_NAMES={receiptTitle:'Receipt heading',sale:'"Sale" line',discount:'Discount',service:'Service charge',tax:'Tax',tip:'Tip',total:'Total',includesTax:'"Includes tax of"',refunded:'Refunded',whatsappShop:'WhatsApp button',paidBy:'"Paid by" (payment method)',squareReceipt:'Square receipt link',saveToPhotos:'Save button',downloadPdf:'PDF button',sendTo:'"Send to" heading',sendTip:'Send-to hint',follow:'"Follow" (before the business name)',learnMore:'Promo button (when none is set)',googleReview:'Google review button',feedbackSorry:'Private feedback message',feedbackPlaceholder:'Feedback box hint',sendPrivately:'Private feedback button',feedbackThanks:'Feedback thank-you',emailPlaceholder:'Email box hint',loyaltyReady:'Loyalty: reward ready',loyaltyMore:'Loyalty: "more to go" (keep {n})',loyaltyJoin:'Loyalty: how to join',splitTitle:'Split payment heading',splitShare:'Split "Share n of t" (keep {n} and {t})',splitThis:'Split "this receipt"',splitCard:'Split: card',splitCash:'Split: cash',splitOther:'Split: other method',namePlaceholder:'Name box hint',phonePlaceholder:'Phone box hint',signedUp:'Signed-up message',confirmTitle:'Confirm page heading',confirmYes:'Confirm "yes" button',confirmNo:'Confirm "no" link',waiting:'Waiting message',noReceipt:'Nothing-found message',noMore:'No-other-sales message'};
+function labelEd(base){
+  return `<label>Language code, used for dates (e.g. si, ta, en-GB)<input value="${E(g(base+'.lang'))}" placeholder="en" oninput="set('${base}.lang',this.value)"></label><div class="g2">`
+   +Object.keys(LB_NAMES).map(k=>inp(LB_NAMES[k],base+'.'+k,'text',(S.labelDefaults||{})[k]||'')).join('')+'</div>'}
+function dlCfg(){const b=new Blob([JSON.stringify({app:'tap-receipt',version:S.version,savedAt:new Date().toISOString(),config:S.config},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='receipt-settings-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function upCfg(el){const f=el.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=async()=>{try{const d=JSON.parse(rd.result),c=d.config||d;if(!c||!c.brand||typeof c.brand!=='object')throw new Error('this file is not a settings backup');
+    if(!confirm('Replace ALL current settings with the ones in this backup?'))return;S.config=c;await saveCfg()}catch(e){flash('Could not restore: '+e.message)}};
+  rd.readAsText(f);el.value=''}
+function attention(){
+  const a=S.alert||{},L=S.config.locations||{},it=[];
+  const noReg=S.receipts.filter(r=>!r.test&&!r.deviceId).length,unnamed=(S.registers||[]).filter(r=>!L[r.deviceId]).length;
+  if(a.rejected)it.push({lvl:'bad',t:'Square notifications are being rejected',d:'The last one was '+ago(a.rejected.at)+'. Receipts will not appear until the webhook signature key and address match Square.',b:'Check connection',f:'openConn()'});
+  (S.accounts||[]).filter(x=>x.error).forEach(x=>it.push({lvl:'bad',t:acctName(x.id)+' needs attention',d:x.error+(x.source==='oauth'?' Reconnect it so its sales keep arriving.':''),b:'Open accounts',f:"setTab('locations')"}));
+  if(a.stale)it.push({lvl:'warn',t:`No sale for over ${a.hours} hour${a.hours===1?'':'s'}`,d:'The last one arrived '+ago(a.lastSaleAt)+'. '+(a.notify?'A phone alert has been sent.':'You can turn on phone alerts in Settings.'),b:'Check connection',f:'openConn()'});
+  if(noReg)it.push({lvl:'warn',t:`${noReg} stored sale${noReg===1?' has':'s have'} no register`,d:'Probably older web orders. They will never get a tap link.',b:'Remove them',f:'purgeOld()'});
+  if(unnamed&&!S.config.testMode)it.push({lvl:'warn',t:`${unnamed} register${unnamed===1?' is':'s are'} not named yet`,d:'Name each one so every counter gets its own card link.',b:'Name registers',f:"setTab('locations')"});
+  const lvl=it.some(x=>x.lvl==='bad')?'bad':it.length?'warn':'';
+  if(!it.length)return ''; // nothing to fix: show nothing (the Mode card below already says Live and when the last sale was)
+  return `<div class="card attn ${lvl}"><div class="ttl"><span class="ic">${lvl==='bad'?CRS:EXC}</span>${it.length===1?'1 thing needs attention':it.length+' things need attention'}</div>`+it.map(x=>`<div class="it"><div><b>${E(x.t)}</b><p class="muted small">${E(x.d)}</p></div><button class="b p" onclick="${x.f}">${E(x.b)}</button></div>`).join('')+'</div>'}
+const regName=id=>{const l=(S.config.locations||{})[id],r=(S.registers||[]).find(x=>x.deviceId===id);return E((l&&l.label)||(r&&r.name)||(id==='unknown'?'Unknown':'…'+String(id).slice(-5)))};
+function statsCard(){
+  const st0=S.stats||{},ks=Object.keys(st0).sort(),td=new Date().toLocaleDateString('en-CA'),endK=ks.length&&ks[ks.length-1]>td?ks[ks.length-1]:td,days=[];for(let n=statN-1;n>=0;n--){const k=new Date(new Date(endK+'T12:00:00Z').getTime()-n*864e5).toISOString().slice(0,10);days.push([k,st0[k]||{c:{},r:{}}])}
+  const tot={},reg={};
+  days.forEach(([,v])=>{for(const [k,n] of Object.entries(v.c||{}))tot[k]=(tot[k]||0)+n;for(const [r,m] of Object.entries(v.r||{}))for(const [k,n] of Object.entries(m))(reg[r]=reg[r]||{})[k]=(reg[r][k]||0)+n});
+  const T=(k,l)=>`<div class="tile"><small>${l}</small><b>${tot[k]||0}</b></div>`,mx=Math.max(1,...days.map(([,v])=>Math.max((v.c||{}).taps||0,(v.c||{}).views||0)));
+  const rows=Object.entries(reg).sort((a,b)=>(b[1].taps||0)-(a[1].taps||0)).map(([r,m])=>`<tr><td>${regName(r)}</td><td class="r num">${m.taps||0}</td><td class="r num">${m.views||0}</td><td class="r num">${m.saves||0}</td><td class="r num">${m.reviews||0}</td><td class="r num">${m.signups||0}</td></tr>`).join('');
+  return `<div class="card"><div class="head"><div><h2>Results</h2><p class="muted small">How customers use their receipts. Test sales are not counted.</p></div><select style="width:auto" onchange="statN=+this.value;redraw()"><option value="7" ${statN===7?'selected':''}>Last 7 days</option><option value="30" ${statN===30?'selected':''}>Last 30 days</option></select></div>
+   <div class="tiles">${T('taps','Card taps')}${T('views','Receipts opened')}${T('saves','Saved or PDF')}${T('reviews','Review clicks')}${T('signups','Email signups')}</div>
+   ${days.length?`<div class="chart" role="img" aria-label="Card taps and receipts opened per day">${days.map(([d,v])=>{const t=(v.c||{}).taps||0,o=(v.c||{}).views||0,lb=statN>7?(d.slice(8)==='01'?d.slice(5,7)+'/':'')+d.slice(8):new Date(d+'T12:00:00').toLocaleDateString('en',{weekday:'short'});return `<div class="col" title="${E(d)}: ${t} taps, ${o} opened"><span class="v">${t||''}</span><div class="pair"><i style="height:${Math.max(2,Math.round(t/mx*100))}%"></i><i style="height:${Math.max(2,Math.round(o/mx*100))}%"></i></div><span class="d">${E(lb)}</span></div>`}).join('')}</div><div class="legend"><span><i></i>Card taps</span><span><i></i>Receipts opened</span></div>`:'<p class="muted small" style="margin-bottom:0">Numbers appear here once customers start tapping.</p>'}
+   ${rows?`<div style="margin-top:14px">${acc('byreg','By register','',`<table><tr><th>Register</th><th class="r">Taps</th><th class="r">Opened</th><th class="r">Saved</th><th class="r">Reviews</th><th class="r">Signups</th></tr>${rows}</table>`,false)}</div>`:''}</div>`}
+const branchOf=id=>{if(!id)return '';const l=(S.config.locations||{})[id];return (l&&l.label)||(S.branches||{})[id]||('…'+String(id).slice(-5))};
+function setQ(k,v){S.config.qr=S.config.qr||{};S.config.qr[k]=v;mark();redraw()}
+function qrQs(){const Q=S.config.qr||{};return '&style='+(Q.style||'dots')+'&color='+(Q.color||'black')+(Q.color2&&/^#[0-9a-f]{6}$/i.test(Q.color2)?'&c2='+Q.color2.slice(1):'')+'&eyes='+(Q.eyes||'round')+'&logo='+(Q.logo===false?0:1)+'&label='+(Q.label===false?0:1);}
+function cards(){
+  const qs=qrQs();
+  const o=location.origin,L=S.config.locations||{},R=S.registers||[],Q=S.config.qr||{};
+  const items=Object.entries(L).map(([id,l])=>{const r=R.find(x=>x.deviceId===id);return {name:l.label||id,sub:r?'Branch: '+branchOf(r.locationId):'',tag:l.tag||id}}).concat([{name:'All registers',sub:'Single-shop use only',tag:'any'}]);
+  const link=(t,x)=>'/admin/qr?u='+encodeURIComponent(o+'/r/'+t)+qs+(x||'');
+  const opt=(k,v,t)=>`<option value="${v}" ${(Q[k]||'')===v?'selected':''}>${t}</option>`;
+  const style=`<div class="g3"><label>Style<select onchange="setQ('style',this.value)">${opt('style','dots','Round dots (modern)')}${opt('style','square','Classic squares')}</select></label>
+    <label>Colour<select onchange="setQ('color',this.value)">${opt('color','black','Black')}${opt('color','brand','Brand colour')}${opt('color','gradient','Gradient')}</select></label>
+    <label>Corners<select onchange="setQ('eyes',this.value)">${opt('eyes','round','Rounded (like the example)')}${opt('eyes','sharp','Sharp (most compatible)')}</select></label></div>
+    ${Q.color==='gradient'?`<label style="max-width:260px">Second gradient colour<span class="row"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(Q.color2||'')?Q.color2:'#c13584'}" oninput="setQ('color2',this.value)"><button class="b" onclick="setQ('color2','')">Auto</button></span></label>`:''}
+    <div class="row wrap" style="gap:20px;margin:6px 0"><label class="row" style="color:var(--ink);margin:0"><input type="checkbox" ${Q.logo!==false?'checked':''} onchange="setQ('logo',this.checked)"> Logo in the middle</label>
+    <label class="row" style="color:var(--ink);margin:0"><input type="checkbox" ${Q.label!==false?'checked':''} onchange="setQ('label',this.checked)"> Business name under the code</label></div>
+    <p class="muted small" style="margin:6px 0 0">The logo comes from Design → Brand (or Square's logo, or your first letter). Before printing, scan one with an iPhone and an Android phone. If any phone struggles, choose Sharp corners.</p>`;
+  return `<div class="card" id="qrc"><div class="head"><div><h2>NFC cards &amp; QR codes</h2><p class="muted small">Write each link onto an NFC card. Print the QR code as a backup.</p></div><button class="b noprint" onclick="window.print()">Print</button></div>
+   <div class="qrs">${items.map(i=>`<figure><img src="${E(link(i.tag))}" alt="QR code for ${E(i.name)}"><figcaption><b>${E(i.name)}</b>${i.sub?`<br><span class="muted small">${E(i.sub)}</span>`:''}<code>${E(o+'/r/'+i.tag)}</code><span class="row noprint"><button class="b" onclick="copy('${E(o+'/r/'+i.tag)}')">Copy link</button><button class="b" onclick="location.href='${E(link(i.tag,'&download=1'))}'">SVG</button><button class="b" onclick="dlPng('${E(i.tag)}',this)">PNG</button></span></figcaption></figure>`).join('')}</div></div>`
+   +acc('qrstyle','QR style','Dots or squares, colours, logo and name',style+`<div class="row" style="margin-top:12px"><button class="b p" onclick="saveCfg()">Save QR style</button></div>`,false)
+   +acc('nfchow','How to put the link on an NFC card','Takes a minute per card',`<ol class="how"><li>Install a free app such as <b>NFC Tools</b> on your phone.</li><li>Choose <b>Write</b> → <b>Add a record</b> → <b>URL / URI</b> and paste the link above.</li><li>Press <b>Write</b> and hold the card against the back of your phone.</li><li>Tap the card with another phone to check it opens the receipt (turn on test mode first).</li></ol>`,false)}
+async function dlPng(tag,btn){const t0=btn.textContent;btn.textContent='…';
+  try{const svg=await (await fetch('/admin/qr?u='+encodeURIComponent(location.origin+'/r/'+tag)+qrQs()+'&bg=0')).text(),u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})),im=new Image();
+    await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});
+    const w=1600,h=Math.round(w*im.naturalHeight/im.naturalWidth),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
+    c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='qr-'+tag+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},'image/png');
+  }catch(e){alert('Could not make the PNG. Use the SVG instead.')}
+  btn.textContent=t0}
+function secList(arr,mv,tg){
+  const off=ALL.filter(x=>!arr.includes(x));
+  const row=(n,i,en)=>`<div class="swl"><span style="${en?'':'color:var(--muted)'}">${NAMES[n]}</span><span class="row"><button class="b" onclick="${mv}${i},-1)" ${!en||i===0?'hidden':''}>↑</button><button class="b" onclick="${mv}${i},1)" ${!en||i===arr.length-1?'hidden':''}>↓</button><span class="sw"><input type="checkbox" ${en?'checked':''} onchange="${tg}'${n}')"><i></i></span></span></div>`;
+  return arr.map((n,i)=>row(n,i,true)).join('')+off.map(n=>row(n,0,false)).join('')}
+function moveSecL(id,i,d){const a=S.config.locations[id].sections,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];dirty=true;redraw()}
+function toggleSecL(id,n){const a=S.config.locations[id].sections,i=a.indexOf(n);i<0?a.push(n):a.splice(i,1);if(!a.length)a.push('receipt');dirty=true;redraw()}
+function ownSecs(id,on){const l=S.config.locations[id];if(on)l.sections=S.config.sections.slice();else delete l.sections;dirty=true;redraw()}
+function setTab(t){tab=t;draw();scrollTo(0,0);if(t==='setup')wizEnter()}
+const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',design:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.6 0-1.3-1.2-1.5-1.2-2.6 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.9 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',locations:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',cards:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v1M17 20h4v1"/>',customers:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .6 3.2 2.2 3.5 5.2"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
+const SALES_IC='<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>';
+const svg=(k,x)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${x||''}>${k}</svg>`;
+const CHK=svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',' stroke-width="3"'),CRS=svg('<path d="M6 6l12 12M18 6L6 18"/>',' stroke-width="3"'),EXC=svg('<path d="M12 6v8M12 18v.5"/>',' stroke-width="3"');
+const TABS=[['home','Home'],['design','Design'],['locations','Locations'],['cards','NFC & QR'],['customers','Customers'],['testsale','Test sale'],['settings','Settings']];
+IC.testsale='<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2.5l2.2 11h10.6l2-8H6.5"/>';
+function moveHl(){const nv=document.getElementById('nav'),hl=nv.querySelector('.hl'),b=nv.querySelector('[aria-selected=true]');if(!hl)return;if(!b){hl.style.opacity=0;return}hl.style.opacity=1;hl.style.width=b.offsetWidth+'px';hl.style.transform='translateX('+b.offsetLeft+'px)'}
+addEventListener('resize',moveHl);
+function draw(){
+  const nv=document.getElementById('nav');nv.className=tab==='setup'?'plain':'';
+  nv.innerHTML=tab==='setup'?'<span>First-time setup</span>':'<i class="hl"></i>'+TABS.map(([k,l])=>`<button role="tab" aria-selected="${tab===k}" aria-label="${l}" title="${l}" onclick="setTab('${k}')">${svg(IC[k])}<span>${l}</span></button>`).join('')+`<button class="sl" aria-label="Sales" title="Sales" onclick="location.href='/sales'">${svg(SALES_IC)}<span>Sales</span></button>`;
+  moveHl();
+  document.getElementById('tpill').innerHTML=S.config.testMode?'<span class="pill warn">Test mode</span>':'';
+  document.getElementById('tbar').innerHTML=S.config.testMode&&tab!=='setup'?`<div class="tbar"><span>Test mode is on. Receipts show a TEST banner and a tap opens the latest sale.</span><button class="b" onclick="toggleTest(false)">Turn off</button></div>`:'';
+  document.body.dataset.tab=tab;
+  document.getElementById('save').hidden=!dirty;
+  document.getElementById('main').innerHTML=({setup:wizard,home,design,locations,cards,customers,testsale,settings})[tab]();
+  document.getElementById('main').className=tab==='design'?'wide':tab==='setup'?'narrow':tab==='settings'?'cols mason':'cols';
+  if(tab==='design'){renderPreview();fitPv()}
+  if(tab==='testsale')tsEnter();
+}
+function openConn(){OPEN.conn=true;runCheck()}
+function setupSteps(){
+  const c=S.config,b=c.brand,R=S.registers||[];
+  const sq=DG?!!(DG.tokenSet&&DG.signatureKeySet&&DG.urlLooksReal&&(!DG.token||DG.token.ok)):null;
+  return [{t:'Connect Square',done:sq===true||!!(S.alert&&S.alert.lastSaleAt)},{t:'Your business',done:!!b.name&&b.name!=='Your Shop'},
+    {t:'Reviews & links',done:!!(c.review&&c.review.googleUrl)},{t:'Registers',done:R.some(r=>(c.locations||{})[r.deviceId])},
+    {t:'Try it',done:S.receipts.length>0},{t:'Go live',done:!!c.setupDone}]}
+function testPanel(){
+  const locs=Object.entries(S.config.locations||{}),opts='<option value="">Any / default</option>'+locs.map(([id,l])=>`<option value="${E(id)}">${E(l.label||id)}</option>`).join('');
+  return `<div class="sub"><div class="row wrap"><select id="testLoc" style="width:auto">${opts}</select><button class="b p" onclick="testSale()">Create test sale &amp; open</button><button class="b" onclick="clearTest()">Clear test data</button></div>
+   <p class="muted small" style="margin:12px 0 6px">Open this link on your phone to see what the card will open.</p>
+   <div class="row"><code style="flex:1">${E(tapUrl(''))}</code><button class="b" onclick="copy('${E(tapUrl(''))}')">Copy</button></div>${testMsg?`<p class="toast small" style="margin-bottom:0">${E(testMsg)}</p>`:''}</div>`}
+function saleChip(r){if(r.test)return '<span class="chip wn">Test</span>';const e=r.ev||[];
+  return e.includes('reviews')?'<span class="chip ok">Reviewed</span>':e.includes('saves')?'<span class="chip ok">Saved</span>':e.includes('views')?'<span class="chip in">Opened</span>':e.includes('taps')?'<span class="chip">Tapped</span>':'<span class="chip">Not opened</span>'}
+// One plain-words "what to do next" card for a shop that is still being set up. Picks the first thing that is not done yet.
+function nextStep(){
+  if(S.config.setupDone)return '';
+  if(!DG&&dgBusy)return `<div class="card attn"><div class="ttl">Checking your setup…</div></div>`;
+  if(!DG||DG.error)return '';
+  const c=S.config,R=S.registers||[],w=DG.webhook,L=c.locations||{};let t,d,b,f;
+  if(!DG.tokenSet){t='Connect your Square account';d='Add your Square Production access token as a secret named SQUARE_ACCESS_TOKEN in Cloudflare (Settings, Variables and secrets), then press Deploy. The Setup page shows where to find it.';b='Open Setup';f="wizInit=false;setTab('setup')"}
+  else if(DG.token&&!DG.token.ok){t='Square did not accept the token';d=DG.token.error+'. Check that it is the Production token, copied without spaces.';b='Check connection';f='openConn()'}
+  else if(!DG.signatureKeySet||(w&&w.checked&&!w.registered)){t='Register the webhook';d='This lets Square tell the app about each sale. One click does it for you.';
+    if(DG.canAutoWebhook){b='Create the webhook for me';f='makeHook()'}else{t='Add the webhook signature key';d='In Square, open Webhooks, Subscriptions, add the address shown in Setup, then copy its signature key into a Cloudflare secret named SQUARE_WEBHOOK_SIGNATURE_KEY.';b='Open Setup';f="wizInit=false;setTab('setup')"}}
+  else if(w&&w.checked&&(!w.enabled||!w.hasEvent)){t='Fix the webhook in Square';d='The subscription is switched off or is missing the payment.updated event. Fix it in Square, Webhooks, Subscriptions.';b='Check again';f='runCheck()'}
+  else if(!DG.lastWebhook&&!(S.alert&&S.alert.lastSaleAt)){t='Make a small sale';d='Take a tiny sale on your Square register. When Square tells the app about it, this step turns done by itself.';b='Check again';f='runCheck()'}
+  else if(!c.brand.name||c.brand.name==='Your Shop'){t='Name your shop';d='Type your shop name, colours and logo so receipts look like yours.';b='Open Design';f="setTab('design')"}
+  else if(!R.some(r=>L[r.deviceId])){t='Name your registers';d='Give each counter a name so every register gets its own card link.';b='Name registers';f="setTab('locations')"}
+  else if(!S.receipts.length||!S.receipts.some(r=>!r.test)){t='Try a receipt';d='Turn on Test mode, create a test sale and open the receipt on your phone.';b='Open Test sale';f="setTab('testsale')"}
+  else{t='Write your NFC cards';d='Everything works. Copy the link for each register, write it to an NFC card, then press Go live.';b='Open NFC & QR';f="setTab('cards')"}
+  return `<div class="card attn"><div class="ttl">Next step</div><div class="it"><div><b>${E(t)}</b><p class="muted small">${E(d)}</p></div><button class="b p" onclick="${f}">${E(b)}</button></div></div>`}
+function home(){
+  if(!S.config.setupDone&&!DG&&!dgBusy&&!window.__dgAuto){window.__dgAuto=1;setTimeout(runCheck,0)}
+  const T=S.config.testMode,st=setupSteps(),dn=st.filter(x=>x.done).length,A=S.alert||{};
+  const hero=S.config.setupDone?'':`<div class="card hero"><div><h2>Finish setting up</h2><p class="muted">${dn} of ${st.length} steps done.</p><div class="prog"><i style="width:${Math.round(dn/st.length*100)}%"></i></div></div><div class="row"><button class="b g" onclick="finishSetup()">Hide</button><button class="b p" onclick="wizInit=false;setTab('setup')">${dn?'Continue setup':'Start setup'}</button></div></div>`;
+  const noReg=S.receipts.filter(r=>!r.test&&!r.deviceId).length;
+  const shown=showAll?S.receipts:S.receipts.slice(0,8);
+  const recent=`<div class="card"><div class="head"><div><h2>Recent sales</h2></div>${S.receipts.length>8?`<button class="b g" onclick="showAll=!showAll;redraw()">${showAll?'Show fewer':'Show all '+S.receipts.length}</button>`:''}</div>
+   ${shown.length?`<table><tr><th>When</th><th>Where</th><th>Receipt</th><th class="r">Total</th><th></th></tr>`+shown.map(r=>`<tr><td>${when(r.at)}</td><td>${locName(r.locationId)}${r.device?' · '+E(r.device):''}</td><td>${saleChip(r)}</td><td class="r num">${E(r.total)}</td><td><a href="/receipt/${E(r.id)}" target="_blank">View</a></td></tr>`).join('')+`</table>`:'<p class="muted" style="margin:0">No sales yet. Make a small sale on your register, or use test mode to see how it works.</p>'}</div>`;
+  return hero+nextStep()+attention()+`<div class="card"><div class="status">
+    <div><div class="lbl">Mode</div><div class="val"><span class="dotc ${T?'warn':'ok'}"></span>${T?'Test mode':'Live'}</div><p class="muted small">${T?'Practising with sample sales.':'Customers get their real receipt.'}</p></div>
+    <div><div class="lbl">Square</div><div class="val">${A.lastSaleAt?'Last sale '+E(ago(A.lastSaleAt)):'No sales yet'}</div><p class="small"><a href="#" onclick="openConn();return false">Check connection</a></p></div>
+    <div class="act"><label class="swl nb"><span>Test mode</span><span class="sw"><input type="checkbox" ${T?'checked':''} onchange="toggleTest(this.checked)"><i></i></span></label></div></div>${T?testPanel():''}</div>
+   <div class="hgrid">${statsCard()}${recent}</div>
+   ${acc('conn','Connection details','Check that Square, the webhook and your secrets are set up correctly',`<div class="row" style="margin-bottom:6px"><button class="b" onclick="runCheck()">Check my setup</button></div>${checklist()}`,false)}`}
+const SHOW=[['header','Logo, name and tagline at the top',''],['address','Address',''],['phone','Phone number',''],['website','Website',''],
+  ['itemDetails','Item sizes and add-ons','e.g. "Large", "+ Oat milk"'],['tax','Discount, service charge and tax lines',''],['tip','Tip line',''],
+  ['payment','Payment method','e.g. Paid by Visa ••4242'],['squareLink','Link to the official Square receipt','']];
+const PRESETS=[{n:'Classic',bg:'#ffffff',ink:'#14192b',accent:'#1b3b34'},{n:'Midnight',bg:'#0f1115',ink:'#e8eaf0',accent:'#7bc4a8'},
+  {n:'Sand',bg:'#f6f1e7',ink:'#2b2418',accent:'#8a5a2b'},{n:'Ocean',bg:'#f2f7fb',ink:'#0b2239',accent:'#1769aa'},{n:'Berry',bg:'#fff5f7',ink:'#3a1020',accent:'#b4235a'},
+  {n:'Square look',bg:'#ffffff',ink:'#000000',accent:'#000000',ap:{font:'square',cards:'flat',buttons:'rounded',radius:'soft'}}];
+function applyPreset(i){const p=PRESETS[i];set('brand.bg',p.bg);set('brand.ink',p.ink);set('brand.accent',p.accent);if(p.ap)for(const k in p.ap)set('appearance.'+k,p.ap[k]);redraw()}
+const sw=(label,p,hint)=>`<label class="swl"><span>${E(label)}${hint?`<small>${E(hint)}</small>`:''}</span><span class="sw"><input type="checkbox" ${g(p)!==false?'checked':''} onchange="set('${p}',this.checked)"><i></i></span></label>`;
+const sel=(l,p,opts)=>`<label>${E(l)}<select onchange="set('${p}',this.value)">${opts.map(([v,t])=>`<option value="${v}" ${g(p)===v?'selected':''}>${E(t)}</option>`).join('')}</select></label>`;
+function secRows(){
+  const on=S.config.sections,off=ALL.filter(x=>!on.includes(x));
+  const row=(n,i,en)=>`<div class="swl"><span style="${en?'':'color:var(--muted)'}">${NAMES[n]}</span><span class="row"><button class="b" onclick="moveSec(${i},-1)" ${!en||i===0?'hidden':''}>↑</button><button class="b" onclick="moveSec(${i},1)" ${!en||i===on.length-1?'hidden':''}>↓</button><span class="sw"><input type="checkbox" ${en?'checked':''} onchange="toggleSec('${n}')"><i></i></span></span></div>`;
+  return on.map((n,i)=>row(n,i,true)).join('')+off.map(n=>row(n,0,false)).join('');
+}
+let pvLoc='',pvT=null;
+let pvW='phone';
+function fitPv(){const w=document.getElementById('pvf'),f=document.getElementById('pv');if(!w||!f)return;
+  if(pvW==='wide'||pvW==='pdf'){const W=pvW==='pdf'?794:1000,s=w.clientWidth/W;f.style.width=W+'px';f.style.height=(w.clientHeight/s)+'px';f.style.transform='scale('+s+')'}else{f.style.width='100%';f.style.height='100%';f.style.transform='none'}}
+addEventListener('resize',fitPv);
+function setPvW(v){pvW=v;redraw()}
+function previewPane(){
+  const locs=Object.entries(S.config.locations||{});
+  return `<details class="pvd" open><summary class="pvh"><span>Live preview <span class="muted small">(sample sale)</span></span><span class="seg" onclick="event.preventDefault()"><button class="${pvW==='phone'?'on':''}" onclick="setPvW('phone')">Phone</button><button class="${pvW==='wide'?'on':''}" onclick="setPvW('wide')">Desktop</button><button class="${pvW==='pdf'?'on':''}" onclick="setPvW('pdf')">PDF</button></span></summary>
+   ${locs.length?`<label>Preview as<select onchange="pvLoc=this.value;renderPreview()"><option value="">Default</option>${locs.map(([id,l])=>`<option value="${E(id)}" ${pvLoc===id?'selected':''}>${E(l.label||id)}</option>`).join('')}</select></label>`:''}
+   <div class="pvf" id="pvf" style="margin-top:8px"><iframe id="pv" sandbox title="Receipt preview"></iframe></div></details>`}
+function schedulePreview(){clearTimeout(pvT);pvT=setTimeout(renderPreview,350)}
+async function renderPreview(){const f=document.getElementById('pv');if(!f)return;try{f.srcdoc=(await api('/admin/api/preview','POST',{config:S.config,locationId:pvLoc,pdf:pvW==='pdf'})).html}catch(e){}}
+function design(){
+  const c=S.config,b=c.brand,rv=c.review||{};
+  const brand=`<div class="g2">${inp('Business name','brand.name')}${inp('Tagline','brand.tagline')}</div>${inp('Logo image URL (optional)','brand.logoUrl','url','https://…')}
+   <div class="g2">${inp('Address','brand.address')}${inp('Phone','brand.phone')}</div>
+   <div class="g2">${inp('Website','brand.website','url','https://…')}${inp('Timezone (for receipt times)','brand.timezone','text','e.g. Asia/Colombo')}</div>
+   <div class="row wrap" style="margin-top:6px"><button class="b p" onclick="matchBrand()">Match my Square brand</button><button class="b" onclick="fillBrand()">Only fill blanks</button><span class="muted small">${E(sqNote)}</span></div>
+   <p class="muted small" style="margin:8px 0 0">Reads your details, logo and links from Square and sets colours from your logo.</p>
+   <h3 style="margin-top:16px">Show from Square on every receipt</h3><p class="muted small" style="margin:0 0 6px">Taken live from each branch's Square location details, so every branch shows its own.</p>
+   ${chk('Social links (Instagram, Facebook, X)','fromSquare.social')}${chk('Return policy, shown at the bottom','fromSquare.policy')}${chk('Custom receipt text, shown at the bottom','fromSquare.text')}
+   <p class="muted small" style="margin:6px 0 0">Social links also need the Social section switched on. If Square has nothing for a branch, nothing extra is shown.</p>`;
+  const look=`<p class="muted small" style="margin:0 0 8px">Colour presets</p>
+   <div class="row wrap">${PRESETS.map((p,i)=>`<button class="b" onclick="applyPreset(${i})"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${p.accent};margin-right:6px;border:1px solid var(--line)"></span>${p.n}</button>`).join('')}</div>
+   <div class="g3">${colr('Background','brand.bg')}${colr('Text','brand.ink')}${colr('Buttons / accent','brand.accent')}</div>
+   <div class="g2">${sel('Font','appearance.font',[['system','Clean (default)'],['serif','Classic serif'],['rounded','Soft rounded'],['mono','Typewriter'],['square','Square (SQ Market)']])}${sel('Corners','appearance.radius',[['sharp','Sharp'],['soft','Soft (default)'],['round','Very round']])}</div>
+   <div class="g2">${sel('Cards','appearance.cards',[['outline','Outlined (default)'],['shadow','Soft shadow'],['flat','Flat tint']])}${sel('Buttons','appearance.buttons',[['pill','Pill (default)'],['rounded','Rounded'],['square','Square']])}</div>
+   ${sel('Logo size','appearance.logoSize',[['small','Small'],['medium','Medium (default)'],['large','Large']])}
+   ${sel('PDF layout','appearance.pdfStyle',[['square','Clean (dark total band)'],['slip','Till slip (fills the page)'],['brand','Brand colour header']])}`;
+  const secs=`<p class="muted small" style="margin:0 0 4px">Switch off what you don't need. Arrows change the order.</p>${secRows()}`;
+  const lines=`<p class="muted small" style="margin:0 0 4px">Choose which lines appear on the receipt. The total is always shown.</p>${SHOW.map(([k,t,h])=>sw(t,'show.'+k,h)).join('')}`;
+  const reviews=`${inp('Google review link','review.googleUrl','url','https://g.page/r/…/review')}${inp('Prompt above the stars','review.prompt')}
+   <p class="muted small" style="margin:6px 0 0">The Google button is always shown, as Google requires. Customers who pick 1 to 3 stars also get a private feedback box.</p>`;
+  const promo=`<h3 style="margin-top:0">Promo block</h3><div class="g2">${inp('Title','promo.title')}${inp('Image URL','promo.image','url')}</div>${inp('Text','promo.text')}<div class="g2">${inp('Button text','promo.buttonText')}${inp('Button link','promo.url','url')}</div>
+   <h3>Social links</h3>${listEd('social','Name (e.g. Instagram)','https://…')}
+   <h3>Send to accounting apps</h3>${listEd('send','App name','Link (leave blank to open the phone share sheet)')}`;
+  const sig=`<h3 style="margin-top:0">Email signup</h3>${inp('Heading / button text','signup.title')}${inp('Text','signup.text')}${inp('Consent checkbox wording','signup.consentText')}
+   ${sw('Ask for a name','signup.askName')}${sw('Ask for a phone number','signup.askPhone','Customers can leave it empty')}
+   <label class="swl"><span>Add signups to Square customers<small>Skips anyone already in Square (same email or phone). Needs permission to manage customers: a Production token has it; accounts connected with the button before 1.16.0 must be reconnected.</small></span><span class="sw"><input type="checkbox" ${g('signup.toSquare')===true?'checked':''} onchange="set('signup.toSquare',this.checked)"><i></i></span></label>
+   <h3>Loyalty card</h3>${chk('Show the fixed stamp card (only used while real stamps below are off)','loyalty.enabled')}<div class="g2">${inp('Title','loyalty.title')}${inp('Reward','loyalty.reward')}</div>
+   <div class="g2">${inp('Stamps needed','loyalty.stamps','number')}${inp('Stamps shown as collected (preview only)','loyalty.have','number')}</div>
+   <label class="swl"><span>Collect real stamps (own loyalty program)<small>One stamp for each paid order that has a customer attached in Square POS. It works even if the customer never taps. Needs the Loyalty card section switched on above. See the Customers tab -> Loyalty.</small></span><span class="sw"><input type="checkbox" ${g('loyalty.auto')===true?'checked':''} onchange="set('loyalty.auto',this.checked)"><i></i></span></label>
+   ${inp('Smallest sale that earns a stamp (0 = every sale)','loyalty.minAmount','number')}
+   <p class="muted small">With the switch off this card is a fixed display, the same for everyone.</p>`;
+  const words=`<p class="muted small" style="margin:0 0 4px">Change or translate any customer text (e.g. Sinhala or Tamil). Empty = English default.</p>${labelEd('labels')}`;
+  const custom=area('Your own HTML block. Only you can edit this.','customHtml',6);
+  return `<div class="split"><div class="forms">`
+   +acc('d-brand','Business details',E(b.name||'Not set yet'),brand,true)
+   +acc('d-look','Colours &amp; style','Presets, colours, fonts and corners',look,false)
+   +acc('d-secs','Page sections',`${c.sections.length} shown on the receipt page`,secs,false)
+   +acc('d-lines','Receipt lines','Address, tax, tip, payment method…',lines,false)
+   +acc('d-rev','Reviews',rv.googleUrl?'Google link is set':'No Google link yet',reviews,false)
+   +acc('d-promo','Promo, social &amp; accounting links','Optional extras',promo,false)
+   +acc('d-sig','Email signup &amp; loyalty','Optional extras',sig,false)
+   +acc('d-words','Wording &amp; language','Translate or rename any text',words,false)
+   +acc('d-custom','Custom HTML','Advanced',custom,false)
+   +`</div>${previewPane()}</div>`}
+function theme(){try{return localStorage.getItem('ra_theme')||'auto'}catch(e){return 'auto'}}
+function setTheme(v){try{v==='auto'?localStorage.removeItem('ra_theme'):localStorage.setItem('ra_theme',v)}catch(e){}if(v==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;redraw()}
+function settings(){
+  const T=S.config.testMode,th=theme();
+  return `<div class="card"><div class="head"><div><h2>Appearance</h2><p class="muted small">This admin panel only. Saved on this device.</p></div><div class="seg">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button class="${th===v?'on':''}" onclick="setTheme('${v}')">${l}</button>`).join('')}</div></div></div>`+`<div class="card"><div class="head"><div><h2>Which sales get a receipt</h2><p class="muted small">Web orders are skipped and not stored.</p></div></div>${sw('Counter sales only (ignore web orders)','ignoreOnline')}</div>
+  <div class="card"><div class="head"><div><h2>Data &amp; alerts</h2><p class="muted small">Older receipts are deleted automatically. Email signups are kept until you delete them.</p></div></div>
+   <label>Keep receipts and private feedback for<select onchange="set('retentionDays',+this.value)">${[[30,'30 days'],[90,'90 days (recommended)'],[180,'180 days'],[365,'1 year'],[0,'Forever']].map(([v,t])=>`<option value="${v}" ${(g('retentionDays')==null?90:g('retentionDays'))===v?'selected':''}>${t}</option>`).join('')}</select></label>
+   <div class="g2">${inp('Alert me if no sale arrives for (hours)','alerts.noSalesHours','number')}${inp('Phone alert link (optional)','alerts.notifyUrl','url','https://ntfy.sh/your-private-topic')}</div>
+   <p class="muted small" style="margin:0">A banner always shows on Home. For a phone message, install the free ntfy app, subscribe to a private topic name only you know, and paste <code>https://ntfy.sh/that-name</code>. Set the hours longer than your closed time (for example 24 if you close overnight).</p></div>
+  <div class="card"><div class="head"><div><h2>Sales page link (no password)</h2><p class="muted small">Open this link once on the iPad and bookmark it or add it to the Home Screen. Anyone with the link can see sales and customer phone numbers, so keep it private.</p></div></div>
+   <label>Private link<input readonly value="${E(location.origin+S.salesLink)}" onfocus="this.select()"></label>
+   <div class="row wrap"><button class="b" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.origin+S.salesLink).then(()=>flash('Link copied'))">Copy link</button><a class="b g" href="${E(S.salesLink)}" target="_blank" style="text-decoration:none">Open</a></div>
+   <p class="muted small" style="margin:0">The link changes if you change your ADMIN_TOKEN secret.</p></div>
+  <div class="card"><div class="head"><div><h2>WhatsApp message</h2><p class="muted small">Used by the Sales page. Write {name}, {shop}, {total} and {link} where you want them filled in.</p></div></div>
+   <label>Message<textarea rows="3" oninput="set('whatsapp.text',this.value)" style="width:100%">${E(g("whatsapp.text"))}</textarea></label>
+   ${inp('Country code for numbers starting with 0','whatsapp.country','text','94')}
+   <label class="row" style="color:var(--ink);margin:10px 0 0"><input type="checkbox" ${g('whatsapp.button')?'checked':''} onchange="set('whatsapp.button',this.checked)"> Show a "Chat with us on WhatsApp" button on the receipt</label>
+   <p class="muted small" style="margin:4px 0 0">It opens WhatsApp to the phone number in Design → Brand, so use a WhatsApp number there. If the app isn't installed, the WhatsApp web link opens instead.</p></div>
+  <div class="card"><div class="head"><div><h2>Test mode</h2><p class="muted small">Practise without an NFC card. It switches itself off after 48 hours.</p></div></div>
+   <label class="swl nb"><span>Test mode is ${T?'on':'off'}</span><span class="sw"><input type="checkbox" ${T?'checked':''} onchange="toggleTest(this.checked)"><i></i></span></label></div>
+  <div class="card"><div class="head"><div><h2>Backup &amp; reset</h2><p class="muted small">Download all your settings and restore them later if needed.</p></div></div>
+   <div class="row wrap"><button class="b" onclick="dlCfg()">Download settings</button><label class="b" style="display:inline-block;margin:0;cursor:pointer;color:var(--ink)">Restore from file…<input type="file" accept=".json,application/json" hidden onchange="upCfg(this)"></label><button class="b d" onclick="resetCfg()">Reset to defaults</button></div></div>
+  <div class="card"><div class="head"><div><h2>Setup guide</h2><p class="muted small">Go through the setup steps again.</p></div><button class="b" onclick="wizInit=false;setTab('setup')">Open guide</button></div></div>`}
+
+
+const acctName=id=>{const a=(S.accounts||[]).find(x=>x.id===id),r=(S.config.accounts||{})[id];return (r&&r.name)||(a&&a.businessName)||'Square account'};
+function connectSquare(){if(dirty&&!confirm('You have unsaved changes. They will be lost when you go to Square. Continue anyway?'))return;location.href='/admin/square/connect'}
+async function importAcct(id){
+  if(!SQ)await loadSquare();if(!SQ)return;
+  const L=SQ.filter(x=>x.accountId===id&&x.status==='ACTIVE');L.forEach(q=>importLoc(q.id));
+  flash(L.length?'Added '+L.length+' branch'+(L.length===1?'':'es')+'. Press Save changes to keep them':'No active branches found in this account')}
+async function refreshAccounts(){await api('/admin/api/account/refresh','POST',{});SQ=null;await load();flash('Details refreshed from Square')}
+async function disconnectAcct(id){
+  if(!confirm('Disconnect "'+acctName(id)+'"? Sales from its branches will stop getting receipts until you connect it again. Stored receipts stay.'))return;
+  try{await api('/admin/api/account/disconnect','POST',{id});SQ=null;await load();flash('Disconnected')}catch(e){flash('Could not disconnect')}}
+function acctCard(a){
+  const b='accounts.'+a.id,R=(S.config.accounts||{})[a.id]||{},exp=a.expiresAt?Date.parse(a.expiresAt):0;
+  const soon=exp&&exp-Date.now()<3*864e5,state=a.error?'bad':(soon?'warn':'ok');
+  const row=(k,v)=>`<div class="kv"><span class="muted small">${E(k)}</span><span>${v}</span></div>`;
+  const body=`<div class="kvs">${row('Business',E(a.businessName||'—'))}${row('Country · currency',E([a.country,a.currency].filter(Boolean).join(' · ')||'—'))}
+    ${row('Connected via',a.source==='oauth'?'Connect button'+(a.connectedAt?', '+E(when(a.connectedAt)):''):'The <code>SQUARE_ACCESS_TOKEN</code> secret in Cloudflare')}
+    ${row('Last Square notification',a.lastWebhookAt?E(ago(a.lastWebhookAt)):'none yet')}${row('Sales stored',a.sales+(a.lastSaleAt?' · last '+E(ago(a.lastSaleAt)):''))}
+    ${row('Branches',E(a.locations.map(l=>l.name).join(', ')||'none found'))}</div>
+   ${a.error?`<p class="small" style="color:var(--bad)">${E(a.error)}</p>`:''}
+   <h3>Rules for this account</h3>
+   ${inp('Name for this account (only you see it)',b+'.name','text',a.businessName||'')}
+   <label>Counter sales only<select onchange="set('${b}.ignoreOnline',this.value)">${[['inherit','Follow the main setting'],['yes','Yes, ignore web orders'],['no','No, include web orders']].map(([v,t])=>`<option value="${v}" ${(R.ignoreOnline||'inherit')===v?'selected':''}>${t}</option>`).join('')}</select></label>
+   <label class="swl"><span>Pause receipts for this account<small>Its sales get no tap receipt and nothing is stored</small></span><span class="sw"><input type="checkbox" ${R.paused===true?'checked':''} onchange="set('${b}.paused',this.checked)"><i></i></span></label>
+   <div class="row wrap" style="margin-top:14px"><button class="b" onclick="importAcct('${E(a.id)}')">Add its branches below</button>
+    ${a.source==='oauth'?`<button class="b" onclick="connectSquare()">Reconnect</button><button class="b d" onclick="disconnectAcct('${E(a.id)}')">Disconnect</button>`:`<span class="muted small">To change this one, edit the secret in Cloudflare.</span>`}</div>`;
+  return acc('acct-'+a.id,`<span class="dotc ${state}" style="margin-right:8px"></span>${E(acctName(a.id))}`,E(a.locations.length+' branch'+(a.locations.length===1?'':'es')+' · '+(a.error?'needs attention':soon?'renews itself soon':'connected')),body,false)}
+function accountsCard(){
+  const A=S.accounts||[],O=S.oauth||{},wh=location.origin+'/webhook';
+  const btn=O.ready?`<button class="b p" onclick="connectSquare()">Connect a Square account</button>`:`<button class="b p" disabled title="Do the one-time setup below first">Connect a Square account</button>`;
+  const setup=`<details class="help" ${O.ready?'':'open'}><summary>${O.ready?'One-time setup (already done)':'One-time setup for the Connect button'}</summary><ol class="how">
+    <li>In the <b>Square Developer Dashboard</b>, open your application → <b>OAuth</b>. Under <b>Redirect URL</b> add <code>${E(O.redirectUri||location.origin+'/oauth/square/callback')}</code> and save.</li>
+    <li>Copy the <b>Application ID</b> and the <b>Application secret</b> (Credentials, Production).</li>
+    <li>In <b>Cloudflare → your Worker → Settings → Variables and secrets</b>, add two <b>Secrets</b>: <code>SQUARE_APP_ID</code> and <code>SQUARE_APP_SECRET</code>.</li>
+    <li>In <b>Webhooks → Subscriptions</b> keep one subscription for <b>payment.updated</b> at <code>${E(wh)}</code>. It covers every account you connect, with the same signature key.</li>
+    <li>Press <b>Connect a Square account</b>, sign in to the account you want and approve. Square asks you to sign in each time, so repeat for the second account.</li></ol></details>`;
+  const refresh=A.length?`<button class="b g" onclick="refreshAccounts()">Refresh details from Square</button>`:'';
+  if(A.length===1&&!O.ready)return `<div class="card"><div class="head"><div><h2>Square account</h2><p class="muted small">The account your receipts come from.</p></div></div>
+   ${acctCard(A[0])}<div class="row" style="margin:10px 0">${refresh}</div>
+   <details class="help"><summary>Need more than one Square account?</summary><div class="row" style="margin:10px 0">${btn}</div>${setup}</details></div>`;
+  return `<div class="card"><div class="head"><div><h2>Square accounts</h2><p class="muted small">Each account's receipts, branches and rules. All accounts share this one web address.</p></div>${btn}</div>
+   ${A.length?A.map(acctCard).join(''):'<p class="muted small" style="margin:0 0 8px">No account connected yet.</p>'}
+   <div class="row" style="margin:10px 0">${refresh}</div>${setup}</div>`}
+function locations(){
+  const o=location.origin,L=S.config.locations||{};
+  const imp=`<div class="card"><div class="head"><div><h2>Branches &amp; registers</h2><p class="muted small">Each branch or register gets its own link. Blank fields use your main settings.</p></div>
+   <button class="b p" onclick="loadSquare()">${SQ?'Refresh from Square':'Import from Square'}</button></div>
+  ${sqErr?`<p class="small" style="color:var(--bad);margin:0 0 8px">${E(sqErr)}</p>`:''}
+  ${SQ?(SQ.length?`<table><tr><th>Square location</th><th>Details</th><th></th></tr>`+SQ.map(q=>`<tr><td><b>${E(q.name||q.id)}</b><br><span class="muted small">${(S.accounts||[]).length>1?E(acctName(q.accountId))+' · ':''}${E(q.id)}${q.status&&q.status!=='ACTIVE'?' · '+E(q.status):''}</span></td><td class="small muted">${E([q.address,q.phone,q.timezone].filter(Boolean).join(' · '))}</td><td><button class="b" onclick="importLoc('${E(q.id)}')">${(S.config.locations||{})[q.id]?'Fill blanks':'Add'}</button></td></tr>`).join('')+`</table>`:'<p class="muted small">Square returned no locations.</p>'):'<p class="muted small" style="margin:0">Import reads your branches, addresses and logos from Square.</p>'}
+  <details class="help"><summary>Add by ID instead</summary><div class="row" style="margin-top:8px"><input id="newLoc" placeholder="Square location or register ID"><button class="b" onclick="addLoc()">Add</button></div></details></div>`;
+  const cardsHtml=Object.entries(L).map(([id,l])=>{const b=`locations.${id}`;
+    const body=`<p class="muted small" style="margin-top:0">ID: <code>${E(id)}</code> · Link: <code>${E(o+'/r/'+(l.tag||id))}</code></p>
+     <div class="g2">${inp('Label (for you)',b+'.label')}${inp('Link name (optional)',b+'.tag','text','e.g. colombo')}</div>
+     <div class="g2">${inp('Business name',b+'.brand.name')}${inp('Tagline',b+'.brand.tagline')}</div>
+     <details class="help"><summary>More details (address, links, promo, social)</summary>
+     <div class="g2">${inp('Address',b+'.brand.address')}${inp('Phone',b+'.brand.phone')}</div>
+     <div class="g2">${inp('Website',b+'.brand.website','url')}${inp('Timezone',b+'.brand.timezone','text','e.g. Asia/Colombo')}</div>
+     ${inp('Logo image URL',b+'.brand.logoUrl','url')}${inp('Google review link',b+'.review.googleUrl','url')}
+     <div class="g2">${inp('Promo title',b+'.promo.title')}${inp('Promo link',b+'.promo.url','url')}</div>
+     <div class="g2">${inp('Promo text',b+'.promo.text')}${inp('Promo image URL',b+'.promo.image','url')}</div>
+     <h3>Social links here</h3>${listEd(b+'.social','Name','https://…','Leave empty to use the default links.')}
+     </details>
+     <details class="help"><summary>Page sections</summary>
+     <label class="swl" style="border-top:0"><span>Use different sections here<small>Off = same as Design</small></span><span class="sw"><input type="checkbox" ${l.sections&&l.sections.length?'checked':''} onchange="ownSecs('${id}',this.checked)"><i></i></span></label>
+     ${l.sections&&l.sections.length?secList(l.sections,`moveSecL('${id}',`,`toggleSecL('${id}',`):''}
+     </details>
+     <details class="help"><summary>Wording for this branch</summary><p class="muted small">Blank boxes use the wording from Design.</p>${labelEd(b+'.labels')}</details>
+     <div class="row" style="margin-top:14px"><button class="b d" onclick="delLoc('${E(id)}')">Remove this entry</button></div>`;
+    return acc('loc-'+id,E(l.label||id),'Link: /r/'+E(l.tag||id),body,false)}).join('');
+  return accountsCard()+imp+registersCard()+cardsHtml}
+
+
+let custQ='';
+const cm=(...v)=>!custQ||v.some(x=>String(x||'').toLowerCase().includes(custQ));
+const cnt=(n,t)=>custQ?`${n} of ${t}`:t;
+const dl=t=>`<a class="b" style="text-decoration:none;display:inline-flex;align-items:center;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;color:inherit;min-height:34px" href="/admin/export?type=${t}">Download CSV</a>`;
+function sqChip(x){
+  const m={added:['ok','Added'],existing:['ok','Already in Square'],skipped:['warn','Not sent'],failed:['bad','Failed']}[x.square];
+  if(!m)return '<span class="muted small">—</span>';
+  return `<span class="small" title="${E(x.squareError||'')}"><span class="dotc ${m[0]}" style="margin-right:6px"></span>${m[1]}</span>`+(x.square==='failed'?` <button class="b" onclick="retrySq('${E(x.key)}')">Try again</button>`:'')+(x.square==='failed'&&x.squareError?`<div class="muted small">${E(x.squareError)}</div>`:'')}
+async function retrySq(key){try{const r=await api('/admin/api/signup/square','POST',{key});await load();flash(r.square==='failed'?'Still failed: '+(r.error||'Square refused it'):'Done')}catch(e){flash('Could not try again')}}
+function signups(){
+  const L=S.signups.slice().reverse().filter(x=>cm(x.email,x.name,x.phone,when(x.at)));
+  return `<div class="card"><div class="row"><h2 style="flex:1">Email signups (${cnt(L.length,S.signups.length)})</h2>${dl('signup')}</div>
+  ${L.length?`<table><tr><th>Date</th><th>Name</th><th>Email</th><th>Phone</th><th>Square</th><th></th></tr>`+L.map(x=>`<tr><td>${E(when(x.at))}</td><td>${E(x.name||'')}</td><td>${E(x.email)}</td><td>${E(x.phone||'')}</td><td>${sqChip(x)}</td><td class="r"><button class="b d" onclick="del('${E(x.key)}')">Delete</button></td></tr>`).join('')+`</table>`:`<p class="muted">${custQ?'No matches.':'No signups yet.'}</p>`}
+  <p class="muted small">Only people who ticked the consent box are stored. Delete entries on request. Deleting here does not remove the person from Square.</p></div>`}
+function feedback(){
+  const L=S.feedback.slice().reverse().filter(x=>cm(x.text,when(x.at),'★'.repeat(x.stars)));
+  return `<div class="card"><div class="row"><h2 style="flex:1">Private feedback (${cnt(L.length,S.feedback.length)})</h2>${dl('feedback')}</div>
+  ${L.length?`<table><tr><th>Date</th><th>Stars</th><th>Comment</th><th></th></tr>`+L.map(x=>`<tr><td>${E(when(x.at))}</td><td>${'★'.repeat(x.stars)}</td><td>${E(x.text)}</td><td class="r"><button class="b d" onclick="del('${E(x.key)}')">Delete</button></td></tr>`).join('')+`</table>`:`<p class="muted">${custQ?'No matches.':'No feedback yet.'}</p>`}</div>`}
+function custSearch(v){custQ=v.trim().toLowerCase();document.getElementById('custList').innerHTML=cust==='signups'?signups():cust==='loyalty'?loyaltyTab():feedback()}
+const emsg=e=>{try{return JSON.parse(e.message).error||e.message}catch{return(e&&e.message)||'Something went wrong'}};
+let lyFound=null,lyErr='',lyQ='';
+async function lyAct(key,action){
+  if(action==='delete'&&!confirm('Remove this person from the loyalty list? Their stamps are lost.'))return;
+  try{await api('/admin/api/loyalty','POST',{key,action});await load()}catch(e){flash(emsg(e))}}
+async function lyRedeem(key){if(!confirm('Give the reward and take '+S.config.loyalty.stamps+' stamps from this customer?'))return;await lyAct(key,'redeem');flash('Reward given')}
+async function lyFind(){lyQ=document.getElementById('lyq').value;lyErr='';lyFound=null;
+  try{const r=await api('/admin/api/loyalty/find','POST',{q:lyQ});lyFound=r.found;if(!r.found.length)lyErr='Nobody in Square matches that.'}catch(e){lyErr=emsg(e)}redraw()}
+async function lyAdd(i){try{await api('/admin/api/loyalty/member','POST',lyFound[i]);lyFound=null;lyQ='';await load();flash('Added. Press +1 to give the first stamp')}catch(e){flash(emsg(e))}}
+function loyaltyTab(){
+  const L=S.config.loyalty||{},need=L.stamps||5,list=(S.loyalty||[]).filter(x=>cm(x.name,x.phone,x.email));
+  const warn=!L.auto?`<p class="small" style="color:var(--warn)"><b>The loyalty program is off.</b> Switch on "Collect real stamps" under Design -> Email signup &amp; loyalty, and make sure the Loyalty card section is on.</p>`:'';
+  const found=lyFound&&lyFound.length?`<div style="margin-top:8px">${lyFound.map((f,i)=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span style="flex:1"><b>${E(f.name||'Unnamed')}</b> <span class="muted small">${E([f.phone,f.email].filter(Boolean).join(' · '))}</span></span><button class="b p" onclick="lyAdd(${i})">Add</button></div>`).join('')}</div>`:'';
+  return `<div class="card"><div class="row"><h2 style="flex:1">Loyalty members (${cnt(list.length,(S.loyalty||[]).length)})</h2></div>${warn}
+   <p class="muted small">A stamp is added automatically for every paid order that has a customer attached in Square POS (search them by phone on the sale). Reward: <b>${E(L.reward||'')}</b> after <b>${need}</b> stamps.${L.minAmount?' Sales under '+E(String(L.minAmount))+' do not earn a stamp.':''}</p>
+   ${list.length?`<table><tr><th>Customer</th><th>Stamps</th><th>Earned</th><th>Rewards given</th><th></th></tr>`+list.map(x=>`<tr><td><b>${E(x.name||'Unnamed')}</b><br><span class="muted small">${E([x.phone,x.email].filter(Boolean).join(' · '))}</span></td><td>${x.stamps} / ${need}${x.stamps>=need?' <span class="small"><span class="dotc ok" style="margin:0 4px 0 8px"></span>Reward ready</span>':''}</td><td>${x.earned}</td><td>${x.redeemed}</td><td class="r"><button class="b" onclick="lyAct('${E(x.key)}','add')">+1</button> <button class="b" onclick="lyAct('${E(x.key)}','remove')">-1</button> <button class="b p" ${x.stamps>=need?'':'disabled'} onclick="lyRedeem('${E(x.key)}')">Redeem</button> <button class="b d" onclick="lyAct('${E(x.key)}','delete')">Remove</button></td></tr>`).join('')+`</table>`:'<p class="muted">No members yet. They appear when a sale with a customer attached is paid, or add one below.</p>'}
+   <h3>Add a customer by hand</h3><p class="muted small">For a sale where no customer was attached. Type the full phone number or email they gave you.</p>
+   <div class="row"><input id="lyq" placeholder="Phone number or email" value="${E(lyQ)}" onkeydown="if(event.key==='Enter')lyFind()"><button class="b p" onclick="lyFind()">Find in Square</button></div>
+   ${lyErr?`<p class="small" style="color:var(--bad)">${E(lyErr)}</p>`:''}${found}</div>`}
+function customers(){
+  return `<div class="row wrap"><div class="seg"><button class="${cust==='signups'?'on':''}" onclick="cust='signups';redraw()">Email signups (${S.signups.length})</button><button class="${cust==='feedback'?'on':''}" onclick="cust='feedback';redraw()">Private feedback (${S.feedback.length})</button><button class="${cust==='loyalty'?'on':''}" onclick="cust='loyalty';redraw()">Loyalty (${(S.loyalty||[]).length})</button></div><input class="sbox" type="search" placeholder="Search" aria-label="Search" value="${E(custQ)}" oninput="custSearch(this.value)"></div><div id="custList" style="display:grid;gap:14px">`+(cust==='signups'?signups():cust==='loyalty'?loyaltyTab():feedback())+'</div>'}
+// ---- Test sale: pick Square items, check out, get a test receipt (nothing is charged) ----
+let TS={loc:'',items:null,err:'',busy:false,q:'',cart:[],disc:'',tax:'',tip:'',cur:'',msg:'',rows:[],cn:'',cp:''};
+const tsM=n=>(n/100).toFixed(2);
+function tsEnter(){if(TS.items===null&&!TS.busy){TS.busy=true;setTimeout(tsLoad,0)}}
+async function tsLoad(){TS.busy=true;try{const d=await api('/admin/api/catalog?loc='+encodeURIComponent(TS.loc));TS.items=d.items||[];TS.err=d.error||'';TS.cur=d.currency||''}catch(e){TS.items=[];TS.err='Could not load your Square items.'}TS.busy=false;redraw()}
+function tsRows(){
+  if(TS.items===null||TS.busy)return '<p class="muted">Loading your Square items…</p>';
+  const q=TS.q.trim().toLowerCase();TS.rows=[];
+  for(const it of TS.items)for(const v of it.variations){const multi=it.variations.length>1&&v.name;if(q&&!(it.name+' '+(v.name||'')).toLowerCase().includes(q))continue;TS.rows.push({name:it.name,variation:multi?v.name:'',price:v.price,cur:v.currency})}
+  if(!TS.rows.length)return '<p class="muted small">'+(TS.items.length?'No item matches that search.':'No items found in Square. Add a custom item below.')+'</p>';
+  return TS.rows.slice(0,80).map((x,i)=>`<button class="tsi" onclick="tsAdd(${i})"><span>${E(x.name)}${x.variation?` <span class="muted">· ${E(x.variation)}</span>`:''}</span><span>${tsM(x.price)}</span></button>`).join('');
+}
+function tsAdd(i){const x=TS.rows[i];if(!x)return;if(x.cur&&!TS.cur)TS.cur=x.cur;const c=TS.cart.find(y=>y.name===x.name&&y.variation===x.variation&&y.price===x.price);if(c)c.qty=Math.min(99,c.qty+1);else TS.cart.push({name:x.name,variation:x.variation,price:x.price,qty:1});TS.msg='';redraw()}
+function tsCustom(){const n=(TS.cn||'').trim(),p=Math.round((parseFloat(TS.cp)||0)*100);if(!n)return flash('Type a name for the item');TS.cart.push({name:n.slice(0,80),variation:'',price:p,qty:1});TS.cn='';TS.cp='';TS.msg='';redraw()}
+function tsQty(i,d){const c=TS.cart[i];if(!c)return;c.qty+=d;if(c.qty<1)TS.cart.splice(i,1);else c.qty=Math.min(99,c.qty);redraw()}
+function tsCalc(){const sub=TS.cart.reduce((t,c)=>t+c.price*c.qty,0),disc=Math.min(sub,Math.max(0,Math.round((parseFloat(TS.disc)||0)*100))),taxp=Math.min(30,Math.max(0,parseFloat(TS.tax)||0)),tax=Math.round((sub-disc)*taxp/100),tip=Math.max(0,Math.round((parseFloat(TS.tip)||0)*100));return{sub,disc,taxp,tax,tip,total:sub-disc+tax+tip}}
+function tsTot(){const t=tsCalc(),el=document.getElementById('tsTot');if(el)el.textContent=(TS.cur?TS.cur+' ':'')+tsM(t.total)}
+async function tsCheckout(){
+  if(!TS.cart.length)return;
+  const t=tsCalc();
+  try{const r=await api('/admin/api/test-sale','POST',{locationId:TS.loc,items:TS.cart.map(c=>({name:c.name,variation:c.variation,qty:c.qty,price:c.price})),discount:t.disc,taxPct:t.taxp,tip:t.tip,currency:TS.cur||undefined});
+    TS.msg='Test sale created.';TS.last=r.id;redraw();window.open('/receipt/'+r.id,'_blank')}
+  catch(e){let m=e.message;try{m=JSON.parse(m).error||m}catch{}TS.msg=m;redraw()}}
+function testsale(){
+  const locs=Object.entries(S.config.locations||{});
+  const off=S.config.testMode?'':`<div class="card attn warn"><div class="ttl"><span class="ic">${EXC}</span>Test mode is off</div><p class="muted small">Checkout makes a test receipt, so test mode has to be on. It switches itself off after 48 hours.</p><button class="b p" onclick="toggleTest(true)">Turn on test mode</button></div>`;
+  const sel=locs.length?`<label>Branch<select onchange="TS.loc=this.value;TS.items=null;TS.cart=[];redraw()"><option value="">Any / default</option>${locs.map(([id,l])=>`<option value="${E(id)}" ${TS.loc===id?'selected':''}>${E(l.label||id)}</option>`).join('')}</select></label>`:'';
+  const cart=TS.cart.length?TS.cart.map((c,i)=>`<div class="tsc"><div class="n">${E(c.name)}${c.variation?`<small>${E(c.variation)}</small>`:''}<small>${tsM(c.price)} each</small></div><div class="tsq"><button class="b" onclick="tsQty(${i},-1)" aria-label="Less">−</button><b>${c.qty}</b><button class="b" onclick="tsQty(${i},1)" aria-label="More">+</button></div><div style="min-width:64px;text-align:right">${tsM(c.price*c.qty)}</div></div>`).join(''):'<p class="muted small">Tap an item to add it.</p>';
+  return `${off}<div class="card"><h2>Items from Square</h2><p class="muted small">Your real item list. Nothing is charged, this only makes a test receipt.</p>${sel}
+   <input placeholder="Search items" value="${E(TS.q)}" oninput="TS.q=this.value;document.getElementById('tsList').innerHTML=tsRows()" style="margin-top:8px">
+   ${TS.err?`<p class="muted small" style="margin-top:8px">Could not read your Square items (${E(TS.err)}). You can still add a custom item.</p>`:''}
+   <div class="tsl" id="tsList">${tsRows()}</div>
+   <div class="tsg"><input placeholder="Custom item" value="${E(TS.cn)}" oninput="TS.cn=this.value"><input placeholder="Price" inputmode="decimal" value="${E(TS.cp)}" oninput="TS.cp=this.value"><button class="b" onclick="tsCustom()">Add</button></div></div>
+  <div class="card"><h2>Checkout</h2>${cart}
+   <div class="tsg"><label>Discount<input inputmode="decimal" value="${E(TS.disc)}" oninput="TS.disc=this.value;tsTot()"></label><label>Tax %<input inputmode="decimal" value="${E(TS.tax)}" oninput="TS.tax=this.value;tsTot()"></label><label>Tip<input inputmode="decimal" value="${E(TS.tip)}" oninput="TS.tip=this.value;tsTot()"></label></div>
+   <div class="tst"><span>Total</span><span id="tsTot">${(TS.cur?TS.cur+' ':'')+tsM(tsCalc().total)}</span></div>
+   <div class="row wrap"><button class="b p" onclick="tsCheckout()" ${TS.cart.length&&S.config.testMode?'':'disabled'}>Checkout &amp; open receipt</button>${TS.cart.length?'<button class="b" onclick="TS.cart=[];TS.msg=\'\';redraw()">Empty cart</button>':''}${TS.last?`<a class="b" href="/receipt/${E(TS.last)}" target="_blank">Open last test receipt</a>`:''}</div>
+   ${TS.msg?`<p class="toast small" style="margin-bottom:0">${E(TS.msg)}</p>`:''}</div>`}
+// ---- first-time setup ----
+let wizInit=false;
+function wizEnter(){if(!wizInit){wizInit=true;const i=setupSteps().findIndex(x=>!x.done);wiz=i<0?0:i}if(!DG&&!dgBusy)runCheck()}
+async function wizGo(d){if(dirty&&d>0)await saveCfg();wiz=Math.max(0,Math.min(5,wiz+d));redraw();scrollTo(0,0)}
+async function finishSetup(){S.config.setupDone=true;await saveCfg();setTab('home');flash('Setup complete')}
+const chkRow=(s,t,d)=>`<div class="chk ${s===true?'ok':s===false?'bad':'wait'}"><span class="ic">${s===true?CHK:s===false?CRS:EXC}</span><div><b>${t}</b>${d?`<p>${d}</p>`:''}</div></div>`;
+function w0(){
+  const D=DG&&!DG.error?DG:null,url=location.origin+'/webhook';let rows='';
+  if(dgBusy)rows='<p class="muted">Checking your connection…</p>';
+  else if(DG&&DG.error)rows=chkRow(false,'Could not run the check',E(DG.error));
+  else if(D){
+    const w=D.webhook;
+    rows=chkRow(D.tokenSet?(D.token?D.token.ok:null):false,'Square account',!D.tokenSet?'Nothing connected yet. Use <b>Connect a Square account</b> on the Locations tab, or add the <b>SQUARE_ACCESS_TOKEN</b> secret in Cloudflare.':(D.token&&!D.token.ok?E(D.token.error)+'. Use the <b>Production</b> token with no spaces.':'Accepted by Square'+(D.token&&D.token.business?' ('+E(D.token.business)+')':'')))
+     +chkRow(D.signatureKeySet,'Webhook signature key',D.signatureKeySet?(D.sigKeyAuto?'Saved by the app':'Saved'):(D.canAutoWebhook?'Not saved yet. <button class="b" onclick="makeHook()">Create the webhook for me</button> (or add the <b>SQUARE_WEBHOOK_SIGNATURE_KEY</b> secret yourself).':'Not found. Add the <b>SQUARE_WEBHOOK_SIGNATURE_KEY</b> secret in Cloudflare.'))
+     +chkRow(D.urlLooksReal,'Webhook address',D.urlLooksReal?(D.urlAuto?'Detected automatically':'Matches this app'):'<b>SQUARE_NOTIFICATION_URL</b> is wrong. Delete it from wrangler.jsonc (recommended), or set it to exactly <b>'+E(D.expectedUrl)+'</b>.')
+     +(w&&w.checked?chkRow(w.registered&&w.enabled&&w.hasEvent,'Webhook subscription in Square',w.registered?(w.enabled?(w.hasEvent?'Active':'Add the <b>payment.updated</b> event.'):'The subscription is switched off.'):'No Square subscription uses this address yet. '+(D.canAutoWebhook?'<button class="b" onclick="makeHook()">Create the webhook for me</button>':'')):'')
+     +chkRow(D.lastWebhook?true:null,'First notification from Square',D.lastWebhook?'Received '+E(ago(D.lastWebhook.at)):'Make a small sale on your Square register. This turns green within seconds.')
+     +(D.rejected?chkRow(false,D.rejected.n+' notification(s) rejected','The signature key in Cloudflare does not match the one Square shows.'):'')}
+  return `<h2>Connect Square</h2><p class="muted">Receipts start when Square tells this app about a payment. You need an access token, a webhook signature key, and this webhook address:</p>
+   <div class="row" style="margin:10px 0"><code style="flex:1">${E(url)}</code><button class="b" onclick="copy('${E(url)}')">Copy</button></div>
+   <details class="help"><summary>Where do I find these?</summary><ol class="how"><li>In the <b>Square Developer Dashboard</b>, open your application and copy the <b>Production access token</b> (Credentials).</li>
+    <li>In <b>Webhooks → Subscriptions</b>, add a subscription with the address above and the event <b>payment.updated</b>. Copy its <b>Signature key</b>.</li>
+    <li>In <b>Cloudflare → your Worker → Settings → Variables and secrets</b>, add two <b>Secrets</b>: <b>SQUARE_ACCESS_TOKEN</b> and <b>SQUARE_WEBHOOK_SIGNATURE_KEY</b>.</li>
+    <li>Nothing else to set: this app detects its own address. (Older setups may still have <b>SQUARE_NOTIFICATION_URL</b>; it must then match exactly.)</li></ol></details>
+   ${rows}<div class="row"><button class="b" onclick="runCheck()">Check again</button></div>`}
+function w1(){
+  return `<h2>Your business</h2><p class="muted">Pull your name, address, logo and colours straight from Square, then adjust anything you like.</p>
+   <div class="row wrap" style="margin:12px 0"><button class="b p" onclick="matchBrand()">Match my Square brand</button><span class="muted small">${E(sqNote)}</span></div>
+   <div class="g2">${inp('Business name','brand.name')}${inp('Tagline','brand.tagline')}</div><div class="g2">${inp('Address','brand.address')}${inp('Phone','brand.phone')}</div>
+   <p class="muted small">Colours, fonts and the logo can be fine-tuned later under Design.</p>`}
+function w2(){
+  return `<h2>Reviews &amp; links</h2><p class="muted">Customers who rate you 4 or 5 stars are invited to review you on Google. Paste your Google review link here.</p>
+   ${inp('Google review link','review.googleUrl','url','https://g.page/r/…/review')}${inp('Website','brand.website','url','https://…')}
+   <details class="help"><summary>How do I get my Google review link?</summary><ol class="how"><li>Open your <b>Google Business Profile</b> (search your business name while signed in).</li><li>Choose <b>Ask for reviews</b> and copy the link.</li></ol></details>
+   <p class="muted small">The Google button always shows for every customer, as Google's rules require.</p>`}
+function w3(){
+  return `<h2>Registers</h2><p class="muted">Each register can have its own NFC card so customers never get each other's receipt. A register appears below after it takes its first sale. If you only have one counter, you can skip this step.</p>${registersCard()}`}
+function w4(){
+  const T=S.config.testMode;
+  return `<h2>Try it</h2><p class="muted">Test mode lets you see exactly what a customer sees, without an NFC card.</p>`+(T?`<div class="qrone"><img src="/admin/qr?u=${encodeURIComponent(tapUrl(''))}&style=square&logo=0&label=0" alt="QR code to open the receipt on your phone"><div><b>Scan with your phone</b><p class="muted small" style="margin:4px 0 0">It opens the receipt exactly as an NFC tap would.</p></div></div>${testPanel()}`:`<div class="row" style="margin:14px 0"><button class="b p" onclick="toggleTest(true)">Turn on test mode</button></div>`)}
+function w5(){
+  const st=setupSteps(),T=S.config.testMode;
+  return `<h2>Go live</h2><p class="muted">Check the list, turn off test mode, then write your NFC cards.</p>
+   ${st.slice(0,5).map(s=>chkRow(s.done?true:null,E(s.t),s.done?'Done':'Not done yet. You can still go live and finish this later.')).join('')}
+   ${chkRow(T?null:true,'Test mode',T?'Still on. Customers would see a TEST banner.':'Off. Customers get their real receipt.')}
+   <div class="row wrap" style="margin-top:16px">${T?`<button class="b p" onclick="toggleTest(false)">Turn off test mode</button>`:''}<button class="b ${T?'':'p'}" onclick="finishSetup()">Finish setup</button><button class="b" onclick="S.config.setupDone=true;saveCfg().then(()=>setTab('cards'))">Finish &amp; get my NFC links</button></div>`}
+function wizard(){
+  const st=setupSteps(),dn=st.filter(x=>x.done).length;
+  const side=`<aside><h2>Welcome</h2><p class="muted" style="margin:0">A few steps to get your receipts working. About ten minutes.</p><div class="prog" style="margin-top:14px"><i style="width:${Math.round(dn/st.length*100)}%"></i></div><p class="small muted" style="margin:6px 0 0">${dn} of ${st.length} done</p>
+   <ol class="steps">${st.map((s,i)=>`<li class="${i===wiz?'cur':''} ${s.done?'done':''}" onclick="wiz=${i};redraw()"><span class="n">${s.done?CHK:i+1}</span>${E(s.t)}</li>`).join('')}</ol><button class="b g" onclick="setTab('home')">Do this later</button></aside>`;
+  const body=[w0,w1,w2,w3,w4,w5][wiz]();
+  const nav=`<div class="wnav"><button class="b" ${wiz?'':'disabled'} onclick="wizGo(-1)">Back</button>${wiz<5?`<button class="b p" onclick="wizGo(1)">Continue</button>`:'<span></span>'}</div>`;
+  return `<div class="wiz">${side}<div class="card wizc">${body}${nav}</div></div>`}
+
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+load();
+</script></body></html>

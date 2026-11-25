@@ -1,0 +1,50 @@
+import nodeCrypto from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { call, env, store } from './harness.mjs';
+const ok=(n,c)=>console.log(c?'PASS':'FAIL',n);
+const H={'Content-Type':'application/json','X-Admin':'1'};
+const li=await call('/admin/login',{method:'POST',headers:H,body:JSON.stringify({token:'adm-secret'})});
+const A={...H,Cookie:li.headers.get('Set-Cookie').split(';')[0]};
+const hook=p=>{const b=JSON.stringify({type:'payment.updated',data:{object:{payment:{status:'COMPLETED',location_id:'L1',total_money:{amount:1000,currency:'GBP'},...p}}}});
+  return call('/webhook',{method:'POST',body:b,headers:{'x-square-hmacsha256-signature':nodeCrypto.createHmac('sha256','k').update(env.SQUARE_NOTIFICATION_URL+b).digest('base64')}})};
+// ---- web order detection ----
+const stored=async id=>!!(await store.get('receipt:'+id));
+await hook({id:'POS1',device_details:{device_id:'D1'},application_details:{square_product:'SQUARE_POS'}});
+await hook({id:'RES1',application_details:{square_product:'RESTAURANTS'}});
+await hook({id:'RET1',application_details:{square_product:'RETAIL'}});
+await hook({id:'TER1',application_details:{square_product:'TERMINAL_API'}});
+ok('Square POS / Restaurants / Retail / Terminal sales are counter sales', (await Promise.all(['POS1','RES1','RET1','TER1'].map(stored))).every(Boolean));
+await hook({id:'ON1',application_details:{square_product:'ONLINE_STORE'}});
+await hook({id:'ON2',application_details:{square_product:'ECOMMERCE_API'},device_details:{device_id:'ODD'}});
+await hook({id:'ON3',application_details:{square_product:'INVOICES'}});
+await hook({id:'ON4'});
+ok('Square Online / e-commerce / invoice / unknown web orders are ignored', !(await Promise.all(['ON1','ON2','ON3','ON4'].map(stored))).some(Boolean));
+ok('product is remembered on counter sales', (await store.get('receipt:RES1')).product==='RESTAURANTS');
+const dg=await (await call('/admin/api/diagnostics',{headers:A})).json();
+ok('diagnostics lists what Square sent for ignored orders', dg.onlineSkipped.n===4 && dg.onlineSkipped.recent.length===4 && dg.onlineSkipped.recent[0].product==='unknown' && dg.onlineSkipped.recent.some(x=>x.product==='ONLINE_STORE'));
+ok('ignored-order log holds no personal data', !/card|name|email|amount|customer/i.test(JSON.stringify(dg.onlineSkipped).replace(/hasDevice/,'')) );
+// ---- purge ----
+await call('/admin/api/config',{method:'PUT',headers:A,body:JSON.stringify({...(await (await call('/admin/api/state',{headers:A})).json()).config,ignoreOnline:false})});
+await hook({id:'OLDWEB',application_details:{square_product:'ONLINE_STORE'}});
+ok('(setup) old web order stored while filter was off', await stored('OLDWEB'));
+const pr=await (await call('/admin/api/purge-noregister',{method:'POST',headers:A,body:'{}'})).json();
+ok('purge removes register-less sales only', pr.removed>=3 && !(await stored('OLDWEB')) && await stored('POS1'));
+ok('purge leaves tap pointers valid', await (async()=>{const l=await store.get('latest:any'); return !l || await stored(l.id)})());
+ok('purge needs the X-Admin header', (await call('/admin/api/purge-noregister',{method:'POST',headers:{Cookie:A.Cookie,'Content-Type':'application/json'},body:'{}'})).status===400);
+
+// ---- logo proxy ----
+env.SQUARE_ACCESS_TOKEN='tok'; const png=readFileSync('logo.png'); const real=globalThis.fetch; let logoUrl='https://cdn.squarecdn.test/logo.png', logoBody=png, logoType='image/png', fetched=[];
+globalThis.fetch=async(u,o)=>{u=String(u);fetched.push(u);
+  if(u.includes('/v2/locations')) return new Response(JSON.stringify({locations:[{id:'LOC_A',status:'ACTIVE',logo_url:logoUrl},{id:'LOC_NOLOGO',status:'ACTIVE'}]}));
+  if(u.startsWith('https://cdn.squarecdn.test/')) return new Response(logoBody,{headers:{'Content-Type':logoType}});
+  return real(u,o)};
+let r=await call('/admin/api/square-logo?id=LOC_A',{headers:A});
+ok('logo is passed through with a locking CSP', r.status===200 && r.headers.get('Content-Type')==='image/png' && /sandbox/.test(r.headers.get('Content-Security-Policy')) && (await r.arrayBuffer()).byteLength===png.length);
+ok('logo needs login', (await call('/admin/api/square-logo?id=LOC_A')).status===401);
+fetched.length=0; r=await call('/admin/api/square-logo?id=http://169.254.169.254/latest',{headers:A});
+ok('arbitrary addresses are never fetched (only Square\'s own logo URL)', r.status===404 && !fetched.some(u=>u.includes('169.254')));
+ok('location without a logo gives a clear message', (await (await call('/admin/api/square-logo?id=LOC_NOLOGO',{headers:A})).json()).error.includes('no logo'));
+logoUrl='http://insecure.test/logo.png'; ok('plain-http logo address refused', (await call('/admin/api/square-logo?id=LOC_A',{headers:A})).status===404);
+logoUrl='https://cdn.squarecdn.test/logo.png'; logoType='text/html'; ok('non-image content refused', (await call('/admin/api/square-logo?id=LOC_A',{headers:A})).status===502);
+logoType='image/png'; logoBody=new Uint8Array(3.5e6); ok('oversized logo refused', (await call('/admin/api/square-logo?id=LOC_A',{headers:A})).status===413);
+globalThis.fetch=real;

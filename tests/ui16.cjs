@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:1280,height:800}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:3082/admin');await p.fill('#t','adm-secret');await p.click('button');await p.waitForTimeout(800);
+await p.evaluate(()=>{S.config.setupDone=true;S.signups=[{key:'a',at:Date.now(),email:'ann@x.com'},{key:'b',at:Date.now(),email:'bob@y.com'}];setTab('customers')});
+await p.fill('.sbox','bob');console.log('rows',await p.$$eval('#custList tbody tr',r=>r.length-1),await p.inputValue('.sbox'));
+await p.evaluate(()=>setTab('design'));await p.click('text=Desktop');await p.waitForTimeout(600);
+console.log('iframe',await p.$eval('#pv',f=>f.style.width+' '+f.style.transform));
+await p.evaluate(()=>{set('brand.name','Zed');});await p.waitForTimeout(300);
+const r=await p.$eval('.save',e=>e.getBoundingClientRect().left);console.log('save left',r,'hidden',await p.$eval('.save',e=>e.hidden));
+await p.screenshot({path:'u16.png'});console.log(errs.join('|')||'no errors');await b.close()})();

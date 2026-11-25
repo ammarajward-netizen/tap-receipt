@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>{{SHOP}} Sales</title><link rel="apple-touch-icon" href="/sales-icon.png"><link rel="icon" href="/sales-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sales"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>try{var t=localStorage.getItem("ra_theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script><style>@font-face{font-family:"SQ Market";src:url(/fonts/sqmarket-regular.woff) format("woff");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"SQ Market";src:url(/fonts/sqmarket-medium.woff) format("woff");font-weight:500;font-style:normal;font-display:swap}@font-face{font-family:"SQ Market";src:url(/fonts/sqmarket-bold.woff) format("woff");font-weight:600 800;font-style:normal;font-display:swap}
+/* Laid out like Square Dashboard's item library: grey sidebar, white page, outlined filter chips, compact table, pale-green status pills. */
+:root{--bg:#fff;--side:#f9f9f9;--ink:#101010;--mute:#6f6f6f;--line:#ececec;--hair:#f1f1f1;--head:#e2e2e2;--field:#e3e3e3;--grey:#ededed;--hov:#fafafa;--pos:#137a37;--posbg:#e5ffee;--bad:#b3261e;--badbg:#fde8e4;--blk:#101010;--blkt:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--side:#111;--ink:#fff;--mute:#a3a3a3;--line:#2a2a2c;--hair:#1c1c1e;--head:#3a3a3c;--field:#3a3a3c;--grey:#2c2c2e;--hov:#0c0c0c;--pos:#3ddc84;--posbg:#12301f;--bad:#ff6b57;--badbg:#3a1a15;--blk:#fff;--blkt:#000;color-scheme:dark}}:root[data-theme=dark]{--bg:#000;--side:#111;--ink:#fff;--mute:#a3a3a3;--line:#2a2a2c;--hair:#1c1c1e;--head:#3a3a3c;--field:#3a3a3c;--grey:#2c2c2e;--hov:#0c0c0c;--pos:#3ddc84;--posbg:#12301f;--bad:#ff6b57;--badbg:#3a1a15;--blk:#fff;--blkt:#000;color-scheme:dark}:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 "SQ Market","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);padding:14px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:14px}
+.me{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;font-weight:500;font-size:14px;background:var(--side)}.me svg{width:18px;height:18px;flex:0 0 18px}.me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nv{display:flex;flex-direction:column;gap:2px}.nv a{display:flex;gap:12px;align-items:center;padding:9px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500;font-size:14px}.nv a svg{width:18px;height:18px;flex:0 0 18px}.nv a.on{background:var(--grey)}.nv a:hover{background:var(--grey)}
+.pg{padding:24px 28px 64px;min-width:0}
+.tb{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.q{position:relative;flex:0 1 270px;min-width:180px}.q svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--ink)}
+.q input{width:100%;height:40px;border:1.5px solid var(--field);border-radius:999px;padding:0 14px 0 42px;font:inherit;font-size:14px;color:var(--ink);background:var(--bg)}
+.q input::placeholder{color:var(--mute)}
+.fc{position:relative;display:inline-flex;gap:7px;align-items:center;height:40px;padding:0 14px;border:1.5px solid var(--field);border-radius:10px;font-size:14px;cursor:pointer;white-space:nowrap}.fc .l{color:var(--mute)}.fc .v{font-weight:500}
+.fc select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font:inherit}
+.fc:focus-within,.q input:focus-visible{outline:2px solid var(--ink);outline-offset:0}
+.cnt{margin-left:auto;color:var(--mute);font-size:13px}
+.th,.tr{display:grid;grid-template-columns:136px minmax(0,1.6fr) minmax(0,1fr) 110px 100px 110px minmax(250px,1.1fr);gap:14px;align-items:center;padding:0 10px}
+.th{height:40px;font-weight:500;font-size:13px;border-bottom:2px solid var(--head);border-top:1px solid var(--hair)}.th .r{text-align:right}.th .c{text-align:center}
+.tr{min-height:46px;border-bottom:1px solid var(--hair)}.tr:hover{background:var(--hov)}
+.tr .tot{text-align:right;font-variant-numeric:tabular-nums}.tr .st{text-align:center}
+.mut{color:var(--mute)}.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who{display:flex;gap:8px;align-items:center;justify-content:flex-end}.who input{flex:1;min-width:0;max-width:170px;height:32px;border:1.5px solid var(--field);border-radius:8px;padding:0 10px;font:inherit;color:var(--ink);background:var(--bg)}
+.who input:focus-visible{outline:2px solid var(--ink);outline-offset:0}
+.ph{display:flex;align-items:center;flex:1;min-width:0;max-width:190px;height:32px;border:1.5px solid var(--field);border-radius:8px;background:var(--bg)}.ph:focus-within{outline:2px solid var(--ink)}
+.ph b{font-weight:500;color:var(--mute);padding:0 6px 0 10px;font-size:13px;white-space:nowrap}.who .ph input{border:0;outline:0;height:100%;flex:1;min-width:0;max-width:none;padding:0 8px 0 0;background:transparent;border-radius:0;font-variant-numeric:tabular-nums}
+@media(min-width:861px) and (max-width:1240px){.th,.tr{grid-template-columns:124px minmax(0,1fr) 100px 112px minmax(236px,290px)}.th>:nth-child(3),.th>:nth-child(4),.tr>:nth-child(3),.tr>:nth-child(4){display:none}}
+.wa{height:32px;padding:0 14px;border:0;border-radius:999px;background:var(--grey);color:var(--ink);font:inherit;font-weight:500;cursor:pointer;white-space:nowrap}.wa:not([disabled]){background:var(--blk);color:var(--blkt)}.wa[disabled]{opacity:.55;cursor:default}
+.chp{display:inline-block;min-width:78px;text-align:center;font-size:12px;border-radius:999px;padding:3px 12px;white-space:nowrap;background:var(--grey);color:var(--mute)}.chp.ok{background:var(--posbg);color:var(--pos)}.chp.bd{background:var(--badbg);color:var(--bad)}
+.empty{text-align:center;color:var(--mute);padding:64px 0}
+.mh{display:none}.tg{margin-top:auto;display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:500;cursor:pointer}.tg:hover{background:var(--grey)}.tg svg{width:16px;height:16px}
+@media(max-width:860px){.app{display:block}aside{display:none}.pg{padding:14px 16px 64px}
+ .mh{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:600;font-size:18px}.mh .tg{margin:0 0 0 auto;padding:6px 12px}.mh a{margin-left:0;font-size:13px;font-weight:500;color:var(--ink)}
+ .q{flex:1 1 100%}.th{display:none}.cnt{margin-left:0}
+ .tr{grid-template-columns:1fr auto;grid-template-areas:"time tot" "items st" "who who";gap:4px 12px;padding:12px 2px;align-items:start}
+ .tr .c-time{grid-area:time}.tr .tot{grid-area:tot}.tr .c-items{grid-area:items}.tr .st{grid-area:st}.tr .c-where,.tr .c-pay{display:none}.tr .who{grid-area:who;margin-top:8px;justify-content:stretch}.who input{max-width:none}.who .ph{max-width:none}}
+</style></head><body><div class="app">
+<aside><div class="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5z"/></svg><span>{{SHOP}}</span></div>
+<nav class="nv"><a class="on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Sales</a><a href="/admin" id="adm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Admin</a></nav><button class="tg" onclick="theme()" aria-label="Colour mode"></button></aside>
+<div class="pg"><div class="mh"><span>Sales</span><button class="tg" onclick="theme()" aria-label="Colour mode"></button><a href="/admin" id="adm2">Admin</a></div>
+<div class="tb"><div class="q"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg><input id="q" type="search" placeholder="Search" oninput="draw()"></div>
+<label class="fc"><span class="l">Date</span><span class="v" id="dv"></span><select id="d" onchange="draw()"><option value="1">Today</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="0">All time</option></select></label>
+<label class="fc"><span class="l">Branch</span><span class="v" id="bv"></span><select id="b" onchange="draw()"></select></label>
+<label class="fc"><span class="l">WhatsApp</span><span class="v" id="sv"></span><select id="s" onchange="draw()"><option value="">All</option><option value="n">Not sent</option><option value="y">Sent</option></select></label>
+<span class="cnt" id="cnt"></span></div>
+<div class="th"><span>Time</span><span>Items</span><span>Branch</span><span>Payment</span><span class="c">WhatsApp</span><span class="r">Total</span><span class="r">Send receipt</span></div>
+<div id="list"><div class="empty">Loading…</div></div></div></div>
+<script>if(location.pathname.indexOf("/s/")===0)document.body.className="priv"</script>
+<script>
+function theme(){var c;try{c=localStorage.getItem("ra_theme")}catch(e){}var n=c==="light"?"dark":c==="dark"?"auto":"light";try{n==="auto"?localStorage.removeItem("ra_theme"):localStorage.setItem("ra_theme",n)}catch(e){}paintTheme()}
+function paintTheme(){var c="auto";try{c=localStorage.getItem("ra_theme")||"auto"}catch(e){}if(c==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=c;document.querySelectorAll(".tg").forEach(function(b){b.textContent=c==="light"?"Light":c==="dark"?"Dark":"Auto"})}
+paintTheme();
+const P=location.pathname.replace(/\/$/,''),PRIV=P.startsWith('/s/'),LIST=PRIV?P+'/list':'/admin/api/sales',SENT=PRIV?P+'/sent':'/admin/api/sales/sent';
+if(PRIV){for(const i of ['adm','adm2'])document.getElementById(i).style.display='none'} // the private link has no admin access, so no Admin link
+let D={sales:[],wa:{},shop:'',branches:[]};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=(n,c)=>{try{return new Intl.NumberFormat('en',{style:'currency',currency:c||'LKR'}).format((n||0)/100)}catch{return ((n||0)/100).toFixed(2)}};
+// Phone to WhatsApp digits: 0771234567 -> 94771234567 (country code from settings); +94… or 0094… kept.
+function waNum(v,cc){let d=String(v||'').replace(/[^\d+]/g,'');if(!d)return'';if(d[0]==='+')return d.slice(1).replace(/\D/g,'');d=d.replace(/\D/g,'');if(d.startsWith('00'))return d.slice(2);if(d[0]==='0')return cc+d.slice(1);return d}
+const link=s=>location.origin+'/receipt/'+s.id;
+function msg(s){const f=(D.wa&&D.wa.text)||'Hi {name}, here is your receipt: {link}';return f.replace(/\{name\}/g,s.name||'there').replace(/\{shop\}/g,D.shop||'').replace(/\{total\}/g,money(s.total,s.currency)).replace(/\{link\}/g,link(s)).replace(/ ,/g,',')}
+function when(t){const d=new Date(t);return d.toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+async function load(){
+  const r=await fetch(LIST);if(r.status===401){location.href='/sales';return}if(!r.ok)return;
+  D=await r.json();const b=document.getElementById('b');const cur=b.value;b.innerHTML='<option value="">All</option>'+D.branches.map(x=>`<option>${esc(x)}</option>`).join('');b.value=cur;draw();
+}
+function sv(id,vid){const s=document.getElementById(id);document.getElementById(vid).textContent=s.options[s.selectedIndex]?s.options[s.selectedIndex].text:''}
+function draw(){
+  const q=document.getElementById('q').value.trim().toLowerCase(),b=document.getElementById('b').value,st=document.getElementById('s').value,days=+document.getElementById('d').value,min=days?Date.now()-days*864e5:0;
+  sv('d','dv');sv('b','bv');sv('s','sv');
+  const L=D.sales.filter(s=>s.at>=min&&(!b||s.branch===b)&&(!st||(st==='y')===!!s.sentAt)&&(!q||[s.items,s.name,s.phone,s.method,s.register,s.branch,(s.total/100).toFixed(2)].join(' ').toLowerCase().includes(q)));
+  document.getElementById('cnt').textContent=L.length+(L.length===1?' sale':' sales');
+  document.getElementById('list').innerHTML=L.length?L.map(s=>{const n=okNum(local(s.phone)),i=esc(s.id);return `<div class="tr" data-id="${i}">
+   <div class="c-time">${esc(when(s.at))}</div>
+   <div class="c-items ell" title="${esc(s.items)}">${esc(s.items||'—')}${s.name?` <span class="mut">· ${esc(s.name)}</span>`:''}</div>
+   <div class="c-where ell">${esc(s.branch||'—')}${s.register?` <span class="mut">· ${esc(s.register)}</span>`:''}</div>
+   <div class="c-pay ell">${esc(s.method||'—')}</div>
+   <div class="st">${s.refunded?'<span class="chp bd">Refunded</span>':s.sentAt?`<span class="chp ok" title="${esc(when(s.sentAt))}">Sent</span>`:'<span class="chp">Not sent</span>'}</div>
+   <div class="tot">${money(s.total,s.currency)}</div>
+   <div class="who"><div class="ph"><b>+${esc(CC())}</b><input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="10" placeholder="77 123 4567" value="${esc(local(s.phone))}" id="p_${i}" oninput="chk('${i}')"></div><button class="wa" id="w_${i}" onclick="send('${i}')" ${n?'':'disabled'}>WhatsApp</button></div></div>`}).join(''):'<div class="empty">No sales found.</div>';
+}
+// Phone box: digits only, country code shown as a fixed +94 prefix. 10 digits with a leading 0 (0771234567) or 9 without (771234567).
+function CC(){return String((D.wa&&D.wa.country)||'94').replace(/\D/g,'')||'94'}
+function cap(v){const d=String(v||'').replace(/\D/g,'');return d.slice(0,d[0]==='0'?10:9)}
+function local(v){let d=String(v||'').replace(/\D/g,''),c=CC();if(d.startsWith('00'+c))d=d.slice(2+c.length);else if(d.startsWith(c)&&d.length>=c.length+9)d=d.slice(c.length);return cap(d)}
+function okNum(d){return d.length===(d[0]==='0'?10:9)}
+function full(d){return waNum(d[0]==='0'?d:'0'+d,CC())}
+function chk(id){const i=document.getElementById('p_'+id),w=document.getElementById('w_'+id);i.value=cap(i.value);w.disabled=!okNum(i.value)}
+// Opens the WhatsApp app directly (whatsapp://), not the web page. The "sent" mark is saved with keepalive so it survives leaving the page.
+function send(id){
+  const s=D.sales.find(x=>x.id===id),d=cap(document.getElementById('p_'+id).value);if(!okNum(d))return;
+  const url='whatsapp://send?phone='+full(d)+'&text='+encodeURIComponent(msg(s));
+  try{fetch(SENT,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})}catch{}
+  s.sentAt=Date.now();s.phone=d;draw();
+  window.location.href=url;
+}
+if(PRIV)document.body.classList.add('priv');
+load();setInterval(()=>{if(!document.hidden&&!document.activeElement?.matches('input'))load()},30000);
+</script></body></html>

@@ -44,30 +44,17 @@
     "enabled": false
   },
   "review": {
-    "googleUrl": "https://search.google.com/local/writereview?placeid=YOUR_PLACE_ID",
+    "googleUrl": "",
     "prompt": "How was your visit?"
   },
   "promo": {
-    "title": "Everyday collection",
-    "text": "Thoughtfully chosen for everyday living.",
+    "title": "",
+    "text": "",
     "image": "",
-    "buttonText": "Shop the collection",
-    "url": "https://example.com"
+    "buttonText": "",
+    "url": ""
   },
-  "social": [
-    {
-      "name": "Instagram",
-      "url": "https://instagram.com/yourshop"
-    },
-    {
-      "name": "Facebook",
-      "url": "https://facebook.com/yourshop"
-    },
-    {
-      "name": "TikTok",
-      "url": "https://tiktok.com/@yourshop"
-    }
-  ],
+  "social": [],
   "signup": {
     "title": "Join the list",
     "text": "New arrivals and offers, straight to your inbox.",

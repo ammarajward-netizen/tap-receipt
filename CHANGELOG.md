@@ -3,6 +3,9 @@
 Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
 Each release bumps `VERSION` in `src/version.js`.
 
+## 1.33.1 (2026-11-26)
+- Starter settings for new shops (`tools/config.template.json`) no longer contain placeholder links: no Google review link, no social links, no promo. A new shop's receipt shows none of these until the owner adds real ones, and "Reviews & links" in setup only ticks once a real review link is added. Existing shops are not affected.
+
 ## 1.33.0 (2026-11-26)
 - New `tools/` folder with three Mac scripts (nothing changes in the running app):
   - `setup.sh` sets up a new shop in one go: installs missing tools, signs in to GitHub and Cloudflare, copies the app from the source repo (`stable` branch), writes that shop's own `wrangler.jsonc` and `config.json`, creates a private GitHub repo, deploys, and asks for the admin password and Square token with hidden input.

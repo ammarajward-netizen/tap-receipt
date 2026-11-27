@@ -2,7 +2,26 @@
 
 Customer taps an NFC tag after paying -> sees your branded receipt page.
 
-## Deploy (about 10 minutes, no command line needed)
+> **AI assistants: stop and read `AI-START-HERE.md` first.** Use the setup scripts. Do not build `wrangler.jsonc` or `config.json` by hand, and never ask the owner to paste a token into chat.
+
+## Quick setup (about 15 minutes, one script)
+
+You need a free **GitHub** account, a free **Cloudflare** account, and a Square developer app with a **Production access token**. If this repo is private, the owner must invite your GitHub account first.
+
+Mac (Terminal, after `gh auth login`):
+```
+gh api "repos/OWNER/receipt-app/contents/tools/setup.sh?ref=stable" -H "Accept: application/vnd.github.raw" > ~/setup.sh
+bash ~/setup.sh
+```
+Windows (PowerShell):
+```
+gh api "repos/OWNER/receipt-app/contents/tools/setup.ps1?ref=stable" -H "Accept: application/vnd.github.raw" | Set-Content -Encoding UTF8 $HOME\setup.ps1
+powershell -ExecutionPolicy Bypass -File $HOME\setup.ps1
+```
+(`OWNER/receipt-app` is this repo's name on GitHub.) The script asks for the shop name only, creates the shop's own private GitHub repo and Cloudflare Worker, deploys, and asks for the admin password and Square token with hidden input. Then open `<address>/admin` and follow the **Next step** card; press **Create the webhook for me** once the Square token is in. Full guide: `SETUP-AND-HANDOFF.md`. To update a shop later: `tools/update.sh` (Mac) or `tools/update.ps1` (Windows).
+
+## Manual route (no scripts, about 10 minutes, no command line needed)
+
 
 1. **GitHub:** create a new **private** repo, then "Add file -> Upload files" and drop in everything from this folder
    (`src/`, `config.json`, `wrangler.jsonc`, `package.json`, `.gitignore`).
@@ -11,12 +30,11 @@ Customer taps an NFC tag after paying -> sees your branded receipt page.
    Every push to GitHub redeploys automatically.
 3. After the first deploy, note your URL: `https://tap-receipt.<your-subdomain>.workers.dev`.
 4. Your webhook address for Square is `<that URL>/webhook`. Nothing to edit: the app detects its own address.
-5. **Secrets:** Cloudflare -> your Worker -> Settings -> Variables and Secrets -> add as *Secret*:
-   - `SQUARE_WEBHOOK_SIGNATURE_KEY` (from step 6)
+5. **Secrets:** Cloudflare -> your Worker -> Settings -> Variables and Secrets -> add as *Secret*, then press Deploy:
    - `SQUARE_ACCESS_TOKEN` (Square Developer Dashboard -> your app -> Credentials; production token. Shows line items.)
-   - `ADMIN_TOKEN` (any long random string, used to export signups)
-6. **Square:** developer.squareup.com -> your app -> Webhooks -> Add endpoint: `<that URL>/webhook`,
-   subscribe to `payment.updated`. Copy its Signature key into the secret from step 5.
+   - `ADMIN_TOKEN` (any long random string; it is your admin password)
+6. **Webhook:** open `<that URL>/admin`, sign in, and press **Create the webhook for me**. It registers the address in Square and saves the signature key itself.
+   (By hand instead: Square -> your app -> Webhooks -> Add endpoint `<that URL>/webhook`, event `payment.updated`, and put its Signature key in a secret named `SQUARE_WEBHOOK_SIGNATURE_KEY`.)
 7. **NFC tag:** write `<that URL>/r/counter1` onto an NTAG213 sticker/card (NFC Tools app).
 8. Make a test sale, then tap the tag.
 

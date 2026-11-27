@@ -3,6 +3,9 @@
 Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
 Each release bumps `VERSION` in `src/version.js`.
 
+## 1.34.2 (2026-11-27)
+- `README.md` now opens with the one-script setup (Mac and Windows) and a notice for AI assistants; the by-hand steps moved under "Manual route" and now use the "Create the webhook for me" button. New `AI-START-HERE.md` in the main folder tells an AI to use the scripts and keep the rules. Documentation only.
+
 ## 1.34.1 (2026-11-27)
 - Setup scripts (Mac and Windows) ask only for the shop name and work out the short web-address name themselves. If the name is taken (a folder, a GitHub repo or a Cloudflare Worker in that account) they add `-2`, `-3`, so an existing shop is never overwritten.
 - They also ask at the start whether the person has a GitHub and a Cloudflare account, show the sign-up links, and stop without changing anything if not. Cloudflare sign-in now comes before the shop is named.

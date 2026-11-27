@@ -1,4 +1,4 @@
-# Receipt app: setup, updates and handoff (v1.34.1)
+# Receipt app: setup, updates and handoff (v1.34.2)
 
 A self-hosted "tap an NFC card, get the receipt" system for a Square shop. One Cloudflare Worker per shop. No secrets are written in this file: it only says where they go.
 
@@ -88,6 +88,7 @@ Read `CHANGELOG.md` for the full release history (the old `HANDOFF.md` has detai
 - `src/index.js` Worker entry: webhook, tap flow, claim queue, `/receipt/<id>`, `/event`, `/signup`, `/feedback`, `/logo/<id>`, `/version`, `/oauth/square/callback`, `/sales`, `/s/<key>`, the whole `/admin` API, hourly maintenance alarm.
 - `src/render.js` customer receipt page and PDF/image export. `src/config-util.js` defaults, sanitisers, labels, layered config (defaults, location, register).
 - `src/admin.html` admin panel (Home, Design, Locations, NFC & QR, Customers, Test sale, Settings, setup wizard). `src/sales.html` staff Sales page. `src/qr.js` own QR encoder. `src/icon.js`, `src/fonts.js` assets. `src/version.js` version.
+- `AI-START-HERE.md` first file an AI should read (points to the helper file and the rules); `README.md` also opens with a pointer to it.
 - `tools/AI-SETUP-HELPER.md` instructions for an AI assistant that guides a shop owner through setup or an update (give it to the assistant together with this file).
 - `tools/setup.ps1` and `tools/update.ps1`: the Windows (PowerShell) versions of setup and update. Same steps; secrets are saved with `wrangler secret bulk` from a temporary file (piping would add a line break to the secret). Untested on real Windows.
 - `tools/setup.sh` new-shop setup. `tools/update.sh` update a shop. `tools/publish.sh` owner publishes to the source repo. `tools/source.txt` source repo name. `tools/config.template.json` starter settings (empty links on purpose).

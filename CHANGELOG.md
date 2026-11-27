@@ -3,6 +3,9 @@
 Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
 Each release bumps `VERSION` in `src/version.js`.
 
+## 1.33.2 (2026-11-26)
+- New `SETUP-AND-HANDOFF.md`: Part 1 for the owner (set up a shop, update a shop, release, what to do if something goes wrong, never-do rules, clean up), Part 2 for another AI or developer (file map, webhook behaviour, deploy model, release process, rules, pitfalls). It replaces `HANDOFF.md`. No code change.
+
 ## 1.33.1 (2026-11-26)
 - Starter settings for new shops (`tools/config.template.json`) no longer contain placeholder links: no Google review link, no social links, no promo. A new shop's receipt shows none of these until the owner adds real ones, and "Reviews & links" in setup only ticks once a real review link is added. Existing shops are not affected.
 

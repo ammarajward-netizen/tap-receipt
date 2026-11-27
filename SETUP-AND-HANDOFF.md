@@ -1,0 +1,127 @@
+# Receipt app: setup, updates and handoff (v1.33.2)
+
+A self-hosted "tap an NFC card, get the receipt" system for a Square shop. One Cloudflare Worker per shop. No secrets are written in this file: it only says where they go.
+
+**Part 1** is for the owner (plain words). **Part 2** is for another AI or developer who continues the project.
+
+---
+
+# Part 1: for the owner
+
+## Words you will see
+- **Shop**: one copy of the app with its own web address, its own Cloudflare Worker and its own private GitHub repo.
+- **Source repo**: the one private GitHub repo that holds the approved app code (`ammarajward-netizen/receipt-app`). It has two branches: `main` (what you are testing) and `stable` (what new shops and updates use).
+- **Secret**: a password-like value (admin password, Square token). Typed only into Cloudflare or into the setup script's hidden prompt. Never in chat, email or GitHub.
+
+## A. Set up a new shop (about 15 minutes)
+Before you start:
+1. The person has a GitHub account, and you have **invited it** to the source repo (GitHub, `receipt-app`, Settings, Collaborators). They must accept the invite.
+2. They have a Cloudflare account (free).
+3. They make their own Square developer app and copy its **Production access token** (Square Developer Dashboard, Applications, their app, Credentials, Production). The script asks for it with hidden input. They can skip it and add it later.
+4. They use a Mac. If `gh` (GitHub's helper) is missing, the script installs it.
+
+If they have more than one Cloudflare account, check which one the browser sign-in picks before pressing Allow. The shop is created in that account.
+
+Then, in Terminal (after `gh auth login` once):
+```
+gh api "repos/ammarajward-netizen/receipt-app/contents/tools/setup.sh?ref=stable" -H "Accept: application/vnd.github.raw" > ~/setup.sh
+bash ~/setup.sh
+```
+The script asks for the shop name and a short web-address name, opens browser windows for GitHub and Cloudflare (press Allow), deploys, and prints the **admin address, an admin password and the NFC link**. Save the password in a password manager at once; it is shown only once.
+
+After that, open the admin address and follow the **Next step** card on Home. When the Square token is in, press **Create the webhook for me**. Then make a small sale: "First notification from Square" turns green.
+
+## B. Update a shop
+Open Terminal and run (the folder name is the shop's short name):
+```
+bash ~/<short-name>/tools/update.sh
+```
+It shows what is new and asks "Update now?". It never touches the shop's `wrangler.jsonc`, `config.json` or secrets. Afterwards open `<address>/version` to check the number.
+
+## C. Release an update (owner only)
+1. Put the new files in your test shop folder. **Merge, never replace folders in Finder.** Use `unzip -o <zip> -d <project folder>`. Replacing the `src` folder in Finder deletes the files that were not in the zip, and the deploy then fails with "Could not resolve ./render.js".
+2. Deploy to your own test shop, check `/version` and one real sale.
+3. `bash tools/publish.sh` copies it to the source repo's `main`. When happy: `bash tools/publish.sh stable`. Shops only see `stable`.
+
+## D. If something goes wrong
+- **Deploy says "Could not resolve ./something.js"**: files are missing (see C.1). Restore from the full project zip, then merge the update.
+- **Deploy fails with a name mismatch**: the `name` in `wrangler.jsonc` must equal the Worker's name in Cloudflare.
+- **Worker address does not open**: Cloudflare, the Worker, Settings, Domains and Routes, turn on the workers.dev address. (Shops made by `setup.sh` have it on.)
+- **Home says notifications are rejected**: the saved signature key does not match Square. Press **Create the webhook for me** again. It makes a new key.
+- **"No Square subscription uses this address"**: the token belongs to a different Square app than the webhook. Use the right app's Production token, then press the button.
+- **Receipts do not appear after a sale**: Home, Connection details, Check my setup. Fix the first red line.
+
+## E. Never do this
+1. Never put `wrangler.jsonc` or `config.json` in a zip or in the source repo. Each shop has its own.
+2. Never paste a token or password into chat. Secrets go into Cloudflare or the setup script's hidden prompt.
+3. Never make the Google review button depend on the star rating (no review gating).
+4. Never replace folders in Finder when updating (see C.1).
+5. Do not push to the live repo before the change is proven on a test shop. Every push to repo A also goes live on the relative's shop through the sync.
+
+## F. Clean up a test shop
+Delete: its Square webhook subscription (Square Developer Dashboard, Webhooks), its Worker (Cloudflare, Workers & Pages, in the account it was made in), its GitHub repo, and its folder on the Mac.
+
+---
+
+# Part 2: for another AI or developer
+
+## What it is
+Cloudflare Worker + one SQLite Durable Object (`Store`), plain JavaScript, no npm dependencies. After a Square payment, the Worker records the sale; an NFC card or QR opens `/r/<tag|locationId|deviceId|any>` which claims the oldest unclaimed sale for that register and shows a branded receipt page. Admin is one file with inline JS.
+
+Read `CHANGELOG.md` for the full release history (the old `HANDOFF.md` has detail up to 1.29.1 on sales page, loyalty, refunds, PDF layouts and Square accounts; the code is the source of truth).
+
+## File map
+- `src/index.js` Worker entry: webhook, tap flow, claim queue, `/receipt/<id>`, `/event`, `/signup`, `/feedback`, `/logo/<id>`, `/version`, `/oauth/square/callback`, `/sales`, `/s/<key>`, the whole `/admin` API, hourly maintenance alarm.
+- `src/render.js` customer receipt page and PDF/image export. `src/config-util.js` defaults, sanitisers, labels, layered config (defaults, location, register).
+- `src/admin.html` admin panel (Home, Design, Locations, NFC & QR, Customers, Test sale, Settings, setup wizard). `src/sales.html` staff Sales page. `src/qr.js` own QR encoder. `src/icon.js`, `src/fonts.js` assets. `src/version.js` version.
+- `tools/setup.sh` new-shop setup. `tools/update.sh` update a shop. `tools/publish.sh` owner publishes to the source repo. `tools/source.txt` source repo name. `tools/config.template.json` starter settings (empty links on purpose).
+- `tests/` Node test suites and mock servers. Not shipped to Cloudflare.
+- Not in the repo by rule: `wrangler.jsonc`, `config.json` (every shop has its own).
+
+## Environment
+Secrets (Cloudflare, type Secret): `ADMIN_TOKEN` (required), `SQUARE_ACCESS_TOKEN` (the app's own Production token; needed for "Create the webhook for me"), `SQUARE_WEBHOOK_SIGNATURE_KEY` (optional since 1.31.0; if set it always wins and is never changed), `SQUARE_APP_ID`/`SQUARE_APP_SECRET` (only for the multi-account Connect button).
+Plain vars in `wrangler.jsonc`: `RECEIPT_MAX_AGE_SECONDS` "180", `TAGS` {}, optional `SQUARE_API`, optional `SQUARE_NOTIFICATION_URL` (older shops; since 1.30.0 it is not needed).
+
+## Webhook behaviour (1.30.0 and 1.31.x)
+- `webhookUrl(env, u)` in `src/index.js`: uses `SQUARE_NOTIFICATION_URL` when set to a real value, otherwise `<request origin>/webhook`. Safe because a forged request still needs the signature key.
+- `sigKey(env, store)`: secret `SQUARE_WEBHOOK_SIGNATURE_KEY`, else the key saved in the Store under `meta:sigkey`.
+- `POST /admin/api/webhook/create`: uses `SQUARE_ACCESS_TOKEN` (an OAuth-connected account token cannot manage webhooks). Lists `GET /v2/webhooks/subscriptions`; if one has this address it asks `POST /v2/webhooks/subscriptions/{id}/signature-key` for a fresh key (Square cannot show the old key); otherwise `POST /v2/webhooks/subscriptions` (event `payment.updated`) and saves the returned `signature_key`. Refuses if the secret key exists.
+- Subscriptions belong to a Square app. A token from another app lists a different set (this caused "No Square subscription uses this address").
+- `/admin/api/diagnostics` fields added: `canAutoWebhook`, `sigKeyAuto`, `urlAuto`. Home shows a "Next step" card (`nextStep()` in `admin.html`) until setup is marked done.
+
+## Deploy model
+- Old shops (the owner's, and the relative's through `.github/workflows/sync.yml`, which rsyncs repo A and excludes `.git`, `.github`, `wrangler.jsonc`, `config.json`): GitHub to Cloudflare Workers Builds. Every push goes live on both. The sync's secret `TARGET_REPO_TOKEN` is never shared.
+- New shops (from `setup.sh`): the shop's own private repo is only a backup. Deploys are `npx wrangler deploy` from the shop's Mac, run by `update.sh`. A GitHub-to-Cloudflare link was not scripted because it needs a hand-made Cloudflare API token.
+- `update.sh` replaces `src/`, `tools/` and a few top-level files from the `stable` branch; it never writes `wrangler.jsonc` or `config.json`.
+
+## Release process
+1. Bump `src/version.js` (`VERSION`, `BUILD_DATE`), `package.json`, add a `CHANGELOG.md` entry, and update the version regex and the `st.version` line in `tests/test9.mjs`.
+2. Run the tests: `bash tests/sync.sh` from the project root (builds `wt/`, a Node copy with rewritten imports), then `cp tests/*.mjs tests/*.png wt/ ; cd wt ; node testN.mjs`. All suites pass except `test3` "loyalty looked up only when section shown" (known false-fail). `test27` auto address, `test28` webhook create, `ui30.cjs` Next-step card (Playwright, needs `web15.mjs` running on :3085).
+3. Deliver update zips `amore-receipt-vX.Y.Z-UPDATE.zip` with only the changed files plus `CHANGELOG.md`, `package.json`, `src/version.js`. Tell the owner to merge with `unzip -o`.
+4. Owner tests on a throwaway or own shop, then `publish.sh` and later `publish.sh stable`.
+
+## Pending for the original (live) repo
+The owner has chosen not to upload anything to the live repo until the roadmap is finished. At the end give one combined update zip from 1.29.1 to the latest: `src/index.js`, `src/admin.html`, `src/version.js`, `CHANGELOG.md`, `package.json`, `README.md`, `tools/` (optional), and the new tests. Never include `wrangler.jsonc` or `config.json`. Live shops still have `SQUARE_NOTIFICATION_URL` set; it keeps working and can be removed later. Verify `/version` on each shop after upload.
+
+## Roadmap status
+Done and proven on real Square and a real Cloudflare account: 1 self-detected address (1.30.0), 2 auto-create webhook and key (1.31.x), 3 Next-step card (1.32.0), 4 and 5 setup, update and publish scripts (1.33.x, tested on a second Cloudflare account), 6 this guide.
+Not done: 7 AI helper file for walking a shop owner through setup; 8 a "Deploy to Cloudflare" button in the README (not verified to exist; test on a fresh account).
+
+## Rules from the owner (do not break)
+1. Keep replies short and plain; the owner is not a developer (Mac user, one step at a time with copy-paste commands, short answers like "yes" or a number).
+2. Do not change anything unless asked; suggest first. For PDF changes, describe the plan before implementing.
+3. Keep the project shop-neutral (it is given to relatives): no business-specific wording in code or defaults.
+4. Never ask for secrets in chat.
+5. Never include `wrangler.jsonc` or `config.json` in any zip or in the source repo.
+6. The Google review button is never review-gated.
+7. Do not raise selling the app again (decided no), the Square App Marketplace, loyalty, the 1.21.2 "sales not arriving" mystery, or a domain change unless the owner does. A custom domain `r.<domain>` is a future step: with 1.30.0 the webhook address follows the domain automatically, but the Square subscription must be re-created (press the button).
+8. Square cannot create developer apps, keys or OAuth redirects by API; each shop makes its own Square app by hand (about 2 minutes). The Square CLI and MCP server were checked and do not help.
+
+## Pitfalls seen
+- Finder "Replace" on a folder deletes files (deploy fails with "Could not resolve ./render.js").
+- A name mismatch between `wrangler.jsonc` and the Cloudflare Worker fails the build.
+- A new Worker needs its workers.dev address turned on (`workers_dev: true` is set by `setup.sh`).
+- The browser sign-in can pick a different Cloudflare account than expected.
+- One Square app's token cannot see another app's webhook subscriptions.
+- `pkill -f` with its own pattern in the same command kills the shell; run it alone.
+- Test mode bypasses the claim queue (latest sale, auto-off after 48 hours).

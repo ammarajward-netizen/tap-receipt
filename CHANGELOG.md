@@ -3,6 +3,9 @@
 Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
 Each release bumps `VERSION` in `src/version.js`.
 
+## 1.35.1 (2026-11-27)
+- The link to the Square Developer Dashboard (https://developer.squareup.com/console/en/apps) is now shown where people are told to find their Production access token: the setup scripts, the README, the guide, the AI helper file and the "Where do I find these?" help on Home.
+
 ## 1.35.0 (2026-11-27)
 - Setup from a zip: `tools/setup.sh --here` (Windows: `tools\setup.ps1 -Here`) uses the files in the unpacked app folder instead of downloading them from the private source repo. Only a Cloudflare account is needed; GitHub is optional (asked as "keep a private backup?"). The script and the guide say clearly that such shops update manually.
 - `tools/update.sh --from <folder>` (Windows: `update.ps1 -From <folder>`) updates a shop from an unpacked newer zip. A zip-made shop run without `--from` just explains that updates are manual.

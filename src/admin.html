@@ -727,7 +727,7 @@ function w0(){
      +(D.rejected?chkRow(false,D.rejected.n+' notification(s) rejected','The signature key in Cloudflare does not match the one Square shows.'):'')}
   return `<h2>Connect Square</h2><p class="muted">Receipts start when Square tells this app about a payment. You need an access token, a webhook signature key, and this webhook address:</p>
    <div class="row" style="margin:10px 0"><code style="flex:1">${E(url)}</code><button class="b" onclick="copy('${E(url)}')">Copy</button></div>
-   <details class="help"><summary>Where do I find these?</summary><ol class="how"><li>In the <b>Square Developer Dashboard</b>, open your application and copy the <b>Production access token</b> (Credentials).</li>
+   <details class="help"><summary>Where do I find these?</summary><ol class="how"><li>In the <b>Square Developer Dashboard</b> (<a href="https://developer.squareup.com/console/en/apps" target="_blank" rel="noopener">open it</a>), open your application and copy the <b>Production access token</b> (Credentials).</li>
     <li>In <b>Webhooks → Subscriptions</b>, add a subscription with the address above and the event <b>payment.updated</b>. Copy its <b>Signature key</b>.</li>
     <li>In <b>Cloudflare → your Worker → Settings → Variables and secrets</b>, add two <b>Secrets</b>: <b>SQUARE_ACCESS_TOKEN</b> and <b>SQUARE_WEBHOOK_SIGNATURE_KEY</b>.</li>
     <li>Nothing else to set: this app detects its own address. (Older setups may still have <b>SQUARE_NOTIFICATION_URL</b>; it must then match exactly.)</li></ol></details>

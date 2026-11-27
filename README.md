@@ -33,7 +33,7 @@ powershell -ExecutionPolicy Bypass -File $HOME\setup.ps1
 3. After the first deploy, note your URL: `https://tap-receipt.<your-subdomain>.workers.dev`.
 4. Your webhook address for Square is `<that URL>/webhook`. Nothing to edit: the app detects its own address.
 5. **Secrets:** Cloudflare -> your Worker -> Settings -> Variables and Secrets -> add as *Secret*, then press Deploy:
-   - `SQUARE_ACCESS_TOKEN` (Square Developer Dashboard -> your app -> Credentials; production token. Shows line items.)
+   - `SQUARE_ACCESS_TOKEN` (Square Developer Dashboard https://developer.squareup.com/console/en/apps -> your app -> Credentials; production token. Shows line items.)
    - `ADMIN_TOKEN` (any long random string; it is your admin password)
 6. **Webhook:** open `<that URL>/admin`, sign in, and press **Create the webhook for me**. It registers the address in Square and saves the signature key itself.
    (By hand instead: Square -> your app -> Webhooks -> Add endpoint `<that URL>/webhook`, event `payment.updated`, and put its Signature key in a secret named `SQUARE_WEBHOOK_SIGNATURE_KEY`.)

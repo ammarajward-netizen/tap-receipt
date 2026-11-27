@@ -21,7 +21,7 @@ You are helping a shop owner who is **not a developer**. They usually use a Mac;
 If they have no GitHub or Cloudflare account yet, help them make both first (free; the script cannot do it): https://github.com/signup then ask the owner to invite them; https://dash.cloudflare.com/sign-up. Then check these, one question each:
 1. Do they have a GitHub account, and has the owner of the source repo invited it (and they accepted)? If not, stop and tell them to ask for the invite.
 2. Do they have a Cloudflare account? If more than one, which one should the shop live in? Remind them to check the account name in the browser window before pressing Allow.
-3. Do they have their own Square developer app with a Production access token? If not, walk them through Square Developer Dashboard, Applications, their app, Credentials, Production. They can skip the token in the script and add it later in Cloudflare (Settings, Variables and secrets, Secret named `SQUARE_ACCESS_TOKEN`).
+3. Do they have their own Square developer app with a Production access token? If not, walk them through the Square Developer Dashboard (https://developer.squareup.com/console/en/apps), Applications, their app, Credentials, Production. They can skip the token in the script and add it later in Cloudflare (Settings, Variables and secrets, Secret named `SQUARE_ACCESS_TOKEN`).
 
 Then:
 1. Have them open Terminal and run `gh auth status`. If `command not found`, have them run `brew install gh` (if there is no `brew`, `setup.sh` will offer to install it; the Mac asks for the password once). Then `gh auth login`; the browser asks for a code and maybe 2FA.

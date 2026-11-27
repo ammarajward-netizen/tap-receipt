@@ -145,7 +145,8 @@ $b = New-Object byte[] 12
 $Admin = (($b | ForEach-Object { $_.ToString('x2') }) -join '')
 Secret 'ADMIN_TOKEN' $Admin
 Write-Host "Square needs a 'Production access token' from your own Square Developer app."
-Write-Host "Square Developer Dashboard > Applications > your app > Credentials > Production. Press Enter to skip and add it later."
+Write-Host "Open https://developer.squareup.com/console/en/apps > your app > Credentials > Production."
+Write-Host "Press Enter to skip and add it later."
 $sec = Read-Host "Square Production access token (hidden)" -AsSecureString
 $sq = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
 if ($sq) { Secret 'SQUARE_ACCESS_TOKEN' $sq }

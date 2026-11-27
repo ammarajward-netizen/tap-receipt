@@ -1,4 +1,4 @@
-# Receipt app: setup, updates and handoff (v1.35.0)
+# Receipt app: setup, updates and handoff (v1.35.1)
 
 A self-hosted "tap an NFC card, get the receipt" system for a Square shop. One Cloudflare Worker per shop. No secrets are written in this file: it only says where they go.
 
@@ -17,7 +17,7 @@ A self-hosted "tap an NFC card, get the receipt" system for a Square shop. One C
 Before you start:
 1. The person has a GitHub account, and you have **invited it** to the source repo (GitHub, `receipt-app`, Settings, Collaborators). They must accept the invite.
 2. They have a Cloudflare account (free).
-3. They make their own Square developer app and copy its **Production access token** (Square Developer Dashboard, Applications, their app, Credentials, Production). The script asks for it with hidden input. They can skip it and add it later.
+3. They make their own Square developer app and copy its **Production access token** (Square Developer Dashboard https://developer.squareup.com/console/en/apps, then their app, Credentials, Production). The script asks for it with hidden input. They can skip it and add it later.
 4. They use a Mac (or Windows, see below). If `gh` (GitHub's helper) is missing, the script installs it.
 
 **If they have no GitHub or Cloudflare account yet:** both are free and the script cannot create them for the person (each needs an email check). Order:

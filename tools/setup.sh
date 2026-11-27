@@ -105,7 +105,8 @@ JSON
   ADMIN=$(openssl rand -hex 12)
   printf '%s' "$ADMIN" | npx --yes wrangler secret put ADMIN_TOKEN >/dev/null
   echo "Square needs a 'Production access token' from your own Square Developer app."
-  echo "Square Developer Dashboard > Applications > your app > Credentials > Production. Press Enter to skip and add it later."
+  echo "Open https://developer.squareup.com/console/en/apps > your app > Credentials > Production."
+  echo "Press Enter to skip and add it later."
   read -r -s -p "Square Production access token (hidden): " SQ; echo
   if [ -n "$SQ" ]; then printf '%s' "$SQ" | npx --yes wrangler secret put SQUARE_ACCESS_TOKEN >/dev/null; fi
 

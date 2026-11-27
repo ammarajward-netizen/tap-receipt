@@ -18,7 +18,7 @@ You are helping a shop owner who is **not a developer**. They usually use a Mac;
 7. If a step needs something you cannot see (their screen, their account), ask them what they see. Do not guess.
 
 ## Set up a new shop
-Check these first, one question each:
+If they have no GitHub or Cloudflare account yet, help them make both first (free; the script cannot do it): https://github.com/signup then ask the owner to invite them; https://dash.cloudflare.com/sign-up. Then check these, one question each:
 1. Do they have a GitHub account, and has the owner of the source repo invited it (and they accepted)? If not, stop and tell them to ask for the invite.
 2. Do they have a Cloudflare account? If more than one, which one should the shop live in? Remind them to check the account name in the browser window before pressing Allow.
 3. Do they have their own Square developer app with a Production access token? If not, walk them through Square Developer Dashboard, Applications, their app, Credentials, Production. They can skip the token in the script and add it later in Cloudflare (Settings, Variables and secrets, Secret named `SQUARE_ACCESS_TOKEN`).
@@ -26,7 +26,7 @@ Check these first, one question each:
 Then:
 1. Have them open Terminal and run `gh auth status`. If `command not found`, have them run `brew install gh` (if there is no `brew`, `setup.sh` will offer to install it; the Mac asks for the password once). Then `gh auth login`; the browser asks for a code and maybe 2FA.
 2. Download and run the script exactly as in `SETUP-AND-HANDOFF.md`, section A.
-3. Answers to give: the shop name as it should appear on receipts; the short web-address name (letters, numbers, dashes; accept the suggestion); Square token (paste when the prompt is hidden, or press Enter to skip).
+3. Answers to give: yes to "Do you have both accounts?"; the shop name as it should appear on receipts (the script makes the short web-address name itself); Square token (paste when the prompt is hidden, or press Enter to skip).
 4. At the end the script prints an admin address, a password and an NFC link. Tell them to save the password in a password manager now. Do not ask them to send it to you.
 5. Have them open the admin address, sign in, and follow the **Next step** card on Home. When the Square token is in, **Create the webhook for me**. Then a small real sale turns "First notification from Square" green.
 6. Name the registers (Locations), then write the NFC cards with the link for each register.

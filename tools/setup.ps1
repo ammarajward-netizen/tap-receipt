@@ -18,6 +18,14 @@ function Secret($name, $value) {
   if ($code -ne 0) { Die "Could not save the secret $name." }
 }
 
+Say "Before we start"
+Write-Host "You need two free accounts:"
+Write-Host "  1. GitHub     https://github.com/signup  (the owner of the app must invite this account first)"
+Write-Host "  2. Cloudflare https://dash.cloudflare.com/sign-up  (free plan is enough)"
+$have = Ask "Do you have both? (y/n)" "y"
+if ($have -ne 'y') { Write-Host "Make the accounts first, then run this again. Nothing was changed."; exit 0 }
+function WorkerExists($n) { $o = (npx --yes wrangler deployments list --name $n 2>&1 | Out-String); return ($o -match 'Created:') }
+
 Say "Step 1 of 6: tools"
 $installed = $false
 foreach ($t in @(@('git', 'Git.Git'), @('gh', 'GitHub.cli'), @('node', 'OpenJS.NodeJS.LTS'))) {
@@ -32,17 +40,26 @@ if ($installed) { Die "Tools were installed. Close this window, open PowerShell 
 gh auth status *> $null
 if ($LASTEXITCODE -ne 0) { Say "Sign in to GitHub (a browser window opens)"; gh auth login; if ($LASTEXITCODE -ne 0) { Die "GitHub sign-in did not finish." } }
 
-Say "Step 2 of 6: your shop"
+Say "Step 2 of 6: sign in to Cloudflare (a browser window opens; press Allow)"
+$who2 = (npx --yes wrangler whoami 2>&1 | Out-String)
+if ($who2 -notmatch 'associated with the email|logged in') { npx --yes wrangler login }
+
+Say "Step 3 of 6: your shop"
 $Shop = Ask "Shop name (shown on receipts)" ""
 if (-not $Shop) { Die "A shop name is needed." }
 $slug = ($Shop.ToLower() -replace '[^a-z0-9]+', '-').Trim('-')
+if ($slug.Length -gt 30) { $slug = $slug.Substring(0, 30).Trim('-') }
 if (-not $slug) { $slug = 'shop' }
-$WName = Ask "Short name for the web address (letters, numbers, dashes)" "$slug-receipt"
-if ($WName -notmatch '^[a-z0-9][a-z0-9-]{0,40}$') { Die "Use only small letters, numbers and dashes." }
+$ghUser = (gh api user --jq .login 2>$null)
+$base = "$slug-receipt"; $WName = $base; $n = 1
+while ((Test-Path (Join-Path $HOME $WName)) -or ((gh repo view "$ghUser/$WName" *> $null; $LASTEXITCODE) -eq 0) -or (WorkerExists $WName)) {
+  $n++; $WName = "$base-$n"
+  if ($n -ge 20) { Die "Could not find a free short name." }
+}
 $Dir = Join-Path $HOME $WName
-if (Test-Path $Dir) { Die "$Dir already exists. Pick another short name." }
+Write-Host "Short name for the web address: $WName"
 
-Say "Step 3 of 6: copying the app"
+Say "Step 4 of 6: copying the app and making your private GitHub copy"
 $Tmp = Join-Path $env:TEMP ("receipt-" + [guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path $Tmp | Out-Null
 gh repo clone $Source "$Tmp\src" -- --branch $Branch --depth 1 *> $null
@@ -83,13 +100,10 @@ if (-not (git config user.email)) { git config user.name $who; git config user.e
 git add -A
 git commit -q -m "New shop: $Shop"
 
-Say "Step 4 of 6: your private GitHub copy"
 gh repo create $WName --private --source=. --push | Out-Null
 if ($LASTEXITCODE -ne 0) { Die "Could not create the GitHub repo." }
 
-Say "Step 5 of 6: Cloudflare (a browser window opens; press Allow)"
-$who2 = (npx --yes wrangler whoami 2>&1 | Out-String)
-if ($who2 -notmatch 'associated with the email|logged in') { npx --yes wrangler login }
+Say "Step 5 of 6: putting your shop online"
 $log = "$Tmp\deploy.log"
 npx --yes wrangler deploy 2>&1 | Tee-Object -FilePath $log
 $m = [regex]::Match((Get-Content $log -Raw), 'https://[a-zA-Z0-9.-]+workers\.dev')

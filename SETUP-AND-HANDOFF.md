@@ -1,4 +1,4 @@
-# Receipt app: setup, updates and handoff (v1.34.0)
+# Receipt app: setup, updates and handoff (v1.34.1)
 
 A self-hosted "tap an NFC card, get the receipt" system for a Square shop. One Cloudflare Worker per shop. No secrets are written in this file: it only says where they go.
 
@@ -20,6 +20,13 @@ Before you start:
 3. They make their own Square developer app and copy its **Production access token** (Square Developer Dashboard, Applications, their app, Credentials, Production). The script asks for it with hidden input. They can skip it and add it later.
 4. They use a Mac (or Windows, see below). If `gh` (GitHub's helper) is missing, the script installs it.
 
+**If they have no GitHub or Cloudflare account yet:** both are free and the script cannot create them for the person (each needs an email check). Order:
+1. They sign up at https://github.com/signup and send you their GitHub user name.
+2. You invite that user name to the source repo, and they accept the email invite.
+3. They sign up at https://dash.cloudflare.com/sign-up (free plan). The first deploy may ask them to pick a free `workers.dev` name; any name is fine.
+4. They create their Square developer app (step 3 above), or skip the token for now.
+The script asks "Do you have both accounts?" at the start and stops without changing anything if the answer is no.
+
 If they have more than one Cloudflare account, check which one the browser sign-in picks before pressing Allow. The shop is created in that account.
 
 Then, in Terminal (after `gh auth login` once):
@@ -27,7 +34,7 @@ Then, in Terminal (after `gh auth login` once):
 gh api "repos/ammarajward-netizen/receipt-app/contents/tools/setup.sh?ref=stable" -H "Accept: application/vnd.github.raw" > ~/setup.sh
 bash ~/setup.sh
 ```
-The script asks for the shop name and a short web-address name, opens browser windows for GitHub and Cloudflare (press Allow), deploys, and prints the **admin address, an admin password and the NFC link**. Save the password in a password manager at once; it is shown only once.
+The script asks only for the shop name. It works out the short web-address name itself (and adds `-2`, `-3` if that name is taken in their GitHub, Cloudflare or folders, so it never overwrites an existing shop), opens browser windows for GitHub and Cloudflare (press Allow), deploys, and prints the **admin address, an admin password and the NFC link**. Save the password in a password manager at once; it is shown only once.
 
 **On Windows** (PowerShell; scripts added in 1.34.0 and not yet tested on a real Windows computer):
 ```

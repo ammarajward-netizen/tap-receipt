@@ -1,4 +1,4 @@
-# Receipt app: setup, updates and handoff (v1.34.2)
+# Receipt app: setup, updates and handoff (v1.35.0)
 
 A self-hosted "tap an NFC card, get the receipt" system for a Square shop. One Cloudflare Worker per shop. No secrets are written in this file: it only says where they go.
 
@@ -44,6 +44,8 @@ powershell -ExecutionPolicy Bypass -File $HOME\setup.ps1
 If it installs Git, GitHub CLI or Node, it asks you to close PowerShell, open it again and run the same command again. Updating later: `powershell -ExecutionPolicy Bypass -File $HOME\<short-name>\tools\update.ps1`.
 
 After that, open the admin address and follow the **Next step** card on Home. When the Square token is in, press **Create the webhook for me**. Then make a small sale: "First notification from Square" turns green.
+
+**Option: set up from a zip (no source repo, no GitHub needed).** For someone who was given the unpacked app folder (for example by email) and has no invite: in that folder run `bash tools/setup.sh --here` (Windows: `powershell -ExecutionPolicy Bypass -File tools\setup.ps1 -Here`). Only a Cloudflare account is needed; GitHub is only asked about as an optional private backup. The shop's `.upstream` file says `MODE=zip`, so **updates are manual** for it (see B).
 
 ## B. Update a shop
 Open Terminal and run (the folder name is the shop's short name):
@@ -109,6 +111,7 @@ Plain vars in `wrangler.jsonc`: `RECEIPT_MAX_AGE_SECONDS` "180", `TAGS` {}, opti
 ## Deploy model
 - Old shops (the owner's, and the relative's through `.github/workflows/sync.yml`, which rsyncs repo A and excludes `.git`, `.github`, `wrangler.jsonc`, `config.json`): GitHub to Cloudflare Workers Builds. Every push goes live on both. The sync's secret `TARGET_REPO_TOKEN` is never shared.
 - New shops (from `setup.sh`): the shop's own private repo is only a backup. Deploys are `npx wrangler deploy` from the shop's Mac, run by `update.sh`. A GitHub-to-Cloudflare link was not scripted because it needs a hand-made Cloudflare API token.
+- Shops made with `setup.sh --here` have `.upstream` = `MODE=zip` and no remote source; `update.sh` then needs `--from <folder>`.
 - `update.sh` replaces `src/`, `tools/` and a few top-level files from the `stable` branch; it never writes `wrangler.jsonc` or `config.json`.
 
 ## Release process

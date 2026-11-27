@@ -31,8 +31,14 @@ Then:
 5. Have them open the admin address, sign in, and follow the **Next step** card on Home. When the Square token is in, **Create the webhook for me**. Then a small real sale turns "First notification from Square" green.
 6. Name the registers (Locations), then write the NFC cards with the link for each register.
 
+## If they only have the zip (no GitHub invite)
+1. Have them unpack the zip and open Terminal in the unpacked folder (Mac: `cd ~/Downloads/<folder>`).
+2. Run `bash tools/setup.sh --here` (Windows: `powershell -ExecutionPolicy Bypass -File tools\setup.ps1 -Here`). It uses the files in that folder; a Cloudflare account is the only one needed. It asks "Keep a private backup on GitHub?": answer n unless they already have GitHub and want it.
+3. Tell them in plain words that **updates are manual** for this shop: when they get a newer zip, unpack it and run `bash <shop folder>/tools/update.sh --from <unpacked folder>`. The shop does not follow new versions by itself.
+4. Everything else (Square token, webhook button, Next step card) is the same.
+
 ## Update a shop
-`bash ~/<short-name>/tools/update.sh`. It shows what is new and asks to confirm. Afterwards have them open `<address>/version` and tell you the number.
+`bash ~/<short-name>/tools/update.sh` (a shop set up from a zip needs `--from <unpacked newer zip folder>`; without it the script explains that updates are manual). It shows what is new and asks to confirm. Afterwards have them open `<address>/version` and tell you the number.
 
 ## Reading errors
 - `Stopped: ...` in red comes from the script and says what to fix.

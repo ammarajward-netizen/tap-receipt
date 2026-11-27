@@ -3,6 +3,11 @@
 Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
 Each release bumps `VERSION` in `src/version.js`.
 
+## 1.35.0 (2026-11-27)
+- Setup from a zip: `tools/setup.sh --here` (Windows: `tools\setup.ps1 -Here`) uses the files in the unpacked app folder instead of downloading them from the private source repo. Only a Cloudflare account is needed; GitHub is optional (asked as "keep a private backup?"). The script and the guide say clearly that such shops update manually.
+- `tools/update.sh --from <folder>` (Windows: `update.ps1 -From <folder>`) updates a shop from an unpacked newer zip. A zip-made shop run without `--from` just explains that updates are manual.
+- Guide, README, AI-START-HERE and the AI helper file updated. No change to the running app.
+
 ## 1.34.2 (2026-11-27)
 - `README.md` now opens with the one-script setup (Mac and Windows) and a notice for AI assistants; the by-hand steps moved under "Manual route" and now use the "Create the webhook for me" button. New `AI-START-HERE.md` in the main folder tells an AI to use the scripts and keep the rules. Documentation only.
 

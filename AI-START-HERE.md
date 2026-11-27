@@ -3,7 +3,7 @@
 You are helping a shop owner who is **not a developer** set up or update the receipt app. Do this, in order:
 
 1. Read `tools/AI-SETUP-HELPER.md` (how to behave and the exact steps) and `SETUP-AND-HANDOFF.md` (Part 1).
-2. **Use the scripts** in `tools/`: `setup.sh` / `update.sh` on a Mac, `setup.ps1` / `update.ps1` on Windows. They create the shop's own files. Do not write `wrangler.jsonc` or `config.json` yourself, and do not tell the owner to upload folders to GitHub by hand.
+2. **Use the scripts** in `tools/`: `setup.sh` / `update.sh` on a Mac, `setup.ps1` / `update.ps1` on Windows. They create the shop's own files. If the person has the unpacked **zip** and no GitHub invite, run the script from the unpacked folder with `--here` (Windows: `-Here`): `bash tools/setup.sh --here`. That needs no source repo and no GitHub account; tell them clearly that **updates are then manual** (unpack the newer zip and run `update.sh --from <folder>`). Do not write `wrangler.jsonc` or `config.json` yourself, and do not tell the owner to upload folders to GitHub by hand.
 3. Give **one step at a time**, in plain words, with a copy-paste command. Wait for the answer.
 
 Rules that never change:

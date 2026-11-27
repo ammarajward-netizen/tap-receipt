@@ -20,6 +20,8 @@ powershell -ExecutionPolicy Bypass -File $HOME\setup.ps1
 ```
 (`OWNER/receipt-app` is this repo's name on GitHub.) The script asks for the shop name only, creates the shop's own private GitHub repo and Cloudflare Worker, deploys, and asks for the admin password and Square token with hidden input. Then open `<address>/admin` and follow the **Next step** card; press **Create the webhook for me** once the Square token is in. Full guide: `SETUP-AND-HANDOFF.md`. To update a shop later: `tools/update.sh` (Mac) or `tools/update.ps1` (Windows).
 
+**Have only the zip (no GitHub invite)?** Unpack it, open Terminal in the unpacked folder and run `bash tools/setup.sh --here` (Windows: `powershell -ExecutionPolicy Bypass -File tools\setup.ps1 -Here`). It uses the files in that folder, needs no source repo, and GitHub is optional (only for a private backup copy). **Updates are then manual:** unpack the newer zip and run `bash <your shop folder>/tools/update.sh --from <unpacked folder>`.
+
 ## Manual route (no scripts, about 10 minutes, no command line needed)
 
 

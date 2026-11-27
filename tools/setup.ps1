@@ -1,0 +1,115 @@
+# New shop setup for Windows (PowerShell). Creates the shop's own GitHub repo and Cloudflare Worker, asks for secrets with hidden input.
+# Secrets are typed here on your own computer. They never go into chat or into GitHub.
+# Run:  powershell -ExecutionPolicy Bypass -File .\setup.ps1
+$ErrorActionPreference = 'Continue'
+$Source = if ($env:AMORE_SOURCE) { $env:AMORE_SOURCE } else { 'ammarajward-netizen/receipt-app' }
+$Branch = if ($env:AMORE_BRANCH) { $env:AMORE_BRANCH } else { 'stable' }
+function Say($t) { Write-Host ""; Write-Host $t -ForegroundColor Cyan }
+function Die($t) { Write-Host ""; Write-Host "Stopped: $t" -ForegroundColor Red; exit 1 }
+function Need($n) { return [bool](Get-Command $n -ErrorAction SilentlyContinue) }
+function Ask($q, $d) { $s = if ($d) { "$q [$d]" } else { $q }; $r = Read-Host $s; if ([string]::IsNullOrWhiteSpace($r)) { return $d } else { return $r.Trim() } }
+function WriteText($path, $text) { [IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding($false))) }
+function Secret($name, $value) {
+  $f = Join-Path $env:TEMP ("sec-" + [guid]::NewGuid().ToString() + ".json")
+  WriteText $f ((@{ $name = $value } | ConvertTo-Json -Compress))
+  npx --yes wrangler secret bulk $f | Out-Null
+  $code = $LASTEXITCODE
+  Remove-Item $f -Force -ErrorAction SilentlyContinue
+  if ($code -ne 0) { Die "Could not save the secret $name." }
+}
+
+Say "Step 1 of 6: tools"
+$installed = $false
+foreach ($t in @(@('git', 'Git.Git'), @('gh', 'GitHub.cli'), @('node', 'OpenJS.NodeJS.LTS'))) {
+  if (-not (Need $t[0])) {
+    if (-not (Need 'winget')) { Die "'winget' is missing. Install 'App Installer' from the Microsoft Store, then run this again." }
+    Write-Host "Installing $($t[0]) ..."
+    winget install --id $t[1] -e --accept-package-agreements --accept-source-agreements
+    $installed = $true
+  }
+}
+if ($installed) { Die "Tools were installed. Close this window, open PowerShell again, and run the same command again." }
+gh auth status *> $null
+if ($LASTEXITCODE -ne 0) { Say "Sign in to GitHub (a browser window opens)"; gh auth login; if ($LASTEXITCODE -ne 0) { Die "GitHub sign-in did not finish." } }
+
+Say "Step 2 of 6: your shop"
+$Shop = Ask "Shop name (shown on receipts)" ""
+if (-not $Shop) { Die "A shop name is needed." }
+$slug = ($Shop.ToLower() -replace '[^a-z0-9]+', '-').Trim('-')
+if (-not $slug) { $slug = 'shop' }
+$WName = Ask "Short name for the web address (letters, numbers, dashes)" "$slug-receipt"
+if ($WName -notmatch '^[a-z0-9][a-z0-9-]{0,40}$') { Die "Use only small letters, numbers and dashes." }
+$Dir = Join-Path $HOME $WName
+if (Test-Path $Dir) { Die "$Dir already exists. Pick another short name." }
+
+Say "Step 3 of 6: copying the app"
+$Tmp = Join-Path $env:TEMP ("receipt-" + [guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $Tmp | Out-Null
+gh repo clone $Source "$Tmp\src" -- --branch $Branch --depth 1 *> $null
+if ($LASTEXITCODE -ne 0) { Die "Could not copy $Source. Ask the owner to invite your GitHub account." }
+Remove-Item "$Tmp\src\.git" -Recurse -Force
+Copy-Item "$Tmp\src" $Dir -Recurse
+Set-Location $Dir
+$mk = @'
+const fs = require("fs");
+const c = JSON.parse(fs.readFileSync("tools/config.template.json", "utf8"));
+c.brand.name = process.env.SHOP_NAME;
+fs.writeFileSync("config.json", JSON.stringify(c, null, 2) + "\n");
+'@
+WriteText "$Tmp\mkconfig.js" $mk
+$env:SHOP_NAME = $Shop
+node "$Tmp\mkconfig.js"
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path "config.json")) { Die "Could not write config.json." }
+$wr = @"
+{
+  "name": "$WName",
+  "main": "src/index.js",
+  "workers_dev": true,
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "compatibility_date": "2025-01-01",
+  "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
+  "vars": {
+    "RECEIPT_MAX_AGE_SECONDS": "180",
+    "TAGS": {}
+  }
+}
+"@
+WriteText "$Dir\wrangler.jsonc" $wr
+WriteText "$Dir\.upstream" "SOURCE=$Source`nBRANCH=$Branch`n"
+git init -q -b main
+$who = (gh api user --jq .login)
+if (-not (git config user.email)) { git config user.name $who; git config user.email "$who@users.noreply.github.com" }
+git add -A
+git commit -q -m "New shop: $Shop"
+
+Say "Step 4 of 6: your private GitHub copy"
+gh repo create $WName --private --source=. --push | Out-Null
+if ($LASTEXITCODE -ne 0) { Die "Could not create the GitHub repo." }
+
+Say "Step 5 of 6: Cloudflare (a browser window opens; press Allow)"
+$who2 = (npx --yes wrangler whoami 2>&1 | Out-String)
+if ($who2 -notmatch 'associated with the email|logged in') { npx --yes wrangler login }
+$log = "$Tmp\deploy.log"
+npx --yes wrangler deploy 2>&1 | Tee-Object -FilePath $log
+$m = [regex]::Match((Get-Content $log -Raw), 'https://[a-zA-Z0-9.-]+workers\.dev')
+if (-not $m.Success) { Die "The deploy did not finish. Run: cd $Dir ; npx wrangler deploy" }
+$Url = $m.Value
+
+Say "Step 6 of 6: secrets (typed here, never sent to chat)"
+$b = New-Object byte[] 12
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
+$Admin = (($b | ForEach-Object { $_.ToString('x2') }) -join '')
+Secret 'ADMIN_TOKEN' $Admin
+Write-Host "Square needs a 'Production access token' from your own Square Developer app."
+Write-Host "Square Developer Dashboard > Applications > your app > Credentials > Production. Press Enter to skip and add it later."
+$sec = Read-Host "Square Production access token (hidden)" -AsSecureString
+$sq = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+if ($sq) { Secret 'SQUARE_ACCESS_TOKEN' $sq }
+
+Say "Done. Your shop is live."
+Write-Host "Admin page:  $Url/admin"
+Write-Host "Password:    $Admin     (save it in a password manager now; it is not stored anywhere else)"
+Write-Host "NFC link:    $Url/r/any"
+Write-Host "Next: open the admin page and follow the Next step card. Press 'Create the webhook for me' once the Square token is added."
+Write-Host "Your files are in $Dir. To update the app later: powershell -ExecutionPolicy Bypass -File $Dir\tools\update.ps1"

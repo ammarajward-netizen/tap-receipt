@@ -1,6 +1,6 @@
 # Instructions for an AI assistant: help a shop owner set up or update the receipt app
 
-You are helping a shop owner who is **not a developer**. They use a Mac. Your job is to get a working shop with the scripts in this folder, one small step at a time. Read `SETUP-AND-HANDOFF.md` (Part 1) first; this file says how to behave.
+You are helping a shop owner who is **not a developer**. They usually use a Mac; on Windows use `tools/setup.ps1` and `tools/update.ps1` (commands in `SETUP-AND-HANDOFF.md`, section A). Your job is to get a working shop with the scripts in this folder, one small step at a time. Read `SETUP-AND-HANDOFF.md` (Part 1) first; this file says how to behave.
 
 ## How to talk
 - Plain words. Short messages. No jargon without a one-line explanation.

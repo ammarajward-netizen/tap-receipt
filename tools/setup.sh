@@ -51,7 +51,9 @@ main() {
 }
 JSON
   printf 'SOURCE=%s\nBRANCH=%s\n' "$SOURCE" "$BRANCH" > .upstream
-  git init -q -b main && git add -A && git commit -q -m "New shop: $SHOP"
+  git init -q -b main
+  if [ -z "$(git config user.email)" ]; then who=$(gh api user --jq .login); git config user.name "$who"; git config user.email "$who@users.noreply.github.com"; fi
+  git add -A && git commit -q -m "New shop: $SHOP"
   say "Step 4 of 6: your private GitHub copy"
   gh repo create "$WNAME" --private --source=. --push >/dev/null || die "Could not create the GitHub repo."
 

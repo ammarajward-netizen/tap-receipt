@@ -1,4 +1,4 @@
-# Receipt app: setup, updates and handoff (v1.33.3)
+# Receipt app: setup, updates and handoff (v1.34.0)
 
 A self-hosted "tap an NFC card, get the receipt" system for a Square shop. One Cloudflare Worker per shop. No secrets are written in this file: it only says where they go.
 
@@ -18,7 +18,7 @@ Before you start:
 1. The person has a GitHub account, and you have **invited it** to the source repo (GitHub, `receipt-app`, Settings, Collaborators). They must accept the invite.
 2. They have a Cloudflare account (free).
 3. They make their own Square developer app and copy its **Production access token** (Square Developer Dashboard, Applications, their app, Credentials, Production). The script asks for it with hidden input. They can skip it and add it later.
-4. They use a Mac. If `gh` (GitHub's helper) is missing, the script installs it.
+4. They use a Mac (or Windows, see below). If `gh` (GitHub's helper) is missing, the script installs it.
 
 If they have more than one Cloudflare account, check which one the browser sign-in picks before pressing Allow. The shop is created in that account.
 
@@ -28,6 +28,13 @@ gh api "repos/ammarajward-netizen/receipt-app/contents/tools/setup.sh?ref=stable
 bash ~/setup.sh
 ```
 The script asks for the shop name and a short web-address name, opens browser windows for GitHub and Cloudflare (press Allow), deploys, and prints the **admin address, an admin password and the NFC link**. Save the password in a password manager at once; it is shown only once.
+
+**On Windows** (PowerShell; scripts added in 1.34.0 and not yet tested on a real Windows computer):
+```
+gh api "repos/ammarajward-netizen/receipt-app/contents/tools/setup.ps1?ref=stable" -H "Accept: application/vnd.github.raw" | Set-Content -Encoding UTF8 $HOME\setup.ps1
+powershell -ExecutionPolicy Bypass -File $HOME\setup.ps1
+```
+If it installs Git, GitHub CLI or Node, it asks you to close PowerShell, open it again and run the same command again. Updating later: `powershell -ExecutionPolicy Bypass -File $HOME\<short-name>\tools\update.ps1`.
 
 After that, open the admin address and follow the **Next step** card on Home. When the Square token is in, press **Create the webhook for me**. Then make a small sale: "First notification from Square" turns green.
 
@@ -75,6 +82,7 @@ Read `CHANGELOG.md` for the full release history (the old `HANDOFF.md` has detai
 - `src/render.js` customer receipt page and PDF/image export. `src/config-util.js` defaults, sanitisers, labels, layered config (defaults, location, register).
 - `src/admin.html` admin panel (Home, Design, Locations, NFC & QR, Customers, Test sale, Settings, setup wizard). `src/sales.html` staff Sales page. `src/qr.js` own QR encoder. `src/icon.js`, `src/fonts.js` assets. `src/version.js` version.
 - `tools/AI-SETUP-HELPER.md` instructions for an AI assistant that guides a shop owner through setup or an update (give it to the assistant together with this file).
+- `tools/setup.ps1` and `tools/update.ps1`: the Windows (PowerShell) versions of setup and update. Same steps; secrets are saved with `wrangler secret bulk` from a temporary file (piping would add a line break to the secret). Untested on real Windows.
 - `tools/setup.sh` new-shop setup. `tools/update.sh` update a shop. `tools/publish.sh` owner publishes to the source repo. `tools/source.txt` source repo name. `tools/config.template.json` starter settings (empty links on purpose).
 - `tests/` Node test suites and mock servers. Not shipped to Cloudflare.
 - Not in the repo by rule: `wrangler.jsonc`, `config.json` (every shop has its own).

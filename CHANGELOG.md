@@ -3,6 +3,11 @@
 Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
 Each release bumps `VERSION` in `src/version.js`.
 
+## 1.34.0 (2026-11-27)
+- Windows versions of the shop scripts: `tools/setup.ps1` and `tools/update.ps1` (PowerShell). Same steps as the Mac scripts. Not yet tested on a real Windows computer.
+- `tools/setup.sh`: sets a git name and email when the computer has none, so the first save does not fail on a fresh Mac.
+- Guide and AI helper file updated. No change to the running app.
+
 ## 1.33.3 (2026-11-27)
 - New `tools/AI-SETUP-HELPER.md`: instructions so an AI assistant can walk a shop owner through setting up or updating a shop (one step at a time, no secrets in chat, never overwrite `wrangler.jsonc` or `config.json`). Guide updated. No code change.
 

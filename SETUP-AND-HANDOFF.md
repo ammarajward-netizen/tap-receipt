@@ -1,4 +1,4 @@
-# Receipt app: setup, updates and handoff (v1.33.2)
+# Receipt app: setup, updates and handoff (v1.33.3)
 
 A self-hosted "tap an NFC card, get the receipt" system for a Square shop. One Cloudflare Worker per shop. No secrets are written in this file: it only says where they go.
 
@@ -74,6 +74,7 @@ Read `CHANGELOG.md` for the full release history (the old `HANDOFF.md` has detai
 - `src/index.js` Worker entry: webhook, tap flow, claim queue, `/receipt/<id>`, `/event`, `/signup`, `/feedback`, `/logo/<id>`, `/version`, `/oauth/square/callback`, `/sales`, `/s/<key>`, the whole `/admin` API, hourly maintenance alarm.
 - `src/render.js` customer receipt page and PDF/image export. `src/config-util.js` defaults, sanitisers, labels, layered config (defaults, location, register).
 - `src/admin.html` admin panel (Home, Design, Locations, NFC & QR, Customers, Test sale, Settings, setup wizard). `src/sales.html` staff Sales page. `src/qr.js` own QR encoder. `src/icon.js`, `src/fonts.js` assets. `src/version.js` version.
+- `tools/AI-SETUP-HELPER.md` instructions for an AI assistant that guides a shop owner through setup or an update (give it to the assistant together with this file).
 - `tools/setup.sh` new-shop setup. `tools/update.sh` update a shop. `tools/publish.sh` owner publishes to the source repo. `tools/source.txt` source repo name. `tools/config.template.json` starter settings (empty links on purpose).
 - `tests/` Node test suites and mock servers. Not shipped to Cloudflare.
 - Not in the repo by rule: `wrangler.jsonc`, `config.json` (every shop has its own).
@@ -104,8 +105,8 @@ Plain vars in `wrangler.jsonc`: `RECEIPT_MAX_AGE_SECONDS` "180", `TAGS` {}, opti
 The owner has chosen not to upload anything to the live repo until the roadmap is finished. At the end give one combined update zip from 1.29.1 to the latest: `src/index.js`, `src/admin.html`, `src/version.js`, `CHANGELOG.md`, `package.json`, `README.md`, `tools/` (optional), and the new tests. Never include `wrangler.jsonc` or `config.json`. Live shops still have `SQUARE_NOTIFICATION_URL` set; it keeps working and can be removed later. Verify `/version` on each shop after upload.
 
 ## Roadmap status
-Done and proven on real Square and a real Cloudflare account: 1 self-detected address (1.30.0), 2 auto-create webhook and key (1.31.x), 3 Next-step card (1.32.0), 4 and 5 setup, update and publish scripts (1.33.x, tested on a second Cloudflare account), 6 this guide.
-Not done: 7 AI helper file for walking a shop owner through setup; 8 a "Deploy to Cloudflare" button in the README (not verified to exist; test on a fresh account).
+Done and proven on real Square and a real Cloudflare account: 1 self-detected address (1.30.0), 2 auto-create webhook and key (1.31.x), 3 Next-step card (1.32.0), 4 and 5 setup, update and publish scripts (1.33.x, tested on a second Cloudflare account), 6 this guide, 7 AI helper file (`tools/AI-SETUP-HELPER.md`, 1.33.3).
+Not done: 8 a "Deploy to Cloudflare" button in the README (not verified to exist; test on a fresh account).
 
 ## Rules from the owner (do not break)
 1. Keep replies short and plain; the owner is not a developer (Mac user, one step at a time with copy-paste commands, short answers like "yes" or a number).

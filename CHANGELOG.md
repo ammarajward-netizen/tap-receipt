@@ -3,6 +3,9 @@
 Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
 Each release bumps `VERSION` in `src/version.js`.
 
+## 1.33.3 (2026-11-27)
+- New `tools/AI-SETUP-HELPER.md`: instructions so an AI assistant can walk a shop owner through setting up or updating a shop (one step at a time, no secrets in chat, never overwrite `wrangler.jsonc` or `config.json`). Guide updated. No code change.
+
 ## 1.33.2 (2026-11-26)
 - New `SETUP-AND-HANDOFF.md`: Part 1 for the owner (set up a shop, update a shop, release, what to do if something goes wrong, never-do rules, clean up), Part 2 for another AI or developer (file map, webhook behaviour, deploy model, release process, rules, pitfalls). It replaces `HANDOFF.md`. No code change.
 

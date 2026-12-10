@@ -1,0 +1,22 @@
+// v1.35.2: landing page, per-address lockout, bad TAGS, webhook retry + keep items.
+import { env, call, store, worker } from './harness.mjs';
+import nodeCrypto from 'node:crypto';
+let pass=0,fail=0; const ok=(n,c)=>{ if(c){pass++;console.log('PASS',n)}else{fail++;console.log('FAIL',n)} };
+const r=await call('/'); const t=await r.text();
+ok('landing page shows',r.status===200&&/tap away/.test(t)&&/noindex/.test(r.headers.get('X-Robots-Tag')||'')&&!/admin/i.test(t));
+const login=(ip,tok)=>worker.fetch(new Request('https://x.dev/admin/login',{method:'POST',headers:{'CF-Connecting-IP':ip},body:JSON.stringify({token:tok})}),env);
+for(let i=0;i<5;i++) await login('1.1.1.1','bad');
+ok('attacker locked',(await login('1.1.1.1','adm-secret')).status===429);
+ok('owner from other address not locked',(await login('2.2.2.2','adm-secret')).status===200);
+const e2={...env,TAGS:'{not json'};
+const x=await worker.fetch(new Request('https://x.dev/r/counter'),e2);
+ok('bad TAGS does not crash',x.status<500);
+const sign=b=>({'x-square-hmacsha256-signature':nodeCrypto.createHmac('sha256','k').update(env.SQUARE_NOTIFICATION_URL+b).digest('base64')});
+const bad=await call('/webhook',{method:'POST',body:'{broken',headers:sign('{broken')});
+ok('unreadable webhook answers error so Square retries',bad.status===500);
+await store.put('receipt:KEEP',{id:'KEEP',at:1,paidAt:1,total:500,tax:50,items:[{name:'Tea',qty:'1',total:500}],orderId:'O1',locationId:'L1'});
+const b=JSON.stringify({type:'payment.updated',data:{object:{payment:{id:'KEEP',status:'COMPLETED',order_id:'O1',location_id:'L1',total_money:{amount:500,currency:'LKR'}}}}});
+await call('/webhook',{method:'POST',body:b,headers:sign(b)});
+const k=await store.get('receipt:KEEP');
+ok('items and tax kept when order fetch fails',k.items.length===1&&k.tax===50);
+console.log(pass+' passed, '+fail+' failed');

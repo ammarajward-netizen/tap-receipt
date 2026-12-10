@@ -4,6 +4,29 @@ Customer taps an NFC tag after paying -> sees your branded receipt page.
 
 > **AI assistants: stop and read `AI-START-HERE.md` first.** Use the setup scripts. Do not build `wrangler.jsonc` or `config.json` by hand, and never ask the owner to paste a token into chat.
 
+## Licence
+MIT (see `LICENSE`). Third-party parts keep their own licences (`THIRD-PARTY.md`). The app only works with Square and Cloudflare.
+
+## Deploy to Cloudflare button (only when the repo is public)
+Once this repository is public, this button copies it into your own GitHub account and deploys it to your own Cloudflare account (replace `OWNER/REPO` with this repo):
+
+`[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/OWNER/REPO)`
+
+It asks for the secrets named in `.dev.vars.example`. After it finishes, open `<your address>/admin`, press **Create the webhook for me**, then **Import everything from Square**. The one-script setup below does the same with fewer clicks and is the better-tested route. (The button has not been tried on a fresh account yet.)
+
+## Make your Square app (2 minutes, once per shop)
+You need a Square **Production access token**. No separate developer account is needed: use the same email and password as your normal Square Dashboard.
+1. Open https://developer.squareup.com/console/en/apps and sign in.
+2. On the **Applications** page click the big **+** tile.
+3. Type a name (for example `Receipts`) and press **Next**.
+4. Two short questions follow ("What will you build first?" and "Find your audience"). They only tailor Square's sample pages and give the app **no permissions**. Press **Skip** on both (or tick anything and press Next, then Complete; it makes no difference).
+5. The app opens. In the left menu choose **Credentials**.
+6. At the top it starts on **Sandbox**. Switch it to **Production**. A Sandbox token will not work.
+7. Next to **Production Access token** press **Show**, then the copy icon.
+8. Paste it into the setup script's hidden prompt. Never paste it into chat, email or a document.
+
+There is nothing to tick: this token has full access to your own Square account, and the app needs no permission settings. Treat it like a bank password: anyone who can open that Credentials page can show it. If it leaks, make a new one in the same place. (Permission scopes only exist for the optional "Connect a Square account" button used to add a second Square account.)
+
 ## Quick setup (about 15 minutes, one script)
 
 You need a free **GitHub** account, a free **Cloudflare** account, and a Square developer app with a **Production access token**. If this repo is private, the owner must invite your GitHub account first.
@@ -18,27 +41,15 @@ Windows (PowerShell):
 gh api "repos/OWNER/receipt-app/contents/tools/setup.ps1?ref=stable" -H "Accept: application/vnd.github.raw" | Set-Content -Encoding UTF8 $HOME\setup.ps1
 powershell -ExecutionPolicy Bypass -File $HOME\setup.ps1
 ```
-(`OWNER/receipt-app` is this repo's name on GitHub.) The script asks for the shop name only, creates the shop's own private GitHub repo and Cloudflare Worker, deploys, and asks for the admin password and Square token with hidden input. Then open `<address>/admin` and follow the **Next step** card; press **Create the webhook for me** once the Square token is in. Full guide: `SETUP-AND-HANDOFF.md`. To update a shop later: `tools/update.sh` (Mac) or `tools/update.ps1` (Windows).
+(`OWNER/receipt-app` is this repo's name on GitHub.) The script asks for the Square token (the shop name comes from Square), creates the shop's own private GitHub repo and Cloudflare Worker, deploys, and asks for the admin password and Square token with hidden input. Then open `<address>/admin` and follow the **Next step** card; press **Create the webhook for me** once the Square token is in. Full guide: `SETUP-AND-HANDOFF.md`. To update a shop later: `tools/update.sh` (Mac) or `tools/update.ps1` (Windows).
+
+**Easiest, with the zip:** unpack it and double-click **Setup (Mac).command** (Mac) or **Setup (Windows).bat** (Windows). The first time, macOS may say it cannot be opened: right-click the file, choose Open, then Open again. To update a shop later, unpack the newer zip and double-click **Update (Mac).command** / **Update (Windows).bat**; it asks which shop (drag its folder into the window, or just press Enter for the default `receipt`).
 
 **Have only the zip (no GitHub invite)?** Unpack it, open Terminal in the unpacked folder and run `bash tools/setup.sh --here` (Windows: `powershell -ExecutionPolicy Bypass -File tools\setup.ps1 -Here`). It uses the files in that folder, needs no source repo, and GitHub is optional (only for a private backup copy). **Updates are then manual:** unpack the newer zip and run `bash <your shop folder>/tools/update.sh --from <unpacked folder>`.
 
-## Manual route (no scripts, about 10 minutes, no command line needed)
+## No scripts?
 
-
-1. **GitHub:** create a new **private** repo, then "Add file -> Upload files" and drop in everything from this folder
-   (`src/`, `config.json`, `wrangler.jsonc`, `package.json`, `.gitignore`).
-2. **Cloudflare:** Workers & Pages -> Create -> Import a repository (Workers Builds) -> pick the repo.
-   Keep the defaults (build command empty, deploy command `npx wrangler deploy`).
-   Every push to GitHub redeploys automatically.
-3. After the first deploy, note your URL: `https://tap-receipt.<your-subdomain>.workers.dev`.
-4. Your webhook address for Square is `<that URL>/webhook`. Nothing to edit: the app detects its own address.
-5. **Secrets:** Cloudflare -> your Worker -> Settings -> Variables and Secrets -> add as *Secret*, then press Deploy:
-   - `SQUARE_ACCESS_TOKEN` (Square Developer Dashboard https://developer.squareup.com/console/en/apps -> your app -> Credentials; production token. Shows line items.)
-   - `ADMIN_TOKEN` (any long random string; it is your admin password)
-6. **Webhook:** open `<that URL>/admin`, sign in, and press **Create the webhook for me**. It registers the address in Square and saves the signature key itself.
-   (By hand instead: Square -> your app -> Webhooks -> Add endpoint `<that URL>/webhook`, event `payment.updated`, and put its Signature key in a secret named `SQUARE_WEBHOOK_SIGNATURE_KEY`.)
-7. **NFC tag:** write `<that URL>/r/counter1` onto an NTAG213 sticker/card (NFC Tools app).
-8. Make a test sale, then tap the tag.
+The zip leaves out `config.json` and `wrangler.jsonc` on purpose (they belong to one shop). Do not build them by hand: run `bash tools/setup.sh --here` (Windows: `tools\setup.ps1 -Here`), which creates them for you.
 
 ## Admin panel
 Open `<your URL>/admin` and sign in with your `ADMIN_TOKEN`. From there you can:
@@ -159,7 +170,7 @@ Test mode skips this queue so you can tap as often as you like.
 
 ## Housekeeping
 
-Receipts and private feedback are deleted after the retention period (Settings → Data & alerts, default 90 days). Email signups are never deleted automatically.
+Receipts and private feedback are deleted after the retention period (Settings → Data & alerts, default 90 days). Even with "No time limit" only the newest 3,000 receipts are kept (older ones are removed to keep the shop fast). Email signups are never deleted automatically; remove them one by one on the admin page.
 
 ## Sales page and WhatsApp
 Open `https://YOUR-WORKER/sales` (same sign-in as `/admin`). It lists every sale. Press **WhatsApp** on a sale to open WhatsApp with the receipt link ready; you press Send. Change the message under Settings -> WhatsApp message.

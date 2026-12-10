@@ -24,17 +24,17 @@ const p1=r.sales.find(s=>s.id==='P1'),p2=r.sales.find(s=>s.id==='P2');
 ok('customer name and phone taken from Square',p1.name==='Nimal Perera'&&p1.phone==='+94771234567');
 ok('sale without customer has no phone',p2.name===''&&p2.phone==='');
 ok('items summary',p1.items.includes('Sundae'));
-ok('default message and country',r.wa.text.includes('{link}')&&r.wa.country==='94');
+ok('default message; country follows Square when empty',r.wa.text.includes('{link}')&&r.wa.country==='');
 ok('receipt page does not leak the buyer phone',!(await (await call('/receipt/P1')).text()).includes('771234567'));
 // test receipts hidden
 await store.put('receipt:T1',{id:'T1',at:Date.now(),test:true,total:100,currency:'LKR'});
 r=await (await call('/admin/api/sales',{headers:A})).json(); ok('test receipts are not listed',!r.sales.some(s=>s.id==='T1'));
 // sent marker
-r=await call('/admin/api/sales/sent',{method:'POST',headers:{...A,'Content-Type':'application/json'},body:JSON.stringify({id:'P2'})}); ok('mark sent works',(await r.json()).ok===true);
-r=await call('/admin/api/sales/sent',{method:'POST',headers:{...A,'Content-Type':'application/json'},body:JSON.stringify({id:'nope'})}); ok('unknown sale refused',r.status===404);
+r=await call('/admin/api/sales/sent',{method:'POST',headers:{...A,'X-Admin':'1','Content-Type':'application/json'},body:JSON.stringify({id:'P2'})}); ok('mark sent works',(await r.json()).ok===true);
+r=await call('/admin/api/sales/sent',{method:'POST',headers:{...A,'X-Admin':'1','Content-Type':'application/json'},body:JSON.stringify({id:'nope'})}); ok('unknown sale refused',r.status===404);
 r=await (await call('/admin/api/sales',{headers:A})).json(); ok('sent time shown',r.sales.find(s=>s.id==='P2').sentAt>0&&!r.sales.find(s=>s.id==='P1').sentAt);
 // settings
-const cfg=(await (await call('/admin/api/state',{headers:A})).json()).config; ok('state carries whatsapp settings',!!cfg.whatsapp&&cfg.whatsapp.country==='94');
+const cfg=(await (await call('/admin/api/state',{headers:A})).json()).config; ok('state carries whatsapp settings',!!cfg.whatsapp&&cfg.whatsapp.country==='');
 cfg.whatsapp={text:'Thanks {name}! {link}',country:'+44'};
 await call('/admin/api/config',{method:'PUT',headers:{...A,'X-Admin':'1','Content-Type':'application/json'},body:JSON.stringify(cfg)});
 r=await (await call('/admin/api/sales',{headers:A})).json(); ok('message and country can be changed',r.wa.text==='Thanks {name}! {link}'&&r.wa.country==='44');

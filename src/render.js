@@ -5,8 +5,8 @@ export default ({ CONFIG, esc, money, version }) => {
   const LB = { ...LABELS, ...(CONFIG.labels || {}) }, T = k => esc(LB[k] ?? LABELS[k] ?? ''), lang = LB.lang || 'en', J = v => JSON.stringify(v).replace(/</g, '\\u003c');
   // Shop's WhatsApp number from the brand phone (first number only): 0xxxxxxxxx -> country code + rest. '' when not usable.
   const waNum = () => {
-    const first = String(B.phone || '').split(/[\/,;]|\bor\b/i)[0], d = first.replace(/\D/g, ''), cc = String((CONFIG.whatsapp || {}).country || '94').replace(/\D/g, '') || '94';
-    const n = first.trim().startsWith('+') || first.trim().startsWith('00') ? d.replace(/^00/, '') : d.startsWith('0') ? cc + d.slice(1) : d.length <= 9 ? cc + d : d;
+    const first = String(B.phone || '').split(/[\/,;]|\bor\b/i)[0], d = first.replace(/\D/g, ''), cc = String((CONFIG.whatsapp || {}).country || '').replace(/\D/g, ''), keep0 = ['39', '378'].includes(cc);
+    const n = first.trim().startsWith('+') || first.trim().startsWith('00') ? d.replace(/^00/, '') : d.startsWith('0') ? (cc ? cc + (keep0 ? d : d.slice(1)) : '') : d.length <= 9 ? cc + d : d;
     return n.length >= 10 && n.length <= 15 ? n : '';
   };
   const waShop = () => { const n = (CONFIG.whatsapp || {}).button && waNum(); return n ? `<a class="btn" href="https://wa.me/${n}" onclick="return waOpen('${n}')">${T('whatsappShop')}</a>` : ''; };
@@ -37,7 +37,7 @@ export default ({ CONFIG, esc, money, version }) => {
     const web = B.website ? esc(B.website.replace(/^https?:\/\//, '')) : '', ph = B.phone ? esc(B.phone) : '';
     const logo = B.logoUrl && r.id ? `<img class="pd-logo" src="/logo/${esc(encodeURIComponent(r.id))}${r.id === 'demo' && r.locationId ? '?loc=' + encodeURIComponent(r.locationId) : ''}" alt="" onerror="this.remove()">` : '';
     const row = (a, b, c) => `<div class="pd-row${c ? ' ' + c : ''}"><span>${a}</span><span>${b}</span></div>`;
-    const rows = r.items.map(i => row(`${esc(i.qty)} × ${esc(i.name)}${on('itemDetails') && i.variation ? ` (${esc(i.variation)})` : ''}${on('itemDetails') && (i.mods || []).length ? `<small>+ ${i.mods.map(esc).join(', ')}</small>` : ''}`, m(i.total)));
+    const rows = r.items.map(i => row(`${esc(i.qty || 1)} × ${esc(i.name)}${on('itemDetails') && i.variation ? ` (${esc(i.variation)})` : ''}${on('itemDetails') && (i.mods || []).length ? `<small>+ ${i.mods.map(esc).join(', ')}</small>` : ''}`, m(i.total)));
     // Long sales are split evenly over pages (22 items per page at most): 44 items = 22 + 22, 50 items = 25 + 25.
     const st = A.pdfStyle || 'square', [ONE, FIRST, NEXT] = { slip: [22, 26, 26], square: [13, 18, 24], brand: [17, 22, 24] }[st] || [13, 18, 24], N = rows.length;
     let pages = 1, sizes = [N];
@@ -45,9 +45,10 @@ export default ({ CONFIG, esc, money, version }) => {
     let at = 0;
     const rowsOf = sizes.map(z => rows.slice(at, at += z).join('')), items = rows.length ? rowsOf.join('')
       : row(T('sale'), m(r.total - (on('tip') ? (r.tip || 0) : 0)));
+    const tin = r.taxInclAmt != null ? r.taxInclAmt : (r.taxIncluded ? (r.tax || 0) : 0), tadd = Math.max(0, (r.tax || 0) - tin); // inclusive part is "included", the rest is added on top
     const extra = (on('tax') && r.discount ? row(T('discount'), '−' + m(r.discount), 'pd-m') : '') + (on('tax') && r.service ? row(T('service'), m(r.service), 'pd-m') : '')
-      + (on('tax') && r.tax && !r.taxIncluded ? row(T('tax'), m(r.tax), 'pd-m') : '') + (on('tip') && r.tip ? row(T('tip'), m(r.tip), 'pd-m') : '')
-      + (on('tax') && r.tax && r.taxIncluded ? row(T('includesTax'), m(r.tax), 'pd-m') : '');
+      + (on('tax') && tadd > 0 ? row(T('tax'), m(tadd), 'pd-m') : '') + (on('tip') && r.tip ? row(T('tip'), m(r.tip), 'pd-m') : '')
+      + (on('tax') && tin > 0 ? row(T('includesTax'), m(tin), 'pd-m') : '');
     const fmtR = x => new Date(x).toLocaleString(lang === 'en' ? 'en-GB' : lang, { dateStyle: 'medium', timeStyle: 'short', timeZone: B.timezone ? tzOk(B.timezone) : undefined }),
       refNote = (r.refunds || []).filter(f => f.reason || f.at).map(f => (f.reason ? T('refundReason') + ': ' + esc(f.reason) : '') + (f.reason && f.at ? ' · ' : '') + (f.at ? fmtR(f.at) : '')).join('<br>'),
       refRow = r.refunded ? row(T('refunded'), '−' + m(r.refunded), 'pd-ref') + (refNote ? `<div class="pd-refnote">${refNote}</div>` : '') : '', stamp = r.refunded && r.refunded >= r.total ? `<div class="pd-stamp">${T('refunded').toUpperCase()}</div>` : '';
@@ -82,6 +83,7 @@ export default ({ CONFIG, esc, money, version }) => {
       const web = on('website') && B.website ? esc(B.website.replace(/^https?:\/\//, '')) : '', ph = on('phone') ? esc(B.phone) : '';
       // Only in the saved image / PDF: the business logo on top, and the address even if it is hidden on the page.
       const exp = (B.logoUrl && r.id ? `<div class="exp-only" style="text-align:center;margin:0 0 10px"><img src="/logo/${esc(encodeURIComponent(r.id))}${r.id === 'demo' && r.locationId ? '?loc=' + encodeURIComponent(r.locationId) : ''}" alt="" style="max-height:56px;max-width:70%" onerror="this.parentNode.remove()"></div>` : '');
+      const tin = r.taxInclAmt != null ? r.taxInclAmt : (r.taxIncluded ? (r.tax || 0) : 0), tadd = Math.max(0, (r.tax || 0) - tin);
       const sp = r.split && r.split.parts.length > 1 ? r.split : null, si = sp ? sp.parts.findIndex(x => x.id === r.id) : -1;
       const pm = t => T({ CARD: 'splitCard', CASH: 'splitCash' }[t] || 'splitOther');
       return `<div id="receipt" class="card">${exp}${r.refunded && r.refunded >= r.total ? `<div class="refstamp">${T('refunded').toUpperCase()}</div>` : ''}
@@ -90,15 +92,15 @@ export default ({ CONFIG, esc, money, version }) => {
       ${B.address ? `<div class="muted small${on('address') ? '' : ' exp-only'}">${esc(B.address)}</div>` : ''}
       ${ph || web ? `<div class="muted small">${ph}${ph && web ? ' · ' : ''}${web}</div>` : ''}
       <hr>
-      ${r.items.map(i => `<div class="row"><span>${esc(i.qty)} × ${esc(i.name)}${on('itemDetails') && i.variation ? ` <span class="muted">(${esc(i.variation)})</span>` : ''}${on('itemDetails') && (i.mods || []).length ? `<div class="muted small">+ ${i.mods.map(esc).join(', ')}</div>` : ''}</span><span>${m(i.total)}</span></div>`).join('')}
+      ${r.items.map(i => `<div class="row"><span>${esc(i.qty || 1)} × ${esc(i.name)}${on('itemDetails') && i.variation ? ` <span class="muted">(${esc(i.variation)})</span>` : ''}${on('itemDetails') && (i.mods || []).length ? `<div class="muted small">+ ${i.mods.map(esc).join(', ')}</div>` : ''}</span><span>${m(i.total)}</span></div>`).join('')}
       ${!r.items.length ? `<div class="row"><span>${T('sale')}</span><span>${m(r.total - (on('tip') ? (r.tip || 0) : 0))}</span></div>` : ''}
       ${on('tax') && r.discount ? `<div class="row"><span>${T('discount')}</span><span>−${m(r.discount)}</span></div>` : ''}
       ${on('tax') && r.service ? `<div class="row"><span>${T('service')}</span><span>${m(r.service)}</span></div>` : ''}
-      ${on('tax') && r.tax && !r.taxIncluded ? `<div class="row"><span>${T('tax')}</span><span>${m(r.tax)}</span></div>` : ''}
+      ${on('tax') && tadd > 0 ? `<div class="row"><span>${T('tax')}</span><span>${m(tadd)}</span></div>` : ''}
       ${on('tip') && r.tip ? `<div class="row"><span>${T('tip')}</span><span>${m(r.tip)}</span></div>` : ''}
       <hr>
       <div class="row total"><span>${T('total')}</span><span>${m(r.total)}</span></div>
-      ${on('tax') && r.tax && r.taxIncluded ? `<div class="muted small">${T('includesTax')} ${m(r.tax)}</div>` : ''}
+      ${on('tax') && tin > 0 ? `<div class="muted small">${T('includesTax')} ${m(tin)}</div>` : ''}
       ${r.refunded ? `<div class="row"><span>${T('refunded')}</span><span>−${m(r.refunded)}</span></div>` : ''}${r.refunded ? (r.refunds || []).filter(f => f.reason || f.at).map(f => `<div class="refnote">${f.reason ? T('refundReason') + ': ' + esc(f.reason) : ''}${f.reason && f.at ? ' · ' : ''}${f.at ? new Date(f.at).toLocaleString(lang === 'en' ? 'en-GB' : lang, { dateStyle: 'medium', timeStyle: 'short', timeZone: B.timezone ? tzOk(B.timezone) : undefined }) : ''}</div>`).join('') : ''}
       ${on('payment') && r.card ? `<div class="muted small">${T('paidBy')} ${esc(r.card)}</div>` : ''}
       ${sp ? `<hr><div class="small" style="font-weight:600">${T('splitTitle')}${si >= 0 ? ' · ' + T('splitShare').replace('{n}', si + 1).replace('{t}', sp.parts.length) : ''}</div>${sp.parts.map((x, k) => `<div class="row small${k === si ? '' : ' muted'}"><span>${pm(x.type)}${k === si ? ' · ' + T('splitThis') : ''}</span><span>${m(x.amount)}</span></div>`).join('')}` : ''}
@@ -182,14 +184,14 @@ export default ({ CONFIG, esc, money, version }) => {
 
   const css = `
   :root{--bg:${bg};--ink:${ink};--accent:${acc}}
-  *{box-sizing:border-box}body{margin:0;background:${bg};color:${ink};font:16px/1.45 ${FONTS[A.font] || FONTS.system}}
-  main{max-width:440px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:16px}
+  *{box-sizing:border-box}html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}body{margin:0;background:${bg};color:${ink};font:16px/1.45 ${FONTS[A.font] || FONTS.system}}
+  main{max-width:440px;margin:0 auto;padding:20px 16px 48px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:max(48px,env(safe-area-inset-bottom));display:grid;gap:16px}
   h2,h3{margin:0 0 6px}h2{font-size:26px}.muted{color:${muted}}.small{font-size:13px}.center{text-align:center}
   .card{${cardCss};border-radius:${RAD[0]}px;padding:18px}
   .brand{background:${acc};color:${onAcc};border:0;box-shadow:none}.eyebrow{letter-spacing:.15em;text-transform:uppercase;font-size:12px}
   hr{border:0;border-top:1px dashed ${line};margin:12px 0}.row{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
   .total{font-size:22px;font-weight:700}
-  button,.btn,.chip{font:inherit;border:0;border-radius:${BTN[0]};padding:14px 18px;background:${soft};color:${ink};cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+  button,.btn,.chip{font:inherit;border:0;border-radius:${BTN[0]};padding:14px 18px;background:${soft};color:${ink};cursor:pointer;text-decoration:none;display:inline-block;text-align:center;touch-action:manipulation;-webkit-user-select:none;user-select:none}
   .primary{background:${acc};color:${onAcc}}.btns{display:grid;gap:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .chip{border-radius:${BTN[1]};text-align:left}
   .stars button{background:none;font-size:34px;padding:2px 6px;color:${muted}}.stars button.on{color:#f59e0b}
@@ -239,7 +241,8 @@ export default ({ CONFIG, esc, money, version }) => {
   const js = (r) => `
   const PID=${J(r.id)};
   const ev=t=>{try{fetch('/event',{method:'POST',body:JSON.stringify({id:PID,type:t})}).catch(()=>{})}catch(e){}};
-  async function toBlob(){try{await Promise.all(['400','500','700'].map(w=>document.fonts.load(w+' 26px "SQ Market"')));await document.fonts.ready}catch(e){}const c=await html2canvas(document.getElementById('receipt'),{scale:2,backgroundColor:${JSON.stringify(bg)},onclone:async d=>{d.querySelectorAll('.exp-only').forEach(e=>e.style.display='block');d.querySelectorAll('.sqlink').forEach(e=>e.style.display='none');d.querySelectorAll('#receipt h2').forEach(h=>{const w=h.textContent.trim().split(/\\s+/);if(w.length>1)h.innerHTML=w.map(x=>'<span style="display:inline-block">'+x.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</span>').join('<span style="display:inline-block;width:.3em"></span>')});const n=d.querySelector('.sqnote'),rc=d.getElementById('receipt');if(n&&rc){const c=n.cloneNode(true);c.style.margin='16px 0 0';c.style.paddingTop='14px';c.style.borderTop='1px dashed rgba(128,128,128,.4)';rc.appendChild(c);n.style.display='none'}try{await d.fonts.ready}catch(e){}}});const P=Math.round(c.width*0.12),o=document.createElement('canvas');o.width=c.width+P*2;o.height=c.height+P*2;const g=o.getContext('2d');g.fillStyle=${JSON.stringify(bg)};g.fillRect(0,0,o.width,o.height);g.drawImage(c,P,P);return new Promise(ok=>o.toBlob(ok,'image/png'))}
+  let h2c;function loadH2C(){if(window.html2canvas)return Promise.resolve();return h2c||(h2c=new Promise(function(ok,no){var s=document.createElement('script');s.src='/vendor/html2canvas.min.js';s.onload=ok;s.onerror=function(){h2c=null;no(new Error('load'))};setTimeout(function(){if(!window.html2canvas){h2c=null;no(new Error('timeout'))}},15000);document.head.appendChild(s)}))}
+  async function toBlob(){await loadH2C();try{await Promise.all(['400','500','700'].map(w=>document.fonts.load(w+' 26px "SQ Market"')));await document.fonts.ready}catch(e){}const c=await html2canvas(document.getElementById('receipt'),{scale:2,backgroundColor:${JSON.stringify(bg)},onclone:async d=>{d.querySelectorAll('.exp-only').forEach(e=>e.style.display='block');d.querySelectorAll('.sqlink').forEach(e=>e.style.display='none');d.querySelectorAll('#receipt h2').forEach(h=>{const w=h.textContent.trim().split(/\\s+/);if(w.length>1)h.innerHTML=w.map(x=>'<span style="display:inline-block">'+x.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</span>').join('<span style="display:inline-block;width:.3em"></span>')});const n=d.querySelector('.sqnote'),rc=d.getElementById('receipt');if(n&&rc){const c=n.cloneNode(true);c.style.margin='16px 0 0';c.style.paddingTop='14px';c.style.borderTop='1px dashed rgba(128,128,128,.4)';rc.appendChild(c);n.style.display='none'}try{await d.fonts.ready}catch(e){}}});const P=Math.round(c.width*0.12),o=document.createElement('canvas');o.width=c.width+P*2;o.height=c.height+P*2;const g=o.getContext('2d');g.fillStyle=${JSON.stringify(bg)};g.fillRect(0,0,o.width,o.height);g.drawImage(c,P,P);return new Promise(ok=>o.toBlob(ok,'image/png'))}
   // Open the WhatsApp app straight away; if the app did not take over (page still in front after ~1.8 s), use the wa.me web link.
   function waOpen(n){
     var gone=false;function h(){if(document.hidden)gone=true}
@@ -247,9 +250,14 @@ export default ({ CONFIG, esc, money, version }) => {
     location.href='whatsapp://send?phone='+n;
     setTimeout(function(){document.removeEventListener('visibilitychange',h);window.removeEventListener('pagehide',h);window.removeEventListener('blur',h);if(!gone&&!document.hidden)location.href='https://wa.me/'+n},1800);
     return false}
+  let saving=false;
   async function saveImage(share){
-    ev('save');
-    const b=await toBlob(),f=new File([b],'receipt.png',{type:'image/png'});
+    if(saving)return;saving=true;ev('save');
+    const bs=[].slice.call(document.querySelectorAll('[onclick^="saveImage"]')),old=bs.map(function(x){return x.innerHTML});bs.forEach(function(x){x.disabled=true;x.style.opacity='.6'});
+    const done=function(){saving=false;bs.forEach(function(x,i){x.disabled=false;x.style.opacity='';x.innerHTML=old[i]})};
+    let b;try{b=await toBlob()}catch(e){done();alert('Could not prepare the picture. Check your internet connection and try again.');return}
+    done();
+    const f=new File([b],'receipt.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
     const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='receipt.png';a.click()}
   const post=(p,d)=>fetch(p,{method:'POST',body:JSON.stringify(d)});
@@ -268,9 +276,9 @@ export default ({ CONFIG, esc, money, version }) => {
 
   function renderReceipt(r) {
     const order = CONFIG.sections.filter(s => sections[s]);
-    return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="format-detection" content="telephone=no">
+    return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="${esc(bg)}"><meta name="format-detection" content="telephone=no">
 <title>${esc(B.name)} receipt</title>${fontLink}${version ? `<meta name="generator" content="tap-receipt ${esc(version)}">` : ''}<style>${css}</style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script></head>
+</head>
 <body><main>${CONFIG.testMode ? `<div class="testbar">${r.test ? 'TEST RECEIPT · sample data, not a real sale' : 'Test mode is on'}</div>` : ''}${on('header') ? `<header>${B.logoUrl ? `<img class="logo" src="${esc(U(B.logoUrl))}" alt="${esc(B.name)}">` : `<b>${esc(B.name)}</b>`}<div class="muted small">${esc(B.tagline)}</div></header>` : ''}
 ${order.map(s => sections[s](r) + (s === 'receipt' ? sqFoot(r) : '')).join('\n')}${order.includes('receipt') ? '' : sqFoot(r)}</main><script>${js(r)}</script></body></html>`;
   }

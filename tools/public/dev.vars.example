@@ -1,0 +1,5 @@
+# Secrets asked for by the "Deploy to Cloudflare" button. Never put real values in this file.
+# ADMIN_TOKEN: the password you will use for /admin (make a long random one).
+# SQUARE_ACCESS_TOKEN: the Production access token of your own Square Developer app (needed to create the webhook).
+ADMIN_TOKEN=
+SQUARE_ACCESS_TOKEN=

@@ -5,10 +5,12 @@ import ADMIN_HTML from './admin.html';
 import SALES_HTML from './sales.html';
 import { ICON_B64 } from './icon.js';
 import { SQ_FONTS } from './fonts.js';
+import { H2C_B64 } from './html2canvas.js';
 import makeRender from './render.js';
 import { sanitizeConfig, effectiveConfig, LABELS } from './config-util.js';
 import { qrSvg, qrFill } from './qr.js';
 import { VERSION, BUILD_DATE } from './version.js';
+import { dialFor } from './dial.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Square amounts are in the currency's smallest unit (cents, but whole yen, or 1/1000 dinar), so use the currency's own digits.
@@ -20,13 +22,13 @@ const money = (m, cur) => {
     return f.format(m / 10 ** f.resolvedOptions().maximumFractionDigits);
   } catch { return (m / 100).toFixed(2) + ' ' + cur; }
 };
-const SEC = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin' };
+const SEC = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Robots-Tag': 'noindex, nofollow' };
 const html = (body, status = 200) => new Response(body, { status, headers: { 'Content-Type': 'text/html;charset=utf-8', ...SEC } });
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', ...SEC } });
 const msg = t => html(`<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><body style="font:18px system-ui;display:grid;place-items:center;height:100vh;margin:0;text-align:center;padding:24px"><p>${t}</p>`);
 const LOGIN = (err = '') => html(`<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=color-scheme content="light dark"><title>Receipt admin</title>
 <style>:root{--page:#f2f2f7;--card:#fff;--ink:#1e293b;--mute:#64748b;--line:#e2e8f0;--ctl:#f1f3f6;--ac:#2f6fdb;--aci:#fff;--bad:#d14343}
-@media(prefers-color-scheme:dark){:root{--page:#000;--card:#1c1c1e;--ink:#fff;--mute:#98989f;--line:#38383a;--ctl:#2c2c2e;--ac:#0a84ff;--aci:#00121f;--bad:#ff453a}}
+@media(prefers-color-scheme:dark){:root{--page:#1c1e20;--card:#191b1c;--ink:#e8eaed;--mute:#9aa0a6;--line:#2b2e31;--ctl:#232527;--ac:#0a84ff;--aci:#00121f;--bad:#ff453a}}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--page);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,"Segoe UI",Roboto,sans-serif}
 form{width:min(360px,100%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 24px;display:grid;gap:14px;justify-items:stretch}
 svg{width:48px;height:48px;border-radius:12px;justify-self:center}h1{margin:0;font-size:1.3rem;font-weight:800;letter-spacing:-.02em;text-align:center}p.s{margin:-8px 0 4px;text-align:center;color:var(--mute);font-size:.92rem}
@@ -122,10 +124,14 @@ async function squareInfo(env, store, force) {
 }
 // ---- Signups -> Square customers. Someone who signs up on a receipt is added to that account's Square customer list,
 // unless a customer with the same email (or phone number) is already there. Nothing existing is ever changed.
+const KEEP_ZERO = ['39', '378']; // dialing codes where the leading 0 stays (Italy, San Marino, Vatican)
 function normPhone(v, country) {
   v = String(v || '').trim().replace(/[\s().-]/g, '');
   if (!/^\+?\d{7,15}$/.test(v)) return '';
-  return country === 'LK' && /^0\d{9}$/.test(v) ? '+94' + v.slice(1) : v;
+  const cc = dialFor(country); // a local number with a leading 0 gets the shop's country code (from Square)
+  if (/^00\d{7,13}$/.test(v)) return '+' + v.slice(2); // 0039... -> +39...
+  if (!cc || !/^0\d{6,12}$/.test(v)) return v;
+  return '+' + cc + (KEEP_ZERO.includes(cc) ? v : v.slice(1)); // a few countries (Italy) keep the 0 after the country code
 }
 async function addToSquare(env, tok, d) {
   const call = (path, body) => sq(env, path, { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(5000) }, tok);
@@ -142,18 +148,25 @@ async function addToSquare(env, tok, d) {
     return { square: 'added', customerId: made?.customer?.id };
   } catch (e) { return { square: 'failed', squareError: String(e.message || e).slice(0, 160) }; }
 }
+// Receipt pages: the shop's own WhatsApp button needs a country code; when none is typed in the admin, take Square's.
+async function withWaCountry(env, store, cfg) { return cfg.whatsapp?.button && !cfg.whatsapp.country ? { ...cfg, whatsapp: { ...cfg.whatsapp, country: dialFor(await shopCountry(env, store, '')) } } : cfg; }
+// The country Square reports for the shop (first connected account), e.g. "LK". Empty when unknown.
+async function shopCountry(env, store, mid) { try { const m = (await squareInfo(env, store)).m; return m[mid || '']?.country || Object.values(m).find(x => x.country)?.country || ''; } catch { return ''; } }
 async function signupToSquare(env, store, mid, d) {
   const tok = (await tokenFor(env, store, mid)) || (await allTokens(env, store))[0]?.tok;
   if (!tok) return { square: 'failed', squareError: 'No Square account is connected.' };
-  let country = ''; try { country = (await squareInfo(env, store)).m[mid || '']?.country || Object.values((await squareInfo(env, store)).m)[0]?.country || ''; } catch {}
+  const country = await shopCountry(env, store, mid);
   return addToSquare(env, tok, { ...d, phone: normPhone(d.phone, country) });
 }
 
 // ---- Own loyalty program. A sale with a Square customer attached earns one stamp (once per order, so split bills count once).
 // It works without the customer tapping anything. Reading the customer's name and phone only fills the admin list.
+// Smallest-unit factor of a currency: 100 for most, 1 for yen, 1000 for dinar. The loyalty minimum is typed in normal money (e.g. 1000 yen).
+const minorUnits = cur => { try { return 10 ** new Intl.NumberFormat('en', { style: 'currency', currency: cur }).resolvedOptions().maximumFractionDigits; } catch { return 100; } };
+const loyaltyMin = (cfg, cur) => Math.round((cfg.loyalty.minAmount || 0) * minorUnits(cur));
 async function awardLoyalty(env, store, cfg, p, mid, tok, o, cust) {
   const amount = o?.total_money?.amount ?? p.total_money?.amount ?? 0;
-  if (amount < cfg.loyalty.minAmount * 100) return;
+  if (amount < loyaltyMin(cfg, o?.total_money?.currency || p.total_money?.currency)) return;
   const m = await store.awardStamp(mid, p.customer_id, p.order_id || p.id);
   if (m && !m.name && !m.phone && !m.email && tok) {
     const c = cust || (await sq(env, `/v2/customers/${encodeURIComponent(p.customer_id)}`, {}, tok)).customer || {};
@@ -232,7 +245,7 @@ export class Store extends DurableObject {
 async function maintenance(store, force) {
   const now = Date.now();
   if (!force && now - ((await store.get('meta:lastMaint')) || 0) < 3600e3) return;
-  await store.put('meta:lastMaint', now);
+  await store.put('meta:lastMaint', now - 3300e3); // if the work below fails, it is tried again in about 5 minutes; success sets the full hour at the end
   const cfg = await getConfig(store), rs = await store.list('receipt:');
   const cutoff = cfg.retentionDays ? now - cfg.retentionDays * 864e5 : 0;
   const gone = new Set(rs.slice().sort((a, b) => b[1].at - a[1].at)
@@ -245,6 +258,9 @@ async function maintenance(store, force) {
   for (const [k] of await store.list('ev:')) if (!keep.has('receipt:' + k.split(':')[1])) await store.del(k);
   for (const [k, v] of await store.list('latest:')) if (!keep.has('receipt:' + v.id)) await store.del(k);
   if (cutoff) for (const [k, v] of await store.list('feedback', 5000)) if (Date.parse(v.at) < cutoff) await store.del(k);
+  for (const [k] of await store.list('once:')) if (!keep.has('receipt:' + k.split(':')[2])) await store.del(k); // one-signup/one-feedback markers of deleted receipts
+  for (const [k, v] of await store.list('auth:fails:')) if ((v.until || 0) < now && (v.at || 0) < now - 864e5) await store.del(k); // old login-failure counters
+  for (const [k] of await store.list('rl:')) if (Number(k.split(':')[3]) < Math.floor(now / 3600e3) - 1) await store.del(k); // hourly spam counters
   for (const [k] of await store.list('stat:', 1000)) if (k.slice(5) < dayKey(now - 400 * 864e5, 'UTC')) await store.del(k);
   // Keep connected accounts' tokens fresh even on quiet days.
   if (store.env && store.env.SQUARE_APP_ID) for (const [, a] of await store.list('acct:')) { try { await accountToken(store.env, store, a); } catch {} }
@@ -254,6 +270,7 @@ async function maintenance(store, force) {
     await store.put('meta:alertFor', last);
     try { await fetch(al.notifyUrl, { method: 'POST', headers: { Title: 'Receipt alert' }, body: `${cfg.brand.name}: no sales received for over ${al.noSalesHours} hours. If the shop is open, check the Square webhook.` }); } catch {}
   }
+  await store.put('meta:lastMaint', Date.now());
 }
 
 const enc = new TextEncoder();
@@ -282,7 +299,8 @@ async function salesList(env, store) {
     const sales = (await store.list('receipt:')).map(e => e[1]).filter(r => !r.test).sort((a, b) => (b.paidAt || b.at) - (a.paidAt || a.at)).slice(0, 600).map(r => ({
       id: r.id, at: r.paidAt || r.at, total: r.total, currency: r.currency, refunded: r.refunded || 0, method: r.card || '', register: r.deviceName || '', branch: names[r.locationId] || '',
       items: (r.items || []).slice(0, 4).map(i => (Number(i.qty) > 1 ? i.qty + ' × ' : '') + i.name).join(', ') + ((r.items || []).length > 4 ? ' …' : ''), name: r.buyer?.name || '', phone: r.buyer?.phone || '', sentAt: sent[r.id] || null }));
-    return json({ shop: cfg.brand.name, wa: cfg.whatsapp, branches: [...new Set(sales.map(x => x.branch).filter(Boolean))], sales });
+    const waCountry = cfg.whatsapp.country || dialFor(await shopCountry(env, store, '')); // empty setting = follow the Square country
+    return json({ shop: cfg.brand.name, wa: { ...cfg.whatsapp, country: waCountry }, branches: [...new Set(sales.map(x => x.branch).filter(Boolean))], sales });
 }
 async function salesSent(store, id) {
   if (!/^[\w-]{1,80}$/.test(id || '') || !(await store.get('receipt:' + id))) return json({ error: 'not found' }, 404);
@@ -306,15 +324,24 @@ async function getConfig(store) {
   return cfg;
 }
 
+// Part of the order's tax that is already inside the prices (inclusive). undefined when Square does not say.
+function inclTax(o) {
+  const t = o.taxes || [], inc = t.filter(x => x.type === 'INCLUSIVE');
+  if (!inc.length) return 0;
+  if (inc.length === t.length) return o.total_tax_money?.amount ?? undefined;
+  return inc.every(x => x.applied_money?.amount != null) ? inc.reduce((n, x) => n + x.applied_money.amount, 0) : undefined;
+}
 // Square API helper (production by default; set SQUARE_API for sandbox).
 async function sq(env, path, init = {}, tok = env.SQUARE_ACCESS_TOKEN) {
   const { version, ...rest } = init; // optional newer API version for one call (the return policy and receipt text fields exist only from 2026-08-19)
-  const r = await fetch(`${SQ_BASE(env)}${path}`, { ...rest,
+  const r = await fetch(`${SQ_BASE(env)}${path}`, { signal: AbortSignal.timeout(10000), ...rest, // a slow Square call cannot hang a tap or webhook for long
     headers: { Authorization: `Bearer ${tok}`, 'Square-Version': version || '2024-10-17', 'Content-Type': 'application/json' } });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(d.errors?.[0]?.detail || `Square returned ${r.status}`), { status: r.status });
   return d;
 }
+// Registers learned from Square's own sales history (saved as reg:<deviceId>) plus those seen on stored receipts.
+const mergeRegs = (saved, list) => { const have = new Set(list.map(g => g.deviceId)); return list.concat(saved.filter(g => !have.has(g.deviceId))).sort((a, b) => b.lastAt - a.lastAt); };
 const title = s => String(s || '').toLowerCase().replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
 // A payment taken at the counter comes from a Square device/POS app. Web orders (Square Online or another web
@@ -338,13 +365,13 @@ async function handlePayment(env, store, p, mid = '') {
     await store.put('meta:onlineSkipped', { n: seen ? m.n : m.n + 1, id: p.id, ...entry, recent: seen ? m.recent : [entry, ...(m.recent || [])].slice(0, 8) });
     return; // nothing about this customer is stored
   }
-  let url = p.receipt_url, items = [], o = {};
+  let url = p.receipt_url, items = [], o = {}, orderOk = false;
   const tok = await tokenFor(env, store, mid);
   if (tok) {
     try { if (!url) url = (await sq(env, `/v2/payments/${p.id}`, {}, tok)).payment?.receipt_url; } catch {}
     if (p.order_id) {
       try {
-        o = (await sq(env, `/v2/orders/${p.order_id}`, {}, tok)).order || {};
+        o = (await sq(env, `/v2/orders/${p.order_id}`, {}, tok)).order || {}; orderOk = !!(o.line_items?.length || o.total_money); // an empty answer (deleted/voided order) counts as not fetched
         items = (o.line_items || []).map(i => ({ name: i.name, variation: i.variation_name && i.variation_name !== 'Regular' ? i.variation_name : '',
           qty: i.quantity, total: i.gross_sales_money?.amount ?? i.total_money?.amount, mods: (i.modifiers || []).map(m => m.name).slice(0, 6) }));
       } catch {}
@@ -372,10 +399,13 @@ async function handlePayment(env, store, p, mid = '') {
   if (p.refunded_money?.amount && !(refunds || []).some(f => f.reason || f.at) && (o.refunds || []).length) {
     refunds = o.refunds.slice(0, 5).map(f => ({ amount: f.amount_money?.amount, reason: String(f.reason || '').slice(0, 200), at: Date.parse(f.created_at) || undefined }));
   }
+  // If the order could not be fetched this time (a hiccup on a later update), keep what an earlier update already stored.
+  const keep = !!(p.order_id && !orderOk && existing);
+  if (keep) items = existing.items || [];
   const at = existing?.at ?? Date.now(), paidAt = Date.parse(p.created_at) || at;
   const deviceId = p.device_details?.device_id, card = p.card_details?.card;
-  await store.put('receipt:' + p.id, { id: p.id, at, paidAt, url, taxIncluded: (o.taxes || []).some(t => t.type === 'INCLUSIVE'), refunded: p.refunded_money?.amount, refunds, currency: p.total_money?.currency, total: p.total_money?.amount,
-    tip: p.tip_money?.amount, tax: o.total_tax_money?.amount, discount: o.total_discount_money?.amount, service: o.total_service_charge_money?.amount,
+  await store.put('receipt:' + p.id, { id: p.id, at, paidAt, url, taxIncluded: keep ? existing.taxIncluded : (o.taxes || []).some(t => t.type === 'INCLUSIVE'), taxInclAmt: keep ? existing.taxInclAmt : inclTax(o), refunded: p.refunded_money?.amount, refunds, currency: p.total_money?.currency, total: p.total_money?.amount,
+    tip: p.tip_money?.amount, tax: keep ? existing.tax : o.total_tax_money?.amount, discount: keep ? existing.discount : o.total_discount_money?.amount, service: keep ? existing.service : o.total_service_charge_money?.amount,
     items, number: p.receipt_number, locationId: p.location_id, merchantId: mid || undefined, deviceId, deviceName: p.device_details?.device_name, product: p.application_details?.square_product,
     card: card ? `${title(card.card_brand)} ••${card.last_4 || ''}` : (p.source_type === 'CASH' ? 'Cash' : ''), customerId: p.customer_id || existing?.customerId, orderId: p.order_id, buyer, split, sqSignup: existing?.sqSignup });
   // The other parts of the same order may have arrived earlier without knowing about this one: tell them.
@@ -468,15 +498,17 @@ async function admin(req, env, store, u) {
   if (!env.ADMIN_TOKEN) return msg('Admin is disabled. Set the ADMIN_TOKEN secret in Cloudflare to enable it.');
 
   if (p === '/admin/login' && req.method === 'POST') {
-    const f = (await store.get('auth:fails')) || { n: 0, until: 0 };
+    // Lockout is counted per visitor address, so a stranger guessing wrong cannot lock the owner out of their own shop.
+    const ip = (req.headers.get('CF-Connecting-IP') || 'x').replace(/[^\w:.]/g, '').slice(0, 45), fk = 'auth:fails:' + ip;
+    const f = (await store.get(fk)) || { n: 0, until: 0 };
     if (Date.now() < f.until) return json({ error: 'locked' }, 429);
     let token = ''; try { token = (await req.json()).token || ''; } catch {}
     if (token && await safeEq(token, env.ADMIN_TOKEN)) {
-      await store.put('auth:fails', { n: 0, until: 0 });
+      await store.put(fk, { n: 0, until: 0 });
       return new Response('ok', { headers: { 'Set-Cookie': `ra_session=${await sessionValue(env)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=604800` } });
     }
     const n = f.n + 1;
-    await store.put('auth:fails', n >= 5 ? { n: 0, until: Date.now() + 15 * 60e3 } : { n, until: 0 });
+    await store.put(fk, n >= 5 ? { n: 0, until: Date.now() + 15 * 60e3, at: Date.now() } : { n, until: 0, at: Date.now() });
     return json({ error: 'wrong' }, 401);
   }
   if (!(await isAdmin(req, env))) return p === '/admin' || p === '/sales' ? LOGIN() : json({ error: 'unauthorised' }, 401);
@@ -487,7 +519,8 @@ async function admin(req, env, store, u) {
   if (p === '/admin/api/sales' && req.method === 'GET') {
     return salesList(env, store);
   }
-  if (p === '/admin/api/sales/sent' && req.method === 'POST') { // the cashier pressed the WhatsApp button for this sale
+  if (p === '/admin/api/sales/sent' && req.method === 'POST') { // the cashier pressed the WhatsApp button for this sale (same header + origin check as every other change)
+    if (req.headers.get('X-Admin') !== '1' || (req.headers.get('Origin') && req.headers.get('Origin') !== u.origin)) return json({ error: 'bad request' }, 400);
     return salesSent(store, (await req.json().catch(() => ({}))).id);
   }
 
@@ -519,6 +552,7 @@ async function admin(req, env, store, u) {
     if (!(await allTokens(env, store)).length) return json({ error: 'No Square account is connected yet. Use "Connect a Square account" on the Locations tab, or add the SQUARE_ACCESS_TOKEN secret in Cloudflare.' }, 400);
     try {
       const info = await squareInfo(env, store, true), [firstId, first] = Object.entries(info.m).find(([, x]) => !x.error) || ['', {}];
+      if (first.currency && !(await store.get('meta:currency'))) await store.put('meta:currency', first.currency); // shop currency from Square, until a real sale sets it
       return json({ merchant: { id: firstId, businessName: first.businessName || '', country: first.country || '', currency: first.currency || '' }, locations: info.locs, accounts: info.m });
     } catch (e) { return json({ error: e.message || 'Could not reach Square.' }, 502); }
   }
@@ -606,18 +640,18 @@ async function admin(req, env, store, u) {
         error: m.error || rec?.error || '', lastWebhookAt: lw?.at || null, sales: mine.length, lastSaleAt: mine[0]?.at || null,
         locations: Object.keys(info.acct).filter(k => info.acct[k] === id).map(k => ({ id: k, name: info.names[k] })) });
     }
-    const real = receipts.filter(r => !r.test), lastSaleAt = real.length ? real[0].at : null, rej = await store.get('meta:rejected'), lw = await store.get('meta:lastWebhook');
+    const regSaved = (await store.list('reg:', 500)).map(([, v]) => v), real = receipts.filter(r => !r.test), lastSaleAt = real.length ? real[0].at : null, rej = await store.get('meta:rejected'), lw = await store.get('meta:lastWebhook');
     return json({
       loyalty: (await store.list('lc:', 2000)).map(([key, c]) => ({ key, name: c.name || '', phone: c.phone || '', email: c.email || '', stamps: c.stamps, earned: c.earned, redeemed: c.redeemed, last: c.last || c.since })).sort((a, b) => b.last - a.last),
-      config: cfg, accounts, oauth: { ready: oauthReady(env), redirectUri: u.origin + '/oauth/square/callback' },
+      config: cfg, waAuto: dialFor(Object.values(info.m).find(x => x.country)?.country || ''), accounts, oauth: { ready: oauthReady(env), redirectUri: u.origin + '/oauth/square/callback' },
       alert: { lastSaleAt, hours: cfg.alerts.noSalesHours, stale: !cfg.testMode && !!lastSaleAt && Date.now() - lastSaleAt > cfg.alerts.noSalesHours * 3600e3,
         rejected: rej && rej.at > (lw?.at || 0) ? rej : null, notify: !!cfg.alerts.notifyUrl },
       stats: Object.fromEntries((await store.list('stat:', 1000)).slice(-30).map(([k, v]) => [k.slice(5), v])),
       receipts: receipts.slice(0, 50).map(r => ({ id: r.id, at: r.at, total: money(r.total, r.currency), number: r.number, locationId: r.locationId, deviceId: r.deviceId, test: !!r.test, device: r.deviceName, product: r.product, ev: evMap[r.id] || [] })),
       receiptCount: receipts.filter(r => !r.test).length,
-      registers: Object.values(receipts.filter(r => !r.test && r.deviceId).reduce((m, r) => {
+      registers: mergeRegs(regSaved, Object.values(receipts.filter(r => !r.test && r.deviceId).reduce((m, r) => {
         const g = m[r.deviceId] ||= { deviceId: r.deviceId, name: '', lastAt: 0, count: 0, locationId: r.locationId };
-        g.count++; if (r.at > g.lastAt) { g.lastAt = r.at; g.name = r.deviceName || g.name; g.locationId = r.locationId || g.locationId; } return m; }, {})).sort((a, b) => b.lastAt - a.lastAt),
+        g.count++; if (r.at > g.lastAt) { g.lastAt = r.at; g.name = r.deviceName || g.name; g.locationId = r.locationId || g.locationId; } return m; }, {})).sort((a, b) => b.lastAt - a.lastAt)),
       signups: (await store.list('signup', 2000)).map(([key, v]) => ({ key, ...v })),
       feedback: (await store.list('feedback', 2000)).map(([key, v]) => ({ key, ...v })),
       customised: !!(await store.get('config')),
@@ -668,6 +702,30 @@ async function admin(req, env, store, u) {
     for (const [k, v] of await store.list('latest:')) if (ids.includes('receipt:' + v.id)) await store.del(k);
     return json({ removed: ids.length });
   }
+  // Learn the registers from Square's own sales of the last 90 days, so they can be named before the next sale.
+  // Read-only on Square; only counter payments (those that carry a device) count, web orders are skipped.
+  if (p === '/admin/api/registers/import' && req.method === 'POST') {
+    const toks = await allTokens(env, store);
+    if (!toks.length) return json({ error: 'No Square account is connected yet.' }, 400);
+    try {
+      const info = await squareInfo(env, store), since = new Date(Date.now() - 90 * 864e5).toISOString(), found = {};
+      for (const l of info.locs.filter(x => !x.status || x.status === 'ACTIVE')) {
+        const tok = (toks.find(t => t.id === info.acct[l.id]) || toks[0]).tok;
+        let cursor = '';
+        for (let page = 0; page < 5; page++) {
+          const d = await sq(env, `/v2/payments?location_id=${encodeURIComponent(l.id)}&begin_time=${encodeURIComponent(since)}&limit=100${cursor ? '&cursor=' + encodeURIComponent(cursor) : ''}`, {}, tok);
+          for (const x of d.payments || []) {
+            const id = x.device_details?.device_id; if (!id || !/^[\w:-]{1,80}$/.test(id)) continue;
+            const at = Date.parse(x.created_at) || 0, g = found[id] ||= { deviceId: id, name: '', locationId: x.location_id || l.id, lastAt: 0, count: 0 };
+            g.count++; if (at > g.lastAt) { g.lastAt = at; g.name = x.device_details.device_name || g.name; g.locationId = x.location_id || g.locationId; }
+          }
+          cursor = d.cursor || ''; if (!cursor) break;
+        }
+      }
+      for (const g of Object.values(found)) await store.put('reg:' + g.deviceId, g);
+      return json({ found: Object.keys(found).length });
+    } catch (e) { return json({ error: e.message || 'Could not reach Square.' }, 502); }
+  }
   // Remove stored sales that have no register (older web orders saved before web orders were filtered out).
   if (p === '/admin/api/purge-noregister' && req.method === 'POST') {
     const gone = (await store.list('receipt:')).filter(([, r]) => !r.test && !r.deviceId).map(([k]) => k);
@@ -683,7 +741,7 @@ async function admin(req, env, store, u) {
     let r = { ...(await demoReceipt(store, 'preview', loc)), test: false, number: '1042', url: 'https://squareup.com/receipt/preview' };
     let cfg = effectiveConfig(clean, undefined, loc);
     ({ cfg, r } = await withSquareNotes(env, store, cfg, r, loc, true));
-    let html = makeRender({ CONFIG: cfg, esc, money, version: VERSION }).renderReceipt(r);
+    let html = makeRender({ CONFIG: await withWaCountry(env, store, cfg), esc, money, version: VERSION }).renderReceipt(r);
     // PDF view: show the printable page on screen, like a sheet of paper.
     if (pdf) html = html.replace('@media print{', '@media all{').replace('</head>', '<style>html{background:#d9d9dc}main>*:not(#pdfdoc){display:none!important}main{max-width:none!important;padding:0!important}#pdfdoc{display:block!important;width:794px;min-height:1123px;margin:0;background:#fff;color:#111}</style></head>');
     return json({ html });
@@ -768,9 +826,11 @@ export default {
     const store = env.STORE.get(env.STORE.idFromName('main'));
     const maxAge = (+env.RECEIPT_MAX_AGE_SECONDS || 180) * 1000;
 
+    if (u.pathname === '/robots.txt') return new Response('User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain', ...SEC } });
     if (u.pathname === '/version') return new Response(`tap-receipt ${VERSION} (${BUILD_DATE})`, { headers: { 'Content-Type': 'text/plain', ...SEC } });
     const fm = u.pathname.match(/^\/fonts\/sqmarket-(regular|medium|bold)\.woff$/); // SQ Market web font (public: pages need it before sign-in)
     if (fm && req.method === 'GET') return new Response(Uint8Array.from(atob(SQ_FONTS[fm[1]]), c => c.charCodeAt(0)), { headers: { 'Content-Type': 'font/woff', 'Cache-Control': 'public, max-age=2592000' } });
+    if (u.pathname === '/vendor/html2canvas.min.js' && req.method === 'GET') return new Response(Uint8Array.from(atob(H2C_B64), c => c.charCodeAt(0)), { headers: { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=2592000', 'X-Content-Type-Options': 'nosniff' } }); // picture-saving library, served from this shop so no outside site is contacted
     if (u.pathname === '/sales-icon.png') { // home-screen icon for the Sales page: the shop's logo if it is a PNG/JPEG, else a plain receipt picture
       const cfg = await getConfig(store), img = await fetchLogo(await logoUrlFor(env, store, { brand: cfg.brand }, ''));
       const body = img && /png|jpeg/.test(img.type) ? img.buf : Uint8Array.from(atob(ICON_B64), c => c.charCodeAt(0));
@@ -801,7 +861,7 @@ export default {
         await store.put('meta:lastWebhook', { at: Date.now(), type: ev.type, status: ev.data?.object?.payment?.status });
         if (mid) await store.put('meta:lastWebhook:' + mid, { at: Date.now(), type: ev.type });
         if (ev.type === 'payment.updated' || ev.type === 'payment.created') await handlePayment(env, store, ev.data?.object?.payment, mid);
-      } catch (e) { console.error(e); }
+      } catch (e) { console.error(e); return new Response('error', { status: 500 }); } // not "ok": Square then retries instead of the receipt being lost
       return new Response('ok');
     }
 
@@ -813,7 +873,7 @@ export default {
       if (ctx?.waitUntil) ctx.waitUntil(job); else await job;
     };
     const resolveKey = (cfg, tagName) => {
-      const envTags = typeof env.TAGS === 'string' ? JSON.parse(env.TAGS || '{}') : (env.TAGS || {});
+      let envTags = {}; try { const t = typeof env.TAGS === 'string' ? JSON.parse(env.TAGS || '{}') : (env.TAGS || {}); envTags = t && typeof t === 'object' ? t : {}; } catch {} // a typo in TAGS must not break every tap
       const byName = Object.entries(cfg.locations || {}).find(([, l]) => l.tag === tagName)?.[0];
       // Tag name -> location/register, or the tag IS a Square location/device ID. Only "any" means latest sale anywhere.
       return byName || envTags[tagName] || tagName;
@@ -892,7 +952,7 @@ export default {
       if (r.customerId && !r.loyalty && cfg.sections.includes('loyalty')) { const tok = await tokenFor(env, store, r.merchantId); if (tok) r = { ...r, loyalty: await loyaltyFor(env, store, r.customerId, tok, r.merchantId) }; }
       if (cfg.loyalty.auto && cfg.sections.includes('loyalty') && r.customerId && id !== 'demo') { const m = await store.get('lc:' + (r.merchantId || '-') + ':' + r.customerId); r = { ...r, own: { have: m ? m.stamps : 0 } }; }
       if (id !== 'demo') await track(r, 'views', base);
-      return html(makeRender({ CONFIG: cfg, esc, money, version: VERSION }).renderReceipt(r));
+      return html(makeRender({ CONFIG: await withWaCountry(env, store, cfg), esc, money, version: VERSION }).renderReceipt(r));
     }
 
     if (req.method === 'POST' && (u.pathname === '/signup' || u.pathname === '/feedback')) {
@@ -901,6 +961,14 @@ export default {
       try {
         const d = JSON.parse(raw), at = new Date().toISOString();
         const rid = /^[\w-]{1,80}$/.test(d.id || '') ? d.id : '';
+        // Spam guard: one signup and one feedback per receipt, and a small hourly cap per visitor (stored as a scrambled hash, never the address).
+        const kind = u.pathname === '/signup' ? 'signup' : 'feedback';
+        const sub = kind === 'signup' ? ':' + [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(d.email || '').trim().toLowerCase())))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 12) : '';
+        if (rid && await store.get(`once:${kind}:${rid}${sub}`)) return new Response('ok'); // the same person pressing twice
+        const ipk = [...await hmac(env.ADMIN_TOKEN || 'x', 'rl:' + (req.headers.get('CF-Connecting-IP') || 'x'))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
+        const rlk = `rl:${kind}:${ipk}:${Math.floor(Date.now() / 3600e3)}`, used = (await store.get(rlk)) || 0;
+        if (used >= (kind === 'signup' ? 10 : 20)) return new Response('ok');
+        await store.put(rlk, used + 1);
         if (u.pathname === '/signup') {
           const email = String(d.email || '').trim().toLowerCase();
           if (d.consent === true && /^\S+@\S+\.\S+$/.test(email) && email.length < 200) {
@@ -916,7 +984,7 @@ export default {
               const upd = { ...(await store.get('receipt:' + rid)), buyer: { name: rec.name, phone: rec.phone } };
               if (rec.customerId && !upd.customerId) {
                 upd.customerId = rec.customerId;
-                if (cfg.loyalty.auto && (upd.total || 0) >= cfg.loyalty.minAmount * 100) {
+                if (cfg.loyalty.auto && (upd.total || 0) >= loyaltyMin(cfg, upd.currency)) {
                   try { const m = await store.awardStamp(r.merchantId, rec.customerId, upd.orderId || rid); if (m && !m.name && !m.phone && !m.email) await store.setMember(r.merchantId, rec.customerId, { name: rec.name, phone: rec.phone, email }); } catch {}
                 }
               }
@@ -924,12 +992,17 @@ export default {
             }
             delete rec.customerId;
             await store.append('signup', rec);
+            if (rid) await store.put('once:signup:' + rid + sub, Date.now());
             if (rid) await track(r, 'signups', cfg);
           }
         }
-        else { await store.append('feedback', { at, stars: +d.stars || 0, text: String(d.text || '').slice(0, 1000) }); if (rid) await track(await store.get('receipt:' + rid), 'feedback', await getConfig(store)); }
+        else { await store.append('feedback', { at, stars: Math.min(5, Math.max(0, Math.round(+d.stars || 0))), text: String(d.text || '').slice(0, 1000) }); if (rid) await store.put('once:feedback:' + rid + sub, Date.now()); if (rid) await track(await store.get('receipt:' + rid), 'feedback', await getConfig(store)); }
         return new Response('ok');
       } catch { return new Response('bad request', { status: 400 }); }
+    }
+    if (req.method === 'GET' && u.pathname === '/') { // friendly front door (nothing private; not listed by search engines)
+      const cfg = await getConfig(store), n = esc(cfg.brand.name || 'Our shop');
+      return new Response(`<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content="noindex"><title>${n}</title><body style="font:18px system-ui;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:24px;line-height:1.5"><main><h1 style="font-size:28px;margin:0 0 8px">${n}</h1><p>Your receipt is just a tap away.<br>Hold your phone near the tag at the counter after you pay.</p></main>`, { headers: { 'Content-Type': 'text/html;charset=utf-8', 'X-Robots-Tag': 'noindex', ...SEC } });
     }
     return new Response('not found', { status: 404 });
   }

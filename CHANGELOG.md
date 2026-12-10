@@ -3,6 +3,79 @@
 Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
 Each release bumps `VERSION` in `src/version.js`.
 
+## 1.38.1 (2026-12-10)
+- Double-click launchers in the project folder: `Setup (Mac).command`, `Update (Mac).command`, `Setup (Windows).bat`, `Update (Windows).bat`. They run the same scripts as before; the update ones ask which shop (drag its folder in, or press Enter for the default `receipt`). They are not copied into a shop's own folder.
+- README and guide now have the exact click-by-click steps for making the Square app and token (normal Square login, press Skip on the two questions, switch Sandbox to Production), and say plainly that there are no permissions to choose.
+- New test34.
+
+## 1.38.0 (2026-12-10)
+Preparation for a public repository (the repo stays private until the owner decides).
+- The picture-saving library (html2canvas 1.4.1, MIT) is now bundled and served from the shop itself at `/vendor/html2canvas.min.js`. "Save image" no longer contacts cdnjs, and the missing integrity check is gone with it.
+- Added the MIT `LICENSE`, and the html2canvas notice in `THIRD-PARTY.md`.
+- Added `tools/public/` (neutral wrangler.jsonc, config.json and secret names) and `publish.sh public` for a public copy with the "Deploy to Cloudflare" button. README explains the button (not yet tried on a fresh account).
+- The Settings icon is now a gear (it looked like a sun), in the admin menu and on the Sales page.
+- New test33.
+
+## 1.37.6 (2026-12-10)
+- New shops no longer get the `tests/` folder (Mac and Windows setup). Tests stay in the project zip and the source repo for developers. Updating a shop never copied them.
+
+## 1.37.5 (2026-12-10)
+- Admin dark mode fixed: card borders, the sidebar divider, table lines and the green/blue status chips were still light-mode colours, so they glowed white on dark grey. They now follow the theme (faint grey lines like Square's dashboard).
+
+## 1.37.4 (2026-12-10)
+- Dark mode of the admin, Sales and sign-in pages now uses a soft dark grey with slightly different card shades (like Square's own dashboard) instead of pure black. The Auto / Light / Dark switch is unchanged.
+- Cleanup: removed the old HANDOFF.md stub, one-off screenshot scripts and manual mock servers from `tests/` (the real tests and `run-all.sh` stay), and brought the handoff guide up to date.
+
+## 1.37.3 (2026-12-10)
+- Setup (Mac and Windows): asks for the Square token first and takes the shop name from Square, so it no longer asks for the name when Square already knows it (it still asks if you skip the token).
+- Setup: the default web address name is now just `receipt` (shop-neutral). Only if that is taken does it add the shop name, then a number. The address ends in your Cloudflare account name, which setup cannot change.
+- Admin Registers: registers are now read from Square's sales of the last 90 days, so they can be named before the next sale. New button "Find registers from Square"; "Import everything from Square" does it too. A register that has never made a sale in 90 days still appears after its first sale.
+- New test32.
+
+## 1.37.2 (2026-12-09)
+- Phone polish on the receipt page and Sales page: no grey flash when tapping buttons, no tap delay, content stays clear of the notch and home bar, the browser bar colour matches the page.
+- Sales page search box is now 16px on phones, so iPhones no longer zoom in when you tap it.
+- Sales page uses the real visible screen height on phones (no overflow under the address bar).
+- `/version` build date corrected.
+- Not changed: the picture-saving tool still loads from cdnjs without an integrity check (planned for 1.38.0: self-host it).
+
+## 1.37.1 (2026-12-07)
+- `update.sh` / `update.ps1`: refuse a folder that is missing files the shop has (a partial "changed files only" zip would have wiped needed files). Always use the FULL project zip with `--from`.
+- Fixed in 1.37.0's update.sh: zip-made shops are again told "updates are manual" when run without `--from`.
+- Phone numbers: Italy (and San Marino/Vatican) keep the 0 after the country code; numbers starting with 00 become +. The shop's own WhatsApp button follows the Square country instead of a fixed 94.
+- A Square answer with an empty order no longer wipes a saved receipt's items and tax.
+- `TAGS` set to `null` no longer breaks taps. A failed feedback save can be retried. Old login-failure counters are cleaned up.
+- Receipt "Save image": buttons show they are busy, a stalled download times out after 15 seconds.
+- Admin Locations rows no longer overflow on a phone.
+- Tests: removed the hidden-failure filter from `run-all.sh`, fixed the loyalty assertion in test3, test4 now asserts; new test31.
+
+## 1.37.0 (2026-12-04)
+- Receipt page no longer waits for the picture-saving tool; it loads only when someone taps Save (and shows a message if it cannot).
+- Signup and feedback forms: one entry per person per receipt, a small hourly limit per visitor, feedback stars limited to 0-5.
+- Loyalty minimum now works for any currency (yen, dinar, etc.), not only two-decimal ones.
+- "Forever" retention is now honestly labelled: the newest 3,000 receipts are kept. README updated.
+- Receipts: a missing quantity shows 1; an order with both added and included tax shows both correctly.
+- Receipt pages are hidden from search engines (`noindex`, `/robots.txt`).
+- The "mark as sent" action uses the same safety check as other admin actions.
+- Slow Square calls now time out after 10 seconds instead of hanging.
+- Background cleanup retries in about 5 minutes if it fails (before: an hour) and tidies spam counters.
+- update.sh reads `.upstream` as plain text instead of running it; setup.sh excludes shop files when copying from the source repo.
+- Docs: removed the manual route that could not work; HANDOFF.md is now a short pointer.
+
+## 1.36.0 (2026-12-04)
+- Setup scripts (Mac and Windows): open the Square Developer page for you, test the Square token as soon as it is typed (wrong token or Sandbox token is caught), show which Cloudflare account will be used and ask to confirm, and finish with a checklist, opening the admin page and copying the admin password.
+- Windows `-Here` without GitHub no longer tries to use GitHub.
+- Admin: "Import everything from Square" button (shop name, address, phone, website, all active branches); the shop currency is also taken from Square.
+- Staff sales page: phone numbers follow the shop's country from Square (dialing code list built in); no fixed 9 or 10 digit rule; the Country code box in the admin is now optional. Sales-page and test-sale money handle any currency.
+
+## 1.35.2 (2026-12-04)
+- Opening the plain shop address now shows a friendly "your receipt is a tap away" page instead of "not found" (nothing private, hidden from search engines).
+- Admin login lockout is now counted per visitor address, so someone guessing wrong cannot lock the owner out.
+- A mistake in the `TAGS` setting no longer breaks every tap.
+- If a sale cannot be saved, the webhook now answers with an error so Square retries it (before, it said "ok" and the receipt could be lost). A later hiccup when reading the order no longer wipes items and tax already saved.
+- Update scripts refuse to run when pointed at the shop's own folder (they would have deleted `src`).
+- Tests: `bash tests/run-all.sh` runs all of them and reports any failure or crash; fixed a test that crashed on a wrong path.
+
 ## 1.35.1 (2026-11-27)
 - The link to the Square Developer Dashboard (https://developer.squareup.com/console/en/apps) is now shown where people are told to find their Production access token: the setup scripts, the README, the guide, the AI helper file and the "Where do I find these?" help on Home.
 

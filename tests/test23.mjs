@@ -16,6 +16,6 @@ for(const k of ['square','slip','brand']){
 }
 cfg.appearance.pdfStyle='bogus'; await call('/admin/api/config',{method:'PUT',headers:AJ,body:JSON.stringify(cfg)});
 ok('bad style falls back',(await (await call('/admin/api/state',{headers:A})).json()).config.appearance.pdfStyle==='square');
-const s=readFileSync(new URL('../project/src/sales.html',import.meta.url),'utf8');
+const s=readFileSync(new URL('./src/sales.html',import.meta.url),'utf8');
 ok('sales has theme switch',s.includes('function theme()')&&s.includes('[data-theme=light]')&&s.includes(':root[data-theme=dark]'));
 console.log(pass+' passed, '+fail+' failed');

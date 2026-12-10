@@ -1,0 +1,65 @@
+{
+  "brand": {
+    "name": "Your Shop",
+    "tagline": "Good things, every day.",
+    "bg": "#ffffff",
+    "ink": "#14192b",
+    "accent": "#1b3b34",
+    "logoUrl": ""
+  },
+  "sections": [
+    "receipt",
+    "actions",
+    "send",
+    "loyalty",
+    "review",
+    "promo",
+    "social",
+    "signup",
+    "custom"
+  ],
+  "send": [
+    {
+      "name": "Xero",
+      "url": ""
+    },
+    {
+      "name": "Hubdoc",
+      "url": ""
+    },
+    {
+      "name": "Dext",
+      "url": ""
+    },
+    {
+      "name": "Expensify",
+      "url": "mailto:receipts@expensify.com?subject=Receipt"
+    }
+  ],
+  "loyalty": {
+    "title": "A little thank you.",
+    "reward": "10% off your next shop",
+    "stamps": 5,
+    "have": 0,
+    "enabled": false
+  },
+  "review": {
+    "googleUrl": "",
+    "prompt": "How was your visit?"
+  },
+  "promo": {
+    "title": "",
+    "text": "",
+    "image": "",
+    "buttonText": "",
+    "url": ""
+  },
+  "social": [],
+  "signup": {
+    "title": "Join the list",
+    "text": "New arrivals and offers, straight to your inbox.",
+    "consentText": "I'd like to receive news and offers."
+  },
+  "customHtml": "",
+  "locations": {}
+}

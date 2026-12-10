@@ -14,6 +14,9 @@ New-Item -ItemType Directory -Path $Tmp | Out-Null
 if ($From) {
   if (-not (Test-Path "$From\src\version.js")) { Die "$From is not an unpacked app folder (no src\version.js)." }
   $NewDir = (Resolve-Path $From).Path
+  # A partial zip (only changed files) would wipe files the app needs: refuse unless every file we have is also in the new folder.
+  foreach ($f in (Get-ChildItem "$Root\src" -File | ForEach-Object { "src\" + $_.Name }) + @('tools\update.ps1', 'tools\setup.ps1')) { if (-not (Test-Path "$NewDir\$f")) { Die "The new folder has no $f. It looks like a partial (update-only) zip. Use the FULL project zip." } }
+  if ($NewDir.TrimEnd('\') -eq $Root.TrimEnd('\')) { Die "That is this same shop folder. Unpack the NEW zip into a different folder and point -From at that." }
 } elseif ($cfg['MODE'] -eq 'zip') {
   Write-Host "This shop was set up from a zip, so updates are MANUAL."
   Write-Host "Unpack the newer zip, then run:  powershell -ExecutionPolicy Bypass -File tools\update.ps1 -From <the unpacked folder>"

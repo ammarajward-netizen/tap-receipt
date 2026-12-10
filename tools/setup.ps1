@@ -22,6 +22,21 @@ function Secret($name, $value) {
   if ($code -ne 0) { Die "Could not save the secret $name." }
 }
 
+function OpenPage($u) { try { Start-Process $u } catch { } }
+# Asks Square who owns a token. Returns @{ Status = 'ok'|'refused'|'unreachable'; Name; Country }
+function SquareCheck($tok) {
+  try {
+    $r = Invoke-RestMethod -Uri 'https://connect.squareup.com/v2/merchants/me' -Headers @{ Authorization = "Bearer $tok"; 'Square-Version' = '2024-10-17' } -TimeoutSec 20
+    $m = $r.merchant
+    $nm = if ($m.business_name) { $m.business_name } else { 'your Square account' }
+    return @{ Status = 'ok'; Name = $nm; Country = $m.country }
+  } catch {
+    $c = 0; try { $c = [int]$_.Exception.Response.StatusCode } catch { }
+    if ($c -eq 401 -or $c -eq 403) { return @{ Status = 'refused' } }
+    return @{ Status = 'unreachable' }
+  }
+}
+function CfAccount() { (npx --yes wrangler whoami 2>&1 | Out-String) -split "`n" | Where-Object { $_.Trim() -and $_ -notmatch 'Getting User|update available' } | Select-Object -First 14 | ForEach-Object { Write-Host $_.TrimEnd() } }
 function WorkerExists($n) { $o = (npx --yes wrangler deployments list --name $n 2>&1 | Out-String); return ($o -match 'Created:') }
 function EnsureTools($list) {
   $installed = $false
@@ -61,11 +76,42 @@ else { EnsureTools @(@('git', 'Git.Git'), @('gh', 'GitHub.cli'), @('node', 'Open
 
 Say "Step 2 of 6: sign in to Cloudflare (a browser window opens; press Allow)"
 $who2 = (npx --yes wrangler whoami 2>&1 | Out-String)
-if ($who2 -notmatch 'associated with the email|logged in') { npx --yes wrangler login }
+if ($who2 -notmatch 'associated with the email|logged in') {
+  npx --yes wrangler login
+  if ($LASTEXITCODE -ne 0) { OpenPage 'https://dash.cloudflare.com/login'; Die "Cloudflare sign-in did not finish. Sign in on the page that opened, then run this again." }
+}
+Say "Your shop will be put in this Cloudflare account:"
+CfAccount
+$okAcc = Ask "Is that the right account? (y/n)" "y"
+if ($okAcc -ne 'y') {
+  npx --yes wrangler logout *> $null
+  npx --yes wrangler login
+  if ($LASTEXITCODE -ne 0) { Die "Cloudflare sign-in did not finish." }
+  Say "Your shop will be put in this Cloudflare account:"
+  CfAccount
+  $okAcc = Ask "Is that the right account? (y/n)" "y"
+  if ($okAcc -ne 'y') { Die "Nothing was changed. Sign in to the right Cloudflare account and run this again." }
+}
 
-Say "Step 3 of 6: your shop"
-$Shop = Ask "Shop name (shown on receipts)" ""
-if (-not $Shop) { Die "A shop name is needed." }
+Say "Step 3 of 6: your shop (Square first, so the shop name can come from Square)"
+Write-Host "Square needs a 'Production access token' from your own Square Developer app."
+Write-Host "Opening the Square Developer Dashboard for you: your app > Credentials > Production (not Sandbox)."
+OpenPage 'https://developer.squareup.com/console/en/apps'
+Write-Host "Press Enter to skip and add it later."
+$sq = ""; $sqName = ""; $tries = 0
+while ($tries -lt 3) {
+  $tries++
+  $sec = Read-Host "Square Production access token (hidden)" -AsSecureString
+  $cand = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+  if (-not $cand) { break }
+  $chk = SquareCheck $cand
+  if ($chk.Status -eq 'ok') { $sq = $cand; $sqName = $chk.Name; $cn = if ($chk.Country) { " ($($chk.Country))" } else { "" }; Write-Host "Square accepted the token: $($chk.Name)$cn"; break }
+  elseif ($chk.Status -eq 'refused') { Write-Host "Square did not accept that token. Check that it is the Production token (not Sandbox) from your own app, then paste it again, or press Enter to skip." }
+  else { Write-Host "Could not reach Square to check it (internet?). The token will be saved anyway; check it on the admin page."; $sq = $cand; break }
+}
+$Shop = ""
+if ($sqName -and $sqName -ne 'your Square account') { $Shop = $sqName; Write-Host "Shop name on receipts (taken from Square): $Shop   (you can change it later on the admin page)" }
+if (-not $Shop) { $Shop = Ask "Shop name (shown on receipts)" ""; if (-not $Shop) { Die "A shop name is needed." } }
 $slug = ($Shop.ToLower() -replace '[^a-z0-9]+', '-').Trim('-')
 if ($slug.Length -gt 30) { $slug = $slug.Substring(0, 30).Trim('-') }
 if (-not $slug) { $slug = 'shop' }
@@ -74,10 +120,14 @@ if ($Here) {
   if ($bk -eq 'y') { $Backup = $true; GhLogin }
 }
 $ghUser = ""; if ($Backup) { $ghUser = (gh api user --jq .login 2>$null) }
-$base = "$slug-receipt"; $WName = $base; $n = 1
-while ((Test-Path (Join-Path $HOME $WName)) -or ($Backup -and ((gh repo view "$ghUser/$WName" *> $null; $LASTEXITCODE) -eq 0)) -or (WorkerExists $WName)) {
-  $n++; $WName = "$base-$n"
-  if ($n -ge 20) { Die "Could not find a free short name." }
+function NameTaken($nm) { return ((Test-Path (Join-Path $HOME $nm)) -or ($Backup -and ((gh repo view "$ghUser/$nm" *> $null; $LASTEXITCODE) -eq 0)) -or (WorkerExists $nm)) }
+$WName = "receipt"   # plain and shop-neutral; only if it is taken do we add the shop name, then a number
+if (NameTaken $WName) {
+  $base = "$slug-receipt"; $WName = $base; $n = 1
+  while (NameTaken $WName) {
+    $n++; $WName = "$base-$n"
+    if ($n -ge 20) { Die "Could not find a free short name." }
+  }
 }
 $Dir = Join-Path $HOME $WName
 Write-Host "Short name for the web address: $WName"
@@ -87,12 +137,14 @@ $Tmp = Join-Path $env:TEMP ("receipt-" + [guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path $Tmp | Out-Null
 if ($Here) {
   New-Item -ItemType Directory -Path $Dir | Out-Null
-  $skip = @('.git', 'wt', 'node_modules', '.wrangler', 'wrangler.jsonc', 'config.json', '.dev.vars', '.upstream')
-  Get-ChildItem $HereDir -Force | Where-Object { $skip -notcontains $_.Name } | ForEach-Object { Copy-Item $_.FullName $Dir -Recurse -Force }
+  $skip = @('.git', 'wt', 'tests', 'node_modules', '.wrangler', 'wrangler.jsonc', 'config.json', '.dev.vars', '.upstream')
+  Get-ChildItem $HereDir -Force | Where-Object { ($skip -notcontains $_.Name) -and (@('.command', '.bat') -notcontains $_.Extension) } | ForEach-Object { Copy-Item $_.FullName $Dir -Recurse -Force }
 } else {
   gh repo clone $Source "$Tmp\src" -- --branch $Branch --depth 1 *> $null
   if ($LASTEXITCODE -ne 0) { Die "Could not copy $Source. Ask the owner to invite your GitHub account." }
   Remove-Item "$Tmp\src\.git" -Recurse -Force
+  Remove-Item "$Tmp\src\tests" -Recurse -Force -ErrorAction SilentlyContinue
+  Get-ChildItem "$Tmp\src" -File | Where-Object { @('.command', '.bat') -contains $_.Extension } | Remove-Item -Force
   Copy-Item "$Tmp\src" $Dir -Recurse
 }
 Set-Location $Dir
@@ -122,15 +174,19 @@ $wr = @"
 }
 "@
 WriteText "$Dir\wrangler.jsonc" $wr
-WriteText "$Dir\.upstream" "SOURCE=$Source`nBRANCH=$Branch`n"
+if ($Here) { WriteText "$Dir\.upstream" "MODE=zip`n" } else { WriteText "$Dir\.upstream" "SOURCE=$Source`nBRANCH=$Branch`n" }
 git init -q -b main
-$who = (gh api user --jq .login)
-if (-not (git config user.email)) { git config user.name $who; git config user.email "$who@users.noreply.github.com" }
+if (-not (git config user.email)) {
+  if ($Backup) { $who = (gh api user --jq .login); git config user.name $who; git config user.email "$who@users.noreply.github.com" }
+  else { git config user.name "Shop owner"; git config user.email "shop@example.invalid" }
+}
 git add -A
 git commit -q -m "New shop: $Shop"
 
-gh repo create $WName --private --source=. --push | Out-Null
-if ($LASTEXITCODE -ne 0) { Die "Could not create the GitHub repo." }
+if ($Backup) {
+  gh repo create $WName --private --source=. --push | Out-Null
+  if ($LASTEXITCODE -ne 0) { Die "Could not create the GitHub repo." }
+}
 
 Say "Step 5 of 6: putting your shop online"
 $log = "$Tmp\deploy.log"
@@ -144,18 +200,22 @@ $b = New-Object byte[] 12
 [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
 $Admin = (($b | ForEach-Object { $_.ToString('x2') }) -join '')
 Secret 'ADMIN_TOKEN' $Admin
-Write-Host "Square needs a 'Production access token' from your own Square Developer app."
-Write-Host "Open https://developer.squareup.com/console/en/apps > your app > Credentials > Production."
-Write-Host "Press Enter to skip and add it later."
-$sec = Read-Host "Square Production access token (hidden)" -AsSecureString
-$sq = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
 if ($sq) { Secret 'SQUARE_ACCESS_TOKEN' $sq }
 
 Say "Done. Your shop is live."
 Write-Host "Admin page:  $Url/admin"
 Write-Host "Password:    $Admin     (save it in a password manager now; it is not stored anywhere else)"
 Write-Host "NFC link:    $Url/r/any"
-Write-Host "Next: open the admin page and follow the Next step card. Press 'Create the webhook for me' once the Square token is added."
+Write-Host "Webhook address (the admin page creates it for you): $Url/webhook"
+Say "Checklist"
+Write-Host "  [x] Shop is online"
+Write-Host "  [x] Admin password made"
+if ($sq) { Write-Host "  [x] Square token saved" } else { Write-Host "  [ ] Square token: not added yet (add it, then press 'Create the webhook for me' on the admin page)" }
+Write-Host "  [ ] Admin page > Next step card > press 'Create the webhook for me'"
+Write-Host "  [ ] Admin page > import your shop name, currency and branches from Square"
+Write-Host "  [ ] Test: make a small sale, then tap the NFC tag"
+OpenPage "$Url/admin"
+try { Set-Clipboard -Value $Admin; Write-Host "(The admin password is copied: paste it on the admin page, then clear your clipboard.)" } catch { }
 Write-Host "Your files are in $Dir."
 if ($Here) {
   Write-Host "UPDATES ARE MANUAL for this shop: it was set up from a zip, so it does not follow new versions by itself."

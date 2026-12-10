@@ -77,7 +77,7 @@ export function sanitizeConfig(c = {}, fallback) {
     testMode: c.testMode === true,
     accounts: {},
     fromSquare: { social: c.fromSquare?.social === true, policy: c.fromSquare?.policy === true, text: c.fromSquare?.text === true },
-    whatsapp: { text: s(c.whatsapp?.text, 400) || 'Hi {name}, thank you for visiting {shop}! Here is your receipt: {link}', country: String(c.whatsapp?.country || '94').replace(/\D/g, '').slice(0, 4) || '94', button: c.whatsapp?.button === true },
+    whatsapp: { text: s(c.whatsapp?.text, 400) || 'Hi {name}, thank you for visiting {shop}! Here is your receipt: {link}', country: String(c.whatsapp?.country || '').replace(/\D/g, '').slice(0, 4), button: c.whatsapp?.button === true },
     locations: {}
   };
   if (!out.sections.length) out.sections = fallback?.sections || ['receipt', 'actions'];

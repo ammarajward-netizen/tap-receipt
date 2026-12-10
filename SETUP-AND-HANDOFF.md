@@ -1,4 +1,4 @@
-# Receipt app: setup, updates and handoff (v1.35.1)
+# Receipt app: setup, updates and handoff (v1.38.1)
 
 A self-hosted "tap an NFC card, get the receipt" system for a Square shop. One Cloudflare Worker per shop. No secrets are written in this file: it only says where they go.
 
@@ -17,7 +17,9 @@ A self-hosted "tap an NFC card, get the receipt" system for a Square shop. One C
 Before you start:
 1. The person has a GitHub account, and you have **invited it** to the source repo (GitHub, `receipt-app`, Settings, Collaborators). They must accept the invite.
 2. They have a Cloudflare account (free).
-3. They make their own Square developer app and copy its **Production access token** (Square Developer Dashboard https://developer.squareup.com/console/en/apps, then their app, Credentials, Production). The script asks for it with hidden input. They can skip it and add it later.
+3. They make their own Square app and copy its **Production access token**, using their normal Square login (no separate developer account). Exact clicks are in `README.md`, section "Make your Square app": Applications, big **+**, name, press **Skip** on the two questions (they grant no permissions), Credentials, switch **Sandbox** to **Production**, **Show**, copy. The token is full-access and has no permissions to choose. The script asks for it with hidden input. They can skip it and add it later.
+
+**Easiest way to run the script:** unpack the zip and double-click `Setup (Mac).command` or `Setup (Windows).bat` (updates: `Update (Mac).command` / `Update (Windows).bat` from the newly unpacked folder). macOS may need right-click, Open the first time.
 4. They use a Mac (or Windows, see below). If `gh` (GitHub's helper) is missing, the script installs it.
 
 **If they have no GitHub or Cloudflare account yet:** both are free and the script cannot create them for the person (each needs an email check). Order:
@@ -34,7 +36,7 @@ Then, in Terminal (after `gh auth login` once):
 gh api "repos/ammarajward-netizen/receipt-app/contents/tools/setup.sh?ref=stable" -H "Accept: application/vnd.github.raw" > ~/setup.sh
 bash ~/setup.sh
 ```
-The script asks only for the shop name. It works out the short web-address name itself (and adds `-2`, `-3` if that name is taken in their GitHub, Cloudflare or folders, so it never overwrites an existing shop), opens browser windows for GitHub and Cloudflare (press Allow), deploys, and prints the **admin address, an admin password and the NFC link**. Save the password in a password manager at once; it is shown only once.
+The script asks for the Square token first and takes the shop name from Square (it asks for the name only if the token is skipped). The short web-address name is `receipt`; if that is taken in their GitHub, Cloudflare or folders it becomes `<shop>-receipt`, then `-2`, `-3`, so it never overwrites an existing shop, opens browser windows for GitHub and Cloudflare (press Allow), deploys, and prints the **admin address, an admin password and the NFC link**. Save the password in a password manager at once; it is shown only once.
 
 **On Windows** (PowerShell; scripts added in 1.34.0 and not yet tested on a real Windows computer):
 ```
@@ -84,7 +86,7 @@ Delete: its Square webhook subscription (Square Developer Dashboard, Webhooks), 
 ## What it is
 Cloudflare Worker + one SQLite Durable Object (`Store`), plain JavaScript, no npm dependencies. After a Square payment, the Worker records the sale; an NFC card or QR opens `/r/<tag|locationId|deviceId|any>` which claims the oldest unclaimed sale for that register and shows a branded receipt page. Admin is one file with inline JS.
 
-Read `CHANGELOG.md` for the full release history (the old `HANDOFF.md` has detail up to 1.29.1 on sales page, loyalty, refunds, PDF layouts and Square accounts; the code is the source of truth).
+Read `CHANGELOG.md` for the full release history; the code is the source of truth.
 
 ## File map
 - `src/index.js` Worker entry: webhook, tap flow, claim queue, `/receipt/<id>`, `/event`, `/signup`, `/feedback`, `/logo/<id>`, `/version`, `/oauth/square/callback`, `/sales`, `/s/<key>`, the whole `/admin` API, hourly maintenance alarm.
@@ -94,7 +96,7 @@ Read `CHANGELOG.md` for the full release history (the old `HANDOFF.md` has detai
 - `tools/AI-SETUP-HELPER.md` instructions for an AI assistant that guides a shop owner through setup or an update (give it to the assistant together with this file).
 - `tools/setup.ps1` and `tools/update.ps1`: the Windows (PowerShell) versions of setup and update. Same steps; secrets are saved with `wrangler secret bulk` from a temporary file (piping would add a line break to the secret). Untested on real Windows.
 - `tools/setup.sh` new-shop setup. `tools/update.sh` update a shop. `tools/publish.sh` owner publishes to the source repo. `tools/source.txt` source repo name. `tools/config.template.json` starter settings (empty links on purpose).
-- `tests/` Node test suites and mock servers. Not shipped to Cloudflare.
+- `tests/` Node test suites; run them all with `bash tests/run-all.sh`. Not shipped to Cloudflare, and `setup.sh`/`setup.ps1` do not copy them into a shop's own folder (they stay in the project zip and the source repo for developers).
 - Not in the repo by rule: `wrangler.jsonc`, `config.json` (every shop has its own).
 
 ## Environment
@@ -116,16 +118,13 @@ Plain vars in `wrangler.jsonc`: `RECEIPT_MAX_AGE_SECONDS` "180", `TAGS` {}, opti
 
 ## Release process
 1. Bump `src/version.js` (`VERSION`, `BUILD_DATE`), `package.json`, add a `CHANGELOG.md` entry, and update the version regex and the `st.version` line in `tests/test9.mjs`.
-2. Run the tests: `bash tests/sync.sh` from the project root (builds `wt/`, a Node copy with rewritten imports), then `cp tests/*.mjs tests/*.png wt/ ; cd wt ; node testN.mjs`. All suites pass except `test3` "loyalty looked up only when section shown" (known false-fail). `test27` auto address, `test28` webhook create, `ui30.cjs` Next-step card (Playwright, needs `web15.mjs` running on :3085).
-3. Deliver update zips `amore-receipt-vX.Y.Z-UPDATE.zip` with only the changed files plus `CHANGELOG.md`, `package.json`, `src/version.js`. Tell the owner to merge with `unzip -o`.
-4. Owner tests on a throwaway or own shop, then `publish.sh` and later `publish.sh stable`.
+2. Run all tests: `bash tests/run-all.sh` (it builds `wt/`, a Node copy with rewritten imports, and runs every suite; it must print `ALL TESTS OK`, nothing is filtered out).
+3. Deliver ONLY the full project zip `amore-receipt-vX.Y.Z-FULL-PROJECT.zip` (no `wrangler.jsonc`, `config.json`, `wt/`). Never a changed-files-only zip: `update.sh --from` replaces `src/` and `tools/` wholesale and refuses a partial folder.
+4. Owner tests on a throwaway shop (`bash tools/setup.sh --here` from the unpacked folder), then updates the live repo, then `tools/publish.sh` and later `publish.sh stable`.
 
-## Pending for the original (live) repo
-The owner has chosen not to upload anything to the live repo until the roadmap is finished. At the end give one combined update zip from 1.29.1 to the latest: `src/index.js`, `src/admin.html`, `src/version.js`, `CHANGELOG.md`, `package.json`, `README.md`, `tools/` (optional), and the new tests. Never include `wrangler.jsonc` or `config.json`. Live shops still have `SQUARE_NOTIFICATION_URL` set; it keeps working and can be removed later. Verify `/version` on each shop after upload.
-
-## Roadmap status
-Done and proven on real Square and a real Cloudflare account: 1 self-detected address (1.30.0), 2 auto-create webhook and key (1.31.x), 3 Next-step card (1.32.0), 4 and 5 setup, update and publish scripts (1.33.x, tested on a second Cloudflare account), 6 this guide, 7 AI helper file (`tools/AI-SETUP-HELPER.md`, 1.33.3).
-Not done: 8 a "Deploy to Cloudflare" button in the README (not verified to exist; test on a fresh account).
+## Status
+- The live repo (`NFC-Receipt`) and the private source repo (`receipt-app`, branch `stable`) are updated only when the owner says, after a release is proven on a throwaway shop. Live shops still have `SQUARE_NOTIFICATION_URL` set; it keeps working and can be removed later. Verify `/version` on each shop after an update.
+- 1.38.0 prepared the project for a public repo: MIT `LICENSE`, `html2canvas` bundled and served from the shop itself (`/vendor/html2canvas.min.js`, no outside site is contacted), neutral files in `tools/public/` and `publish.sh public` for the Deploy to Cloudflare button (untested on a fresh account). **The repo is still private; the owner decides when it goes public.** Before going public also check: the owner's GitHub name appears in `tools/setup.sh`, `tools/setup.ps1`, `tools/source.txt` and this guide as the default source repo.
 
 ## Rules from the owner (do not break)
 1. Keep replies short and plain; the owner is not a developer (Mac user, one step at a time with copy-paste commands, short answers like "yes" or a number).

@@ -7,8 +7,8 @@
   --sys:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,"Segoe UI",Roboto,sans-serif;
   --spring:linear(0,.056,.1761,.3144,.4474,.5647,.663,.7426,.8055,.8543,.8917,.92,.9412,.957,.9687,.9773,.9836,.9881,.9915,.9939,.9956,.9969,.9978,.9984,1);--spring-d:.45s;
   --r-card:14px;--r-ctl:10px;--r-pill:99px;--hair:.5px;color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--ink:#fff;--mute:#98989f;--line:#38383a;--ac:#0a84ff;--aci:#00121f;--pos:#30d158;--bad:#ff453a;--bar:#25375a;--tint:#2c2c2e;--hero:#1c1c1e;--heroi:#fff;--page:#000;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--ink:#fff;--mute:#98989f;--line:#38383a;--ac:#0a84ff;--aci:#00121f;--pos:#30d158;--bad:#ff453a;--bar:#25375a;--tint:#2c2c2e;--hero:#1c1c1e;--heroi:#fff;--page:#000;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1e20;--card:#191b1c;--ink:#e8eaed;--mute:#9aa0a6;--line:#2b2e31;--ac:#0a84ff;--aci:#00121f;--pos:#30d158;--bad:#ff453a;--bar:#25375a;--tint:#232527;--hero:#191b1c;--heroi:#e8eaed;--page:#1c1e20;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1e20;--card:#191b1c;--ink:#e8eaed;--mute:#9aa0a6;--line:#2b2e31;--ac:#0a84ff;--aci:#00121f;--pos:#30d158;--bad:#ff453a;--bar:#25375a;--tint:#232527;--hero:#191b1c;--heroi:#e8eaed;--page:#1c1e20;color-scheme:dark}
 :root{--muted:var(--mute);--soft:var(--tint);--accent:var(--ac);--on:var(--aci);--ok:var(--pos);--warn:#6b5200;--warnbg:#ffeb9c;--badbg:color-mix(in srgb,var(--bad) 10%,var(--card));--okbg:color-mix(in srgb,var(--pos) 10%,var(--card))}
 *{box-sizing:border-box}html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--sys);padding:env(safe-area-inset-top,0) 0 0}
@@ -41,7 +41,7 @@ button.b{font-weight:500;white-space:nowrap}button.p{background:var(--ac);border
 .head>.b,.head .row .b,td .b,.save .b,.seg button,.tbar .b{min-height:34px;padding:0 12px;font-size:.92rem}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}
 @media(max-width:600px){.g2,.g3{grid-template-columns:1fr}}
-.row{display:flex;gap:10px;align-items:center}.row.wrap{flex-wrap:wrap}.row>input{flex:1}
+.row{display:flex;gap:10px;align-items:center}.row.wrap{flex-wrap:wrap}.row>input{flex:1;min-width:0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}@media(max-width:600px){.tiles{grid-template-columns:1fr 1fr}}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:12px 14px}.tile small{display:block;color:var(--mute);font-size:.8rem}.tile b{font-size:1.05rem;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.card{overflow-x:auto}}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:8px 6px;border-top:var(--hair) solid var(--line);vertical-align:middle}th{color:var(--mute);font-weight:600;border-top:0}td.r,th.r{text-align:right}
@@ -118,21 +118,21 @@ details.help{margin:8px 0;color:var(--mute);font-size:.92rem}details.help summar
 
 /* Square Dashboard look: quiet, white, small type, one level of boxes, left sidebar on wide screens, SQ Market font (Apache-2.0, see THIRD-PARTY.md). Remove this block to go back to the Ledger look. */
 @font-face{font-family:"SQ Market";src:url(/fonts/sqmarket-regular.woff) format("woff");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"SQ Market";src:url(/fonts/sqmarket-medium.woff) format("woff");font-weight:500;font-style:normal;font-display:swap}@font-face{font-family:"SQ Market";src:url(/fonts/sqmarket-bold.woff) format("woff");font-weight:600 800;font-style:normal;font-display:swap}
-:root{--bg:#fff;--card:#fff;--ink:#000;--mute:#6b6b6b;--line:#ececec;--ac:#101010;--aci:#fff;--bar:#ededed;--tint:#f3f3f3;--hero:#1a1a1a;--heroi:#fff;--page:#fff;--side:#f9f9f9;--pos:#0a7a3d;--r-card:12px;--r-ctl:8px;--hair:1px;
+:root{--bg:#fff;--card:#fff;--ink:#000;--mute:#6b6b6b;--line:#ececec;--ac:#101010;--aci:#fff;--bar:#ededed;--tint:#f3f3f3;--hero:#1a1a1a;--heroi:#fff;--page:#fff;--side:#f9f9f9;--pos:#0a7a3d;--r-card:12px;--r-ctl:8px;--hair:1px;--thb:#e2e2e2;--tdb:#f1f1f1;--chokb:#e5ffee;--chok:#137a37;--chinb:#e8f0ff;--chin:#1d4ed8;
   --sys:"SQ Market","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ac:#fff;--aci:#000;--bar:#2c2c2e;--ink:#fff;--line:#2a2a2c;--page:#000;--side:#111}}
-:root[data-theme="dark"]{--ac:#fff;--aci:#000;--bar:#2c2c2e;--ink:#fff;--line:#2a2a2c;--page:#000;--side:#111}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ac:#fff;--aci:#191b1c;--bar:#2b2e31;--ink:#e8eaed;--line:#2b2e31;--page:#1c1e20;--side:#1c1e20;--thb:#34373a;--tdb:#25282a;--chokb:#12301f;--chok:#3ddc84;--chinb:#1b2a4a;--chin:#7aa7ff}}
+:root[data-theme="dark"]{--ac:#fff;--aci:#191b1c;--bar:#2b2e31;--ink:#e8eaed;--line:#2b2e31;--page:#1c1e20;--side:#1c1e20;--thb:#34373a;--tdb:#25282a;--chokb:#12301f;--chok:#3ddc84;--chinb:#1b2a4a;--chin:#7aa7ff}
 body{background:var(--page);font-size:13.5px;line-height:1.5}
 h2{font-size:15px;font-weight:600}h3{font-size:14px;font-weight:600;margin:16px 0 6px}.small{font-size:13px}label{font-size:13px;font-weight:400}
 .brand b{font-size:15px;font-weight:600;letter-spacing:0}
 main{gap:16px}main::before{grid-column:1/-1;font-size:24px;font-weight:600;line-height:1.2;margin:6px 2px 2px}
 body[data-tab=home] main::before{content:"Home"}body[data-tab=design] main::before{content:"Design"}body[data-tab=locations] main::before{content:"Locations"}body[data-tab=cards] main::before{content:"NFC & QR"}body[data-tab=customers] main::before{content:"Customers"}body[data-tab=settings] main::before{content:"Settings"}body[data-tab=testsale] main::before{content:"Test sale"}.tsl{max-height:430px;overflow:auto;margin-top:10px}.tsi{display:flex;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;margin:0 0 6px;text-align:left}.tsi:hover{background:var(--soft,rgba(128,128,128,.1))}.tsc{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.tsc .n{flex:1;min-width:0}.tsc .n small{display:block;color:var(--mute)}.tsq{display:flex;align-items:center;gap:6px}.tsq button{width:28px;height:28px;border-radius:50%;padding:0}.tst{display:flex;justify-content:space-between;font-weight:700;font-size:1.15rem;padding:12px 0}.tsg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.card,.acc,.banner{background:var(--card);border:1px solid #ececec;border-radius:12px;box-shadow:none}.card,.banner{padding:20px}
+.card,.acc,.banner{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:none}.card,.banner{padding:20px}
 .tile{border:0;background:none;padding:4px 0}.tile small{font-size:12px}.tile b{font-size:20px;font-weight:600}
 .chk{border-color:transparent}.regc,.qrs figure{border-color:var(--line)}
 .status .val,.attn .ttl,.acc>summary b{font-weight:600;font-size:15px}.wiz aside h2,.wizc h2{font-size:22px;font-weight:600;letter-spacing:0}
 input,select,textarea,button{font-size:14px;min-height:40px;border-width:1.5px;border-color:#e3e3e3}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(input,select,textarea,button){border-color:#3a3a3c}}:root[data-theme="dark"] :is(input,select,textarea,button){border-color:#3a3a3c}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(input,select,textarea,button){border-color:#34373a}}:root[data-theme="dark"] :is(input,select,textarea,button){border-color:#34373a}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:0}
 button{border-radius:999px}select,input,textarea{border-radius:10px}.sw i{border-radius:99px}
 select{-webkit-appearance:none;appearance:none;padding:8px 38px 8px 10px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23777' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px;text-overflow:ellipsis;cursor:pointer}
@@ -141,15 +141,15 @@ button.b{background:var(--tint);border-color:transparent;font-weight:500;padding
 button.b.p,button.p{background:var(--ac);border-color:var(--ac);color:var(--aci);font-weight:500}
 button.b.g,button.g{background:none;border-color:transparent;color:var(--mute)}button.b.d,button.d{color:var(--bad)}
 .head>.b,.head .row .b,td .b,.save .b,.tbar .b{min-height:32px;font-size:13px}
-th{font-size:13px;font-weight:500;color:var(--ink);border-bottom:2px solid #e2e2e2}th,td{padding:12px 8px;border-top:1px solid #f1f1f1}thead th{border-top:0}td{font-size:13px}
-.chip,.pill{font-weight:500;font-size:12px}.chip{background:var(--bar);color:var(--mute)}.chip.ok{background:#e5ffee;color:#137a37}.chip.in{background:#e8f0ff;color:#1d4ed8}
+th{font-size:13px;font-weight:500;color:var(--ink);border-bottom:2px solid var(--thb)}th,td{padding:12px 8px;border-top:1px solid var(--tdb)}thead th{border-top:0}td{font-size:13px}
+.chip,.pill{font-weight:500;font-size:12px}.chip{background:var(--bar);color:var(--mute)}.chip.ok{background:var(--chokb);color:var(--chok)}.chip.in{background:var(--chinb);color:var(--chin)}
 main a:not(.b):not(.btn){color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:3px}
 .swl{font-size:14px}.sec{border-top-color:var(--line)}
 @media(min-width:821px){
   body{display:grid;grid-template-columns:224px minmax(0,1fr);grid-auto-rows:min-content;min-height:100vh}
-  header.top{grid-column:1;grid-row:1/span 30;position:sticky;top:0;height:100vh;flex-direction:column;align-items:stretch;gap:4px;padding:14px 12px;border-bottom:0;border-right:1px solid #ececec;background:var(--side);overflow-y:auto}
+  header.top{grid-column:1;grid-row:1/span 30;position:sticky;top:0;height:100vh;flex-direction:column;align-items:stretch;gap:4px;padding:14px 12px;border-bottom:0;border-right:1px solid var(--line);background:var(--side);overflow-y:auto}
   body>*:not(header){grid-column:2}
-  header.top .brand{padding:11px 14px;margin-bottom:12px;border:1.5px solid #ececec;border-radius:14px}header.top .brand b{font-weight:500;font-size:14px}header.top .brand svg{width:24px;height:24px;flex-basis:24px;border-radius:6px}
+  header.top .brand{padding:11px 14px;margin-bottom:12px;border:1.5px solid var(--line);border-radius:14px}header.top .brand b{font-weight:500;font-size:14px}header.top .brand svg{width:24px;height:24px;flex-basis:24px;border-radius:6px}
   nav:not(.plain){flex-direction:column;background:none;border:0;padding:0;gap:1px}
   nav .hl{display:none}
   nav button{justify-content:flex-start;gap:12px;padding:8px 12px;min-height:38px;border-radius:8px;color:var(--ink);font-weight:500;font-size:14px;background:none;border:0}
@@ -195,7 +195,7 @@ const area=(l,p,rows=4)=>`<label>${E(l)}<textarea rows="${rows}" oninput="set('$
 const chk=(l,p)=>`<label class="row" style="color:var(--ink)"><input type="checkbox" ${g(p)?'checked':''} onchange="set('${p}',this.checked)"> ${E(l)}</label>`;
 function listEd(p,nameLbl,urlLbl,hint){
   const a=g(p)||[];
-  return (hint?`<p class="muted small">${hint}</p>`:'')+a.map((x,i)=>`<div class="row" style="margin:6px 0"><input value="${E(x.name)}" placeholder="${nameLbl}" oninput="set('${p}.${i}.name',this.value)"><input value="${E(x.url)}" placeholder="${urlLbl}" oninput="set('${p}.${i}.url',this.value)"><button class="b d" onclick="delRow('${p}',${i})">✕</button></div>`).join('')
+  return (hint?`<p class="muted small">${hint}</p>`:'')+a.map((x,i)=>`<div class="row wrap" style="margin:6px 0"><input style="min-width:130px" value="${E(x.name)}" placeholder="${nameLbl}" oninput="set('${p}.${i}.name',this.value)"><input value="${E(x.url)}" placeholder="${urlLbl}" oninput="set('${p}.${i}.url',this.value)"><button class="b d" onclick="delRow('${p}',${i})">✕</button></div>`).join('')
    +`<button class="b" onclick="addRow('${p}')">+ Add</button>`}
 function addRow(p){if(!g(p))set(p,[]);g(p).push({name:'',url:''});dirty=true;redraw()}
 function delRow(p,i){g(p).splice(i,1);dirty=true;redraw()}
@@ -258,6 +258,17 @@ async function logoColours(locId){
     const c=dominantColour(img);if(!c)throw new Error('The logo has no usable colour (it looks plain white).');
     return paletteFrom(c)}
   finally{URL.revokeObjectURL(url)}}
+async function importAll(){
+  sqNote='Reading Square…';redraw();
+  if(!SQ){await loadSquare()}
+  if(!SQ){sqNote=sqErr;return redraw()}
+  if(!SQ.length){sqNote='No Square locations found';return redraw()}
+  await fillBrand();
+  try{await api('/admin/api/registers/import','POST',{});S.registers=(await api('/admin/api/state')).registers}catch(e){}
+  const act=SQ.filter(x=>!x.status||x.status==='ACTIVE');
+  for(const q of (act.length?act:SQ))importLoc(q.id);
+  const c=SQM&&SQM.currency?' · currency '+SQM.currency:'';
+  sqNote='Imported shop name, '+(act.length||SQ.length)+' branch(es)'+c+'. Check it, then press Save changes';dirty=true;redraw();flash('Imported from Square. Press Save changes to keep it')}
 async function matchBrand(){
   sqNote='Reading Square…';redraw();
   if(!SQ){await loadSquare()}
@@ -271,6 +282,11 @@ async function matchBrand(){
   try{const p=await logoColours(q.id);b.accent=p.accent;b.bg=p.bg;b.ink=p.ink;sqNote='Matched to your Square brand ('+p.accent+').'}
   catch(e){sqNote='Details filled, but colours not changed: '+e.message}
   redraw()}
+async function importRegs(){
+  try{const r=await api('/admin/api/registers/import','POST',{});const st=await api('/admin/api/state');S.registers=st.registers;
+    flash(r.found?('Found '+r.found+' register'+(r.found===1?'':'s')+' in Square'):'No registers found in the last 90 days of Square sales');}
+  catch(e){flash('Could not read registers from Square: '+(e.message||e))}
+  redraw()}
 async function purgeOld(){
   if(!confirm('Remove every stored sale that has no register attached? This clears older web orders. Counter sales that came from a register are kept.'))return;
   const r=await api('/admin/api/purge-noregister','POST',{});testMsg='Removed '+r.removed+' stored sale(s).';await load()}
@@ -283,8 +299,8 @@ function registersCard(){
     const info=`<b>${E(nm)}</b><div class="muted small">${E(branchOf(r.locationId)||'')}</div><div class="muted small">${r.count} sale${r.count===1?'':'s'} · last ${E(ago(r.lastAt))}</div>`;
     return m?`<div class="regc"><div class="t"><img loading="lazy" alt="QR code for ${E(nm)}" src="/admin/qr?u=${encodeURIComponent(url)}${qs}"><div style="min-width:0">${info}</div></div><code>${E(url)}</code><div class="row"><button class="b" onclick="copy('${E(url)}')">Copy link</button><button class="b g" onclick="setTab('cards')">QR &amp; print</button></div></div>`
      :`<div class="regc"><div>${info}</div><label style="margin:0">Link name<input id="rt-${E(r.deviceId)}" value="${E(sug)}" aria-label="Tag name"></label><div class="row"><button class="b p" onclick="nameReg('${E(r.deviceId)}')">Name it</button></div></div>`}).join('');
-  return `<div class="card"><h2>Registers</h2><p class="muted small">Each register that has taken a sale appears here. Name it and give it its own card, so customers never get each other's receipt.</p>
-   ${R.length?`<div class="regs">${cardsH}</div>`:'<p class="muted">No registers yet. Make a small sale on the register you want to name and it will appear here within seconds.</p>'}</div>`}
+  return `<div class="card"><h2>Registers</h2><p class="muted small">Registers are read from Square's sales of the last 90 days, and new ones appear after their first sale. Name each one and give it its own card, so customers never get each other's receipt.</p>
+   ${R.length?`<div class="regs">${cardsH}</div>`:'<p class="muted">No registers yet. Press the button, or make a small sale on the register you want to name and it will appear within seconds.</p>'}<div class="row" style="margin-top:10px"><button class="b" onclick="importRegs()">Find registers from Square</button></div></div>`}
 async function nameReg(id){
   const r=(S.registers||[]).find(x=>x.deviceId===id),inpEl=document.getElementById('rt-'+id);if(!r||!inpEl)return;
   let tag=slug(inpEl.value)||'register',base=tag,n=2;const taken=t=>Object.entries(S.config.locations||{}).some(([k,l])=>l.tag===t&&k!==id);
@@ -395,7 +411,7 @@ function moveSecL(id,i,d){const a=S.config.locations[id].sections,j=i+d;if(j<0||
 function toggleSecL(id,n){const a=S.config.locations[id].sections,i=a.indexOf(n);i<0?a.push(n):a.splice(i,1);if(!a.length)a.push('receipt');dirty=true;redraw()}
 function ownSecs(id,on){const l=S.config.locations[id];if(on)l.sections=S.config.sections.slice();else delete l.sections;dirty=true;redraw()}
 function setTab(t){tab=t;draw();scrollTo(0,0);if(t==='setup')wizEnter()}
-const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',design:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.6 0-1.3-1.2-1.5-1.2-2.6 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.9 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',locations:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',cards:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v1M17 20h4v1"/>',customers:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .6 3.2 2.2 3.5 5.2"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
+const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',design:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.6 0-1.3-1.2-1.5-1.2-2.6 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.9 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',locations:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',cards:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v1M17 20h4v1"/>',customers:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .6 3.2 2.2 3.5 5.2"/>',settings:'<path d="M10.2 4.8 L10.5 2.5 L13.5 2.5 L13.8 4.8 L15.8 5.7 L17.6 4.2 L19.8 6.4 L18.3 8.2 L19.2 10.2 L21.5 10.5 L21.5 13.5 L19.2 13.8 L18.3 15.8 L19.8 17.6 L17.6 19.8 L15.8 18.3 L13.8 19.2 L13.5 21.5 L10.5 21.5 L10.2 19.2 L8.2 18.3 L6.4 19.8 L4.2 17.6 L5.7 15.8 L4.8 13.8 L2.5 13.5 L2.5 10.5 L4.8 10.2 L5.7 8.2 L4.2 6.4 L6.4 4.2 L8.2 5.7Z"/><circle cx="12" cy="12" r="3"/>'};
 const SALES_IC='<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>';
 const svg=(k,x)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${x||''}>${k}</svg>`;
 const CHK=svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',' stroke-width="3"'),CRS=svg('<path d="M6 6l12 12M18 6L6 18"/>',' stroke-width="3"'),EXC=svg('<path d="M12 6v8M12 18v.5"/>',' stroke-width="3"');
@@ -539,7 +555,7 @@ function settings(){
   const T=S.config.testMode,th=theme();
   return `<div class="card"><div class="head"><div><h2>Appearance</h2><p class="muted small">This admin panel only. Saved on this device.</p></div><div class="seg">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button class="${th===v?'on':''}" onclick="setTheme('${v}')">${l}</button>`).join('')}</div></div></div>`+`<div class="card"><div class="head"><div><h2>Which sales get a receipt</h2><p class="muted small">Web orders are skipped and not stored.</p></div></div>${sw('Counter sales only (ignore web orders)','ignoreOnline')}</div>
   <div class="card"><div class="head"><div><h2>Data &amp; alerts</h2><p class="muted small">Older receipts are deleted automatically. Email signups are kept until you delete them.</p></div></div>
-   <label>Keep receipts and private feedback for<select onchange="set('retentionDays',+this.value)">${[[30,'30 days'],[90,'90 days (recommended)'],[180,'180 days'],[365,'1 year'],[0,'Forever']].map(([v,t])=>`<option value="${v}" ${(g('retentionDays')==null?90:g('retentionDays'))===v?'selected':''}>${t}</option>`).join('')}</select></label>
+   <label>Keep receipts and private feedback for<select onchange="set('retentionDays',+this.value)">${[[30,'30 days'],[90,'90 days (recommended)'],[180,'180 days'],[365,'1 year'],[0,'No time limit (newest 3,000 receipts kept)']].map(([v,t])=>`<option value="${v}" ${(g('retentionDays')==null?90:g('retentionDays'))===v?'selected':''}>${t}</option>`).join('')}</select></label>
    <div class="g2">${inp('Alert me if no sale arrives for (hours)','alerts.noSalesHours','number')}${inp('Phone alert link (optional)','alerts.notifyUrl','url','https://ntfy.sh/your-private-topic')}</div>
    <p class="muted small" style="margin:0">A banner always shows on Home. For a phone message, install the free ntfy app, subscribe to a private topic name only you know, and paste <code>https://ntfy.sh/that-name</code>. Set the hours longer than your closed time (for example 24 if you close overnight).</p></div>
   <div class="card"><div class="head"><div><h2>Sales page link (no password)</h2><p class="muted small">Open this link once on the iPad and bookmark it or add it to the Home Screen. Anyone with the link can see sales and customer phone numbers, so keep it private.</p></div></div>
@@ -548,7 +564,7 @@ function settings(){
    <p class="muted small" style="margin:0">The link changes if you change your ADMIN_TOKEN secret.</p></div>
   <div class="card"><div class="head"><div><h2>WhatsApp message</h2><p class="muted small">Used by the Sales page. Write {name}, {shop}, {total} and {link} where you want them filled in.</p></div></div>
    <label>Message<textarea rows="3" oninput="set('whatsapp.text',this.value)" style="width:100%">${E(g("whatsapp.text"))}</textarea></label>
-   ${inp('Country code for numbers starting with 0','whatsapp.country','text','94')}
+   ${inp('Country code for phone numbers (leave empty to follow your Square country'+(S.waAuto?': +'+S.waAuto:'')+')','whatsapp.country','text',S.waAuto||'automatic')}
    <label class="row" style="color:var(--ink);margin:10px 0 0"><input type="checkbox" ${g('whatsapp.button')?'checked':''} onchange="set('whatsapp.button',this.checked)"> Show a "Chat with us on WhatsApp" button on the receipt</label>
    <p class="muted small" style="margin:4px 0 0">It opens WhatsApp to the phone number in Design → Brand, so use a WhatsApp number there. If the app isn't installed, the WhatsApp web link opens instead.</p></div>
   <div class="card"><div class="head"><div><h2>Test mode</h2><p class="muted small">Practise without an NFC card. It switches itself off after 48 hours.</p></div></div>
@@ -603,7 +619,7 @@ function accountsCard(){
 function locations(){
   const o=location.origin,L=S.config.locations||{};
   const imp=`<div class="card"><div class="head"><div><h2>Branches &amp; registers</h2><p class="muted small">Each branch or register gets its own link. Blank fields use your main settings.</p></div>
-   <button class="b p" onclick="loadSquare()">${SQ?'Refresh from Square':'Import from Square'}</button></div>
+   <div class="row"><button class="b p" onclick="importAll()">Import everything from Square</button><button class="b" onclick="loadSquare()">${SQ?'Refresh list':'Show Square locations'}</button></div></div>
   ${sqErr?`<p class="small" style="color:var(--bad);margin:0 0 8px">${E(sqErr)}</p>`:''}
   ${SQ?(SQ.length?`<table><tr><th>Square location</th><th>Details</th><th></th></tr>`+SQ.map(q=>`<tr><td><b>${E(q.name||q.id)}</b><br><span class="muted small">${(S.accounts||[]).length>1?E(acctName(q.accountId))+' · ':''}${E(q.id)}${q.status&&q.status!=='ACTIVE'?' · '+E(q.status):''}</span></td><td class="small muted">${E([q.address,q.phone,q.timezone].filter(Boolean).join(' · '))}</td><td><button class="b" onclick="importLoc('${E(q.id)}')">${(S.config.locations||{})[q.id]?'Fill blanks':'Add'}</button></td></tr>`).join('')+`</table>`:'<p class="muted small">Square returned no locations.</p>'):'<p class="muted small" style="margin:0">Import reads your branches, addresses and logos from Square.</p>'}
   <details class="help"><summary>Add by ID instead</summary><div class="row" style="margin-top:8px"><input id="newLoc" placeholder="Square location or register ID"><button class="b" onclick="addLoc()">Add</button></div></details></div>`;
@@ -671,7 +687,8 @@ function customers(){
   return `<div class="row wrap"><div class="seg"><button class="${cust==='signups'?'on':''}" onclick="cust='signups';redraw()">Email signups (${S.signups.length})</button><button class="${cust==='feedback'?'on':''}" onclick="cust='feedback';redraw()">Private feedback (${S.feedback.length})</button><button class="${cust==='loyalty'?'on':''}" onclick="cust='loyalty';redraw()">Loyalty (${(S.loyalty||[]).length})</button></div><input class="sbox" type="search" placeholder="Search" aria-label="Search" value="${E(custQ)}" oninput="custSearch(this.value)"></div><div id="custList" style="display:grid;gap:14px">`+(cust==='signups'?signups():cust==='loyalty'?loyaltyTab():feedback())+'</div>'}
 // ---- Test sale: pick Square items, check out, get a test receipt (nothing is charged) ----
 let TS={loc:'',items:null,err:'',busy:false,q:'',cart:[],disc:'',tax:'',tip:'',cur:'',msg:'',rows:[],cn:'',cp:''};
-const tsM=n=>(n/100).toFixed(2);
+const tsF=()=>{try{return Math.pow(10,new Intl.NumberFormat('en',{style:'currency',currency:TS.cur||'USD'}).resolvedOptions().maximumFractionDigits)}catch{return 100}};
+const tsM=n=>(n/tsF()).toFixed(Math.round(Math.log10(tsF())));
 function tsEnter(){if(TS.items===null&&!TS.busy){TS.busy=true;setTimeout(tsLoad,0)}}
 async function tsLoad(){TS.busy=true;try{const d=await api('/admin/api/catalog?loc='+encodeURIComponent(TS.loc));TS.items=d.items||[];TS.err=d.error||'';TS.cur=d.currency||''}catch(e){TS.items=[];TS.err='Could not load your Square items.'}TS.busy=false;redraw()}
 function tsRows(){
@@ -682,9 +699,9 @@ function tsRows(){
   return TS.rows.slice(0,80).map((x,i)=>`<button class="tsi" onclick="tsAdd(${i})"><span>${E(x.name)}${x.variation?` <span class="muted">· ${E(x.variation)}</span>`:''}</span><span>${tsM(x.price)}</span></button>`).join('');
 }
 function tsAdd(i){const x=TS.rows[i];if(!x)return;if(x.cur&&!TS.cur)TS.cur=x.cur;const c=TS.cart.find(y=>y.name===x.name&&y.variation===x.variation&&y.price===x.price);if(c)c.qty=Math.min(99,c.qty+1);else TS.cart.push({name:x.name,variation:x.variation,price:x.price,qty:1});TS.msg='';redraw()}
-function tsCustom(){const n=(TS.cn||'').trim(),p=Math.round((parseFloat(TS.cp)||0)*100);if(!n)return flash('Type a name for the item');TS.cart.push({name:n.slice(0,80),variation:'',price:p,qty:1});TS.cn='';TS.cp='';TS.msg='';redraw()}
+function tsCustom(){const n=(TS.cn||'').trim(),p=Math.round((parseFloat(TS.cp)||0)*tsF());if(!n)return flash('Type a name for the item');TS.cart.push({name:n.slice(0,80),variation:'',price:p,qty:1});TS.cn='';TS.cp='';TS.msg='';redraw()}
 function tsQty(i,d){const c=TS.cart[i];if(!c)return;c.qty+=d;if(c.qty<1)TS.cart.splice(i,1);else c.qty=Math.min(99,c.qty);redraw()}
-function tsCalc(){const sub=TS.cart.reduce((t,c)=>t+c.price*c.qty,0),disc=Math.min(sub,Math.max(0,Math.round((parseFloat(TS.disc)||0)*100))),taxp=Math.min(30,Math.max(0,parseFloat(TS.tax)||0)),tax=Math.round((sub-disc)*taxp/100),tip=Math.max(0,Math.round((parseFloat(TS.tip)||0)*100));return{sub,disc,taxp,tax,tip,total:sub-disc+tax+tip}}
+function tsCalc(){const sub=TS.cart.reduce((t,c)=>t+c.price*c.qty,0),disc=Math.min(sub,Math.max(0,Math.round((parseFloat(TS.disc)||0)*tsF()))),taxp=Math.min(30,Math.max(0,parseFloat(TS.tax)||0)),tax=Math.round((sub-disc)*taxp/100),tip=Math.max(0,Math.round((parseFloat(TS.tip)||0)*tsF()));return{sub,disc,taxp,tax,tip,total:sub-disc+tax+tip}}
 function tsTot(){const t=tsCalc(),el=document.getElementById('tsTot');if(el)el.textContent=(TS.cur?TS.cur+' ':'')+tsM(t.total)}
 async function tsCheckout(){
   if(!TS.cart.length)return;

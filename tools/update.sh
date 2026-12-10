@@ -7,11 +7,15 @@ main() {
   FROM=""; FORCE=0
   while [ $# -gt 0 ]; do case "$1" in --from) FROM="$2"; shift 2;; --force) FORCE=1; shift;; *) shift;; esac; done
   [ -f .upstream ] || die "This folder has no .upstream file, so it was not made by setup.sh."
-  . ./.upstream
+  # Read only the two settings we need from .upstream (never run the file as code).
+  SOURCE=$(sed -n 's/^SOURCE=//p' .upstream | head -1); BRANCH=$(sed -n 's/^BRANCH=//p' .upstream | head -1); BRANCH=${BRANCH:-stable}; MODE=$(sed -n 's/^MODE=//p' .upstream | head -1)
   TMP=$(mktemp -d)
   if [ -n "$FROM" ]; then
     [ -f "$FROM/src/version.js" ] || die "$FROM is not an unpacked app folder (no src/version.js)."
     NEWDIR="$(cd "$FROM" && pwd)"
+    [ "$NEWDIR" = "$(pwd)" ] && die "That is this same shop folder. Unpack the NEW zip into a different folder and point --from at that."
+    # A partial zip (only changed files) would wipe files the app needs: refuse unless every file we have is also in the new folder.
+    for f in src/* tools/update.sh tools/setup.sh; do [ -e "$NEWDIR/$f" ] || die "The new folder has no $f. It looks like a partial (update-only) zip. Use the FULL project zip."; done
   elif [ "$MODE" = zip ]; then
     echo "This shop was set up from a zip, so updates are MANUAL."
     echo "Unpack the newer zip, then run:  bash tools/update.sh --from <the unpacked folder>"

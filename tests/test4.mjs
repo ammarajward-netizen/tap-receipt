@@ -9,5 +9,5 @@ const b=JSON.stringify({type:'payment.updated',data:{object:{payment:{id:'P1',st
 await call('/webhook',{method:'POST',body:b,headers:{'x-square-hmacsha256-signature':nodeCrypto.createHmac('sha256','k').update(env.SQUARE_NOTIFICATION_URL+b).digest('base64')}});
 const cfg=(await (await call('/admin/api/state',{headers:A})).json()).config;
 const run=async(secs)=>{cfg.sections=secs;await call('/admin/api/config',{method:'PUT',headers:A,body:JSON.stringify(cfg)});calls.length=0;await call('/receipt/P1');return calls.filter(u=>u.includes('loyalty')).length};
-console.log('with loyalty section -> loyalty calls:',await run(['receipt','loyalty']));
-console.log('without loyalty section -> loyalty calls:',await run(['receipt','actions']));
+await run(['receipt','loyalty']); // (loyalty-on is asserted in test3: balance shown)
+const wo=await run(['receipt','actions']); console.log(wo===0?'PASS':'FAIL','loyalty section off -> loyalty is not looked up');

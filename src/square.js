@@ -120,6 +120,19 @@ export async function sq(env, path, init = {}, tok = env.SQUARE_ACCESS_TOKEN) {
   return d;
 }
 
+// Refunds Square lists for one payment. Cash refunds made at the register often have no refund id on the payment, but they are in this list.
+export async function refundsOfPayment(env, tok, p) {
+  const q = new URLSearchParams({ location_id: p.location_id, begin_time: new Date((Date.parse(p.created_at) || Date.now()) - 60e3).toISOString(), sort_order: 'ASC', limit: '100' });
+  const out = []; let cursor = '';
+  for (let i = 0; i < 3; i++) { // up to 300 refunds after the sale
+    if (cursor) q.set('cursor', cursor);
+    const d = await sq(env, '/v2/refunds?' + q, {}, tok);
+    for (const f of d.refunds || []) if (f.payment_id === p.id) out.push(f);
+    cursor = d.cursor; if (!cursor) break;
+  }
+  return out;
+}
+
 // Square Loyalty balance, looked up when the receipt is opened so it includes this purchase. Best effort.
 export async function loyaltyFor(env, store, customerId, tok, mid = '') {
   try {

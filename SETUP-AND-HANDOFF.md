@@ -1,4 +1,4 @@
-# Receipt app: setup, updates and handoff (v1.39.0)
+# Receipt app: setup, updates and handoff (v1.39.1)
 
 A self-hosted "tap an NFC card, get the receipt" system for a Square shop. One Cloudflare Worker per shop. No secrets are written in this file: it only says where they go.
 

@@ -1,7 +1,7 @@
 import { esc, money, html, json, msg, safeEq, toCsv, SEC } from './util.js';
 import { LOGIN } from './pages.js';
 import { qrLogo } from './logo.js';
-import { SQ_BASE, oauthReady, SCOPES, MID, oauthPost, allTokens, squareInfo, normPhone, withWaCountry, signupToSquare, sq, withSquareNotes, catalogItems } from './square.js';
+import { SQ_BASE, oauthReady, SCOPES, MID, oauthPost, allTokens, squareInfo, normPhone, withWaCountry, signupToSquare, sq, withSquareNotes, catalogItems, tokenFor, refundsOfPayment } from './square.js';
 import { getConfig, rtKey } from './store.js';
 import { appToken, saveToken, clearToken, tokenInfo, looksLikeToken } from './vault.js';
 import { webhookUrl, sigKey, salesKey, sessionValue, isAdmin } from './auth.js';
@@ -42,6 +42,28 @@ export async function admin(req, env, store, u) {
   if (p === '/sales' && req.method === 'GET') return html(SALES_HTML.replace(/\{\{SHOP\}\}/g, esc((await getConfig(store)).brand.name)));
 
   // Staff sales list (the /sales page): newest first, with the customer's phone when a Square customer was attached.
+  // "What did Square send for this refund?" Read-only, shows only refund-related facts (never tokens or card details). Without ?id= it uses the newest refunded sale.
+  if (p === '/admin/api/refund-peek' && req.method === 'GET') {
+    let id = u.searchParams.get('id') || '';
+    if (!id) id = ((await store.recent(100)).find(r => r.refunded) || {}).id || '';
+    if (!id || !MID.test(id)) return new Response('No refunded sale found yet. Make a small cash sale, refund it in Square, wait a minute, then open this page again.', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    const rec = await store.get('receipt:' + id), out = { version: VERSION, id, storedOnReceipt: { refunded: rec?.refunded, refunds: rec?.refunds } };
+    const tok = await tokenFor(env, store, rec?.merchantId); let pay = {};
+    const pickRefund = f => ({ id: f.id, status: f.status, reason: f.reason, created_at: f.created_at, amount_money: f.amount_money, destination_type: f.destination_type, unlinked: f.unlinked, payment_id: f.payment_id });
+    try {
+      pay = (await sq(env, `/v2/payments/${encodeURIComponent(id)}`, {}, tok)).payment || {};
+      out.payment = { status: pay.status, source_type: pay.source_type, location_id: pay.location_id, order_id: pay.order_id, created_at: pay.created_at, updated_at: pay.updated_at, total_money: pay.total_money, refunded_money: pay.refunded_money, refund_ids: pay.refund_ids };
+      if (pay.order_id) {
+        const o = (await sq(env, `/v2/orders/${encodeURIComponent(pay.order_id)}`, {}, tok)).order || {};
+        out.order = { state: o.state, refunds: (o.refunds || []).map(f => ({ id: f.id, reason: f.reason, status: f.status, created_at: f.created_at, amount_money: f.amount_money })),
+          returns: (o.returns || []).map(x => ({ source_order_id: x.source_order_id, return_line_items: (x.return_line_items || []).length, return_amounts: x.return_amounts })),
+          tenders: (o.tenders || []).map(t => ({ type: t.type, amount_money: t.amount_money })), return_tenders_count: (o.return_tenders || []).length };
+      }
+    } catch (e) { out.squareError = e.message; }
+    try { out.squareRefundList = (await refundsOfPayment(env, tok, { id, location_id: pay.location_id || rec?.locationId, created_at: pay.created_at })).map(pickRefund); } catch (e) { out.squareRefundListError = e.message; }
+    return new Response(JSON.stringify(out, null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+  }
+
   if (p === '/admin/api/sales' && req.method === 'GET') {
     return salesList(env, store);
   }

@@ -3,6 +3,11 @@
 Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
 Each release bumps `VERSION` in `src/version.js`.
 
+## 1.39.1 (2026-12-11)
+- **Cash refund reason, second try.** A real cash refund showed the REFUNDED stamp and amount but no "Reason · date" line (the order carried no refund details). When no reason or date is found, the app now also asks Square for its list of refunds for that payment (`GET /v2/refunds`, matched by payment id) and uses that. Read-only; if Square lists nothing the receipt looks the same as before. NOT yet proven on a real cash refund.
+- **Admin, Settings, "Check a refund":** opens `/admin/api/refund-peek`, which shows (read-only, no secrets) the refund-related facts Square holds for the newest refunded sale (or `?id=<payment id>`): payment, order refunds/returns/tenders, Square's refund list, and what the receipt stored. Use it if the reason line is still missing.
+- Test37.
+
 ## 1.39.0 (2026-12-11)
 - **Square token in the admin.** Locations tab, new "Square token" card: paste a new Production token, it is tested with Square first (a wrong one changes nothing), then saved encrypted (AES-GCM, key from `ADMIN_TOKEN`). The page can never read it back. A saved token wins over the `SQUARE_ACCESS_TOKEN` secret; "Remove saved token" goes back to the secret. If `ADMIN_TOKEN` is changed the saved token is ignored (the secret is used) and the card asks to paste it again. After saving, the app tells you if the Square app behind the token has no webhook for this shop yet. New file `src/vault.js`, new test36.
 - **Faster lookups.** A time index of real sales (`rt:<time>:<id>`) means a tap reads only the last few minutes of sales and the Sales page reads only the newest 700, not every stored receipt. The index is written when a sale is first seen, built once from existing receipts on the first Sales page visit after the upgrade, and cleaned up with retention. The admin Home page and the hourly housekeeping still read everything on purpose. New test35.

@@ -1,5 +1,5 @@
 import { title } from './util.js';
-import { MID, tokenFor, awardLoyalty, sq } from './square.js';
+import { MID, tokenFor, awardLoyalty, sq, refundsOfPayment } from './square.js';
 import { getConfig } from './store.js';
 
 // Part of the order's tax that is already inside the prices (inclusive). undefined when Square does not say.
@@ -64,6 +64,13 @@ export async function handlePayment(env, store, p, mid = '') {
   // Fallback (1.29.1): some refunds (e.g. cash) come without refund ids; Square keeps the reason on the order itself.
   if (p.refunded_money?.amount && !(refunds || []).some(f => f.reason || f.at) && (o.refunds || []).length) {
     refunds = o.refunds.slice(0, 5).map(f => ({ amount: f.amount_money?.amount, reason: String(f.reason || '').slice(0, 200), at: Date.parse(f.created_at) || undefined }));
+  }
+  // Fallback 2 (1.39.1): still no reason or date (cash refunds at the register): ask Square for its refunds of this payment.
+  if (tok && p.refunded_money?.amount && p.location_id && !(refunds || []).some(f => f.reason || f.at)) {
+    try {
+      const l = await refundsOfPayment(env, tok, p);
+      if (l.length) refunds = l.slice(0, 5).map(f => ({ amount: f.amount_money?.amount, reason: String(f.reason || '').slice(0, 200), at: Date.parse(f.created_at) || undefined }));
+    } catch {}
   }
   // If the order could not be fetched this time (a hiccup on a later update), keep what an earlier update already stored.
   const keep = !!(p.order_id && !orderOk && existing);

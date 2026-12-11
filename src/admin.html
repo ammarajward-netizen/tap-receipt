@@ -569,6 +569,8 @@ function settings(){
    <label>Private link<input readonly value="${E(location.origin+S.salesLink)}" onfocus="this.select()"></label>
    <div class="row wrap"><button class="b" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.origin+S.salesLink).then(()=>flash('Link copied'))">Copy link</button><a class="b g" href="${E(S.salesLink)}" target="_blank" style="text-decoration:none">Open</a></div>
    <p class="muted small" style="margin:0">The link changes if you change your ADMIN_TOKEN secret.</p></div>
+  <div class="card"><div class="head"><div><h2>Check a refund</h2><p class="muted small">If a refunded receipt is missing its reason line, this page shows what Square says about the newest refunded sale (no secrets). Send it to whoever is helping you.</p></div></div>
+   <div class="row wrap"><a class="b" href="/admin/api/refund-peek" target="_blank" style="text-decoration:none">What did Square send for the latest refund?</a></div></div>
   <div class="card"><div class="head"><div><h2>WhatsApp message</h2><p class="muted small">Used by the Sales page. Write {name}, {shop}, {total} and {link} where you want them filled in.</p></div></div>
    <label>Message<textarea rows="3" oninput="set('whatsapp.text',this.value)" style="width:100%">${E(g("whatsapp.text"))}</textarea></label>
    ${inp('Country code for phone numbers (leave empty to follow your Square country'+(S.waAuto?': +'+S.waAuto:'')+')','whatsapp.country','text',S.waAuto||'automatic')}

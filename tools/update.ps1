@@ -2,6 +2,7 @@
 # Run:  powershell -ExecutionPolicy Bypass -File .\tools\update.ps1
 param([string]$From, [switch]$Force)
 $ErrorActionPreference = 'Continue'
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }
 function Die($t) { Write-Host ""; Write-Host "Stopped: $t" -ForegroundColor Red; exit 1 }
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root

@@ -53,6 +53,8 @@ main() {
   say "Step 1 of 6: tools"
   if [ "$HERE" = 1 ]; then ensure_tools git node; BACKUP=0; else ensure_tools git gh node; gh_login; BACKUP=1; fi
 
+  say "Downloading Cloudflare's tool (wrangler). The first time this can take a few minutes; please wait..."
+  npx --yes wrangler --version >/dev/null 2>&1 || true
   say "Step 2 of 6: sign in to Cloudflare (a browser window opens; press Allow)"
   npx --yes wrangler whoami 2>&1 | grep -qiE "associated with the email|logged in" || {
     npx --yes wrangler login || { echo "Cloudflare sign-in did not finish. Opening the Cloudflare page; sign in there, then run this script again."; open_page https://dash.cloudflare.com/login; die "Cloudflare sign-in did not finish."; }
@@ -136,8 +138,20 @@ JSON
   if [ "$BACKUP" = 1 ]; then gh repo create "$WNAME" --private --source=. --push >/dev/null || die "Could not create the GitHub repo."; fi
 
   say "Step 5 of 6: putting your shop online"
-  npx --yes wrangler deploy 2>&1 | tee "$TMP/deploy.log"
-  URL=$(grep -o 'https://[a-zA-Z0-9.-]*workers\.dev' "$TMP/deploy.log" | head -1)
+  URL=""
+  for try in 1 2 3; do
+    npx --yes wrangler deploy 2>&1 | tee "$TMP/deploy.log"
+    URL=$(grep -o 'https://[a-zA-Z0-9.-]*workers\.dev' "$TMP/deploy.log" | head -1)
+    [ -n "$URL" ] && break
+    # A brand-new Cloudflare account has no "workers.dev" address yet. Wrangler can only ask for one when its output
+    # is not piped, so run it once on its own and let it ask you (type y, then any name you like).
+    if grep -q 'workers.dev subdomain' "$TMP/deploy.log"; then
+      say "One-time Cloudflare step: choose a free address name for your shops"
+      echo "Cloudflare will now ask: Would you like to register a workers.dev subdomain? Type y and press Enter,"
+      echo "then type any name you like (for example your business name) and press Enter."
+      npx --yes wrangler deploy || true
+    else break; fi
+  done
   [ -n "$URL" ] || die "The deploy did not finish. Run: cd $DIR && npx wrangler deploy"
 
   say "Step 6 of 6: secrets (typed here, never sent to chat)"

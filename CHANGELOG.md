@@ -3,6 +3,26 @@
 Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
 Each release bumps `VERSION` in `src/version.js`.
 
+## 1.39.7 (2026-12-11)
+- **No default tagline.** New shops no longer start with the sample tagline "Good things, every day." (the tagline is empty until you type one in the admin page).
+- **Windows setup carries on after installing git/node.** It now reloads the program list instead of asking you to close the window and run it again, so Cloudflare's tool (wrangler) is downloaded in the same first run.
+
+## 1.39.6 (2026-12-11)
+- **Windows launchers work from a shared folder.** Opening `Setup (Windows).bat` from a folder shared by a Mac (Parallels, `\\Mac\Home\...`) failed: cmd cannot use such "UNC" paths. The launchers now use `pushd`, which maps the folder to a drive letter. Still easiest: copy the unzipped folder to the Windows Desktop first.
+
+## 1.39.5 (2026-12-11)
+- **New-account address step, second try.** The Cloudflare page that 1.39.4 opened gave "404 page not found". Wrangler asks for the workers.dev name itself, but only when its output is not piped. Setup now runs the deploy once on its own so wrangler asks you (type y, then a name), then deploys again to capture the address. No web page needed. Windows and Mac.
+
+## 1.39.4 (2026-12-11)
+- **Setup handles a brand-new Cloudflare account.** On the first real Windows run, Step 5 stopped with "You need to register a workers.dev subdomain" (a new account has no address yet, and wrangler cannot ask in the script). Setup now opens the Cloudflare page, waits for you to pick a name, and retries the deploy (up to 3 times). Windows and Mac scripts.
+
+## 1.39.3 (2026-12-11)
+- **Setup no longer looks stuck.** Cloudflare's tool (wrangler) is now downloaded right after git and node in Step 1, with a clear "please wait" message. Before, the silent first-time download happened at Step 2 and looked frozen for 1-2 minutes. Both `setup.ps1` (Windows) and `setup.sh` (Mac).
+
+## 1.39.2 (2026-12-11)
+- **Windows setup fixed.** The first real Windows run of `tools/setup.ps1` stopped at once with "Missing closing ')' ... NameTaken" (line 123): Windows PowerShell does not allow `( command; command )` inside an expression. Replaced by a small `GhRepoExists` helper. Both Windows scripts now also switch on TLS 1.2 (older Windows PowerShell cannot reach Square otherwise).
+- New test38: a small PowerShell "mistake finder" (no PowerShell needed) that checks `setup.ps1` and `update.ps1` for `( ; )` and PowerShell-7-only syntax (`&&`, `||`, `??`, `?.`, `-AsPlainText`). Checked against the broken 1.39.1 file: it flags line 123. This is a safety net, not a replacement for running the script on Windows: the rest of `setup.ps1` has still not been run end to end.
+
 ## 1.39.1 (2026-12-11)
 - **Cash refund reason, second try.** A real cash refund showed the REFUNDED stamp and amount but no "Reason · date" line (the order carried no refund details). When no reason or date is found, the app now also asks Square for its list of refunds for that payment (`GET /v2/refunds`, matched by payment id) and uses that. Read-only; if Square lists nothing the receipt looks the same as before. NOT yet proven on a real cash refund.
 - **Admin, Settings, "Check a refund":** opens `/admin/api/refund-peek`, which shows (read-only, no secrets) the refund-related facts Square holds for the newest refunded sale (or `?id=<payment id>`): payment, order refunds/returns/tenders, Square's refund list, and what the receipt stored. Use it if the reason line is still missing.

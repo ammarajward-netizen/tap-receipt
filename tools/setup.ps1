@@ -5,6 +5,7 @@
 # From zip: setup.ps1 -Here    uses the files in the unpacked app folder (no source repo; GitHub only if you want a backup)
 param([switch]$Here)
 $ErrorActionPreference = 'Continue'
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }  # older Windows PowerShell needs this to reach Square
 $HereDir = Split-Path -Parent $PSScriptRoot
 $Source = if ($env:AMORE_SOURCE) { $env:AMORE_SOURCE } else { 'ammarajward-netizen/receipt-app' }
 $Branch = if ($env:AMORE_BRANCH) { $env:AMORE_BRANCH } else { 'stable' }
@@ -38,6 +39,12 @@ function SquareCheck($tok) {
 }
 function CfAccount() { (npx --yes wrangler whoami 2>&1 | Out-String) -split "`n" | Where-Object { $_.Trim() -and $_ -notmatch 'Getting User|update available' } | Select-Object -First 14 | ForEach-Object { Write-Host $_.TrimEnd() } }
 function WorkerExists($n) { $o = (npx --yes wrangler deployments list --name $n 2>&1 | Out-String); return ($o -match 'Created:') }
+function PreloadWrangler() {
+  Write-Host ""
+  Write-Host "Downloading Cloudflare's tool (wrangler). The first time this takes a few minutes and shows nothing - please wait..."
+  $null = (npx --yes wrangler --version 2>&1 | Out-String)
+  Write-Host "Done. Cloudflare's tool is ready."
+}
 function EnsureTools($list) {
   $installed = $false
   foreach ($t in $list) {
@@ -48,7 +55,12 @@ function EnsureTools($list) {
       $installed = $true
     }
   }
-  if ($installed) { Die "Tools were installed. Close this window, open PowerShell again, and run the same command again." }
+  if ($installed) {
+    # Freshly installed programs are not on this window's PATH yet. Reload it, so setup can carry on without a restart.
+    try { $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') } catch { }
+    $still = @(); foreach ($t in $list) { if (-not (Need $t[0])) { $still += $t[0] } }
+    if ($still.Count -gt 0) { Die "Tools were installed. Close this window, open PowerShell again, and run the same command again." }
+  }
 }
 function GhLogin() {
   EnsureTools @(, @('gh', 'GitHub.cli'))
@@ -73,6 +85,7 @@ if ($have -ne 'y') { Write-Host "Make the account first, then run this again. No
 Say "Step 1 of 6: tools"
 if ($Here) { EnsureTools @(@('git', 'Git.Git'), @('node', 'OpenJS.NodeJS.LTS')); $Backup = $false }
 else { EnsureTools @(@('git', 'Git.Git'), @('gh', 'GitHub.cli'), @('node', 'OpenJS.NodeJS.LTS')); GhLogin; $Backup = $true }
+PreloadWrangler
 
 Say "Step 2 of 6: sign in to Cloudflare (a browser window opens; press Allow)"
 $who2 = (npx --yes wrangler whoami 2>&1 | Out-String)
@@ -120,7 +133,12 @@ if ($Here) {
   if ($bk -eq 'y') { $Backup = $true; GhLogin }
 }
 $ghUser = ""; if ($Backup) { $ghUser = (gh api user --jq .login 2>$null) }
-function NameTaken($nm) { return ((Test-Path (Join-Path $HOME $nm)) -or ($Backup -and ((gh repo view "$ghUser/$nm" *> $null; $LASTEXITCODE) -eq 0)) -or (WorkerExists $nm)) }
+function GhRepoExists($nm) { gh repo view "$ghUser/$nm" *> $null; return ($LASTEXITCODE -eq 0) }
+function NameTaken($nm) {
+  if (Test-Path (Join-Path $HOME $nm)) { return $true }
+  if ($Backup -and (GhRepoExists $nm)) { return $true }
+  return [bool](WorkerExists $nm)
+}
 $WName = "receipt"   # plain and shop-neutral; only if it is taken do we add the shop name, then a number
 if (NameTaken $WName) {
   $base = "$slug-receipt"; $WName = $base; $n = 1
@@ -190,8 +208,21 @@ if ($Backup) {
 
 Say "Step 5 of 6: putting your shop online"
 $log = "$Tmp\deploy.log"
-npx --yes wrangler deploy 2>&1 | Tee-Object -FilePath $log
-$m = [regex]::Match((Get-Content $log -Raw), 'https://[a-zA-Z0-9.-]+workers\.dev')
+$m = $null
+for ($try = 1; $try -le 3; $try++) {
+  npx --yes wrangler deploy 2>&1 | Tee-Object -FilePath $log
+  $txt = Get-Content $log -Raw
+  $m = [regex]::Match($txt, 'https://[a-zA-Z0-9.-]+workers\.dev')
+  if ($m.Success) { break }
+  # A brand-new Cloudflare account has no "workers.dev" address yet. Wrangler can only ask for one when its output
+  # is not piped, so run it once on its own and let it ask you (type y, then any name you like).
+  if ($txt -match 'workers\.dev subdomain') {
+    Say "One-time Cloudflare step: choose a free address name for your shops"
+    Write-Host "Cloudflare will now ask: Would you like to register a workers.dev subdomain? Type y and press Enter,"
+    Write-Host "then type any name you like (for example your business name) and press Enter."
+    npx --yes wrangler deploy
+  } else { break }
+}
 if (-not $m.Success) { Die "The deploy did not finish. Run: cd $Dir ; npx wrangler deploy" }
 $Url = $m.Value
 

@@ -1,7 +1,7 @@
 @echo off
 rem Double-click this file (from the NEWLY unpacked folder) to update an existing shop.
-cd /d "%~dp0"
-set "NEW=%~dp0"
+pushd "%~dp0"
+set "NEW=%CD%\"
 set "NEW=%NEW:~0,-1%"
 set "SHOP=%USERPROFILE%\receipt"
 echo Which shop do you want to update?

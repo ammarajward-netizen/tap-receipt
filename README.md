@@ -92,7 +92,7 @@ Put these in the Cloudflare dashboard under your Worker -> Settings -> Variables
 | Name | What it is |
 |---|---|
 | `ADMIN_TOKEN` | Long random password for `/admin`. |
-| `SQUARE_ACCESS_TOKEN` | Optional once you use the Connect button. A Square production token for one account. |
+| `SQUARE_ACCESS_TOKEN` | Optional once you use the Connect button. A Square production token for one account. Can also be pasted in Admin, Locations, Square token (saved encrypted; wins over this secret). |
 | `SQUARE_WEBHOOK_SIGNATURE_KEY` | Signature key of your Square webhook subscription. One key covers every connected account. |
 | `SQUARE_APP_ID` | Application ID of your Square app (only for the "Connect a Square account" button). |
 | `SQUARE_APP_SECRET` | Application secret of the same app. Never share it. |

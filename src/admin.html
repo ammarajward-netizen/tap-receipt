@@ -325,6 +325,13 @@ async function testSale(){
   catch(e){let m=e.message;try{m=JSON.parse(m).error||m}catch{}testMsg=m;redraw()}}
 async function clearTest(){const r=await api('/admin/api/clear-test','POST',{});testMsg='Removed '+r.removed+' test receipt(s).';await load()}
 function copy(t){navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>flash('Copied'),()=>{})}
+let tokBusy=false;
+async function saveTok(){const i=document.getElementById('tokIn'),t=i?i.value.trim():'';if(!t){flash('Paste the token first');return}
+  tokBusy=true;redraw();let msg='';
+  try{const r=await api('/admin/api/square-token','POST',{token:t});if(!r.ok)msg=r.error;else{flash('Token saved'+(r.business?' ('+r.business+')':''));if(r.webhookFound===false)msg='Token saved. The Square app behind this token does not have this shop\'s webhook yet. Press "Create the webhook for me" on the Home tab.'}}catch(e){msg=e.message}
+  tokBusy=false;SQ=null;await load();await runCheck();if(msg)alert(msg)}
+async function removeTok(){if(!confirm('Remove the token saved in this app? The app then uses the SQUARE_ACCESS_TOKEN secret from Cloudflare if there is one, otherwise it stops getting sale details from Square.'))return;
+  try{await api('/admin/api/square-token/remove','POST',{})}catch(e){alert(e.message)}SQ=null;await load();await runCheck()}
 async function makeHook(){if(!confirm('This registers your webhook address in Square and saves its key. Continue?'))return;try{const r=await api('/admin/api/webhook/create','POST');if(!r.ok)alert(r.error);else if(/;/.test(r.how))alert('Done ('+r.how+')')}catch(e){alert(e.message)}runCheck()}
 async function runCheck(){dgBusy=true;redraw();try{DG=await api('/admin/api/diagnostics')}catch(e){DG={error:e.message}}dgBusy=false;redraw()}
 const ago=t=>{const s=Math.round((Date.now()-t)/1000);return s<90?s+'s ago':s<5400?Math.round(s/60)+' min ago':s<172800?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago'};
@@ -334,7 +341,7 @@ function checklist(){
   if(DG.error)return '<p class="small" style="color:var(--bad)">'+E(DG.error)+'</p>';
   const ok=(g,t,d)=>`<div class="sec"><span style="flex:0 0 18px;width:18px;height:18px;color:${g===true?'var(--pos)':g===false?'var(--bad)':'#c9a400'}">${g===true?CHK:g===false?CRS:EXC}</span><span>${t}${d?`<br><span class="muted small">${d}</span>`:''}</span></div>`;
   const w=DG.webhook;
-  return ok(DG.tokenSet,'A Square account is connected',DG.tokenSet?'':'Connect one on the Locations tab, or add the SQUARE_ACCESS_TOKEN secret.')
+  return ok(DG.tokenSet,'A Square account is connected',DG.tokenSet?'':'Connect one on the Locations tab, or paste your Square token in the Square token box there.')
    +(DG.accounts&&DG.accounts.length>1?DG.accounts.map(x=>ok(x.ok,E(acctName(x.id)||x.business||'Square account')+(x.ok?' is accepted by Square':' is not accepted'),x.ok?'':E(x.error))).join(''):'')
    +(DG.tokenSet&&!(DG.accounts&&DG.accounts.length>1)?ok(DG.token&&DG.token.ok,'Square accepts the connection'+(DG.token&&DG.token.ok?' ('+E(DG.token.business)+')':''),DG.token&&!DG.token.ok?E(DG.token.error)+'. If you use a token, it must be the Production token with no spaces or "Bearer".':''):'')
    +ok(DG.signatureKeySet,'Webhook signature key saved',DG.signatureKeySet?(DG.sigKeyAuto?'Saved by the app':''):(DG.canAutoWebhook?'<button class="b" onclick="makeHook()">Create the webhook for me</button> or add the SQUARE_WEBHOOK_SIGNATURE_KEY secret.':'Add the SQUARE_WEBHOOK_SIGNATURE_KEY secret (from Square → Webhooks → your subscription → Signature key).'))
@@ -452,7 +459,7 @@ function nextStep(){
   if(!DG&&dgBusy)return `<div class="card attn"><div class="ttl">Checking your setup…</div></div>`;
   if(!DG||DG.error)return '';
   const c=S.config,R=S.registers||[],w=DG.webhook,L=c.locations||{};let t,d,b,f;
-  if(!DG.tokenSet){t='Connect your Square account';d='Add your Square Production access token as a secret named SQUARE_ACCESS_TOKEN in Cloudflare (Settings, Variables and secrets), then press Deploy. The Setup page shows where to find it.';b='Open Setup';f="wizInit=false;setTab('setup')"}
+  if(!DG.tokenSet){t='Connect your Square account';d='Copy your Square Production access token (Square Developer Dashboard, your app, Credentials) and paste it in the Square token box on the Locations tab. It is tested before it is saved.';b='Open the token box';f="setTab('locations')"}
   else if(DG.token&&!DG.token.ok){t='Square did not accept the token';d=DG.token.error+'. Check that it is the Production token, copied without spaces.';b='Check connection';f='openConn()'}
   else if(!DG.signatureKeySet||(w&&w.checked&&!w.registered)){t='Register the webhook';d='This lets Square tell the app about each sale. One click does it for you.';
     if(DG.canAutoWebhook){b='Create the webhook for me';f='makeHook()'}else{t='Add the webhook signature key';d='In Square, open Webhooks, Subscriptions, add the address shown in Setup, then copy its signature key into a Cloudflare secret named SQUARE_WEBHOOK_SIGNATURE_KEY.';b='Open Setup';f="wizInit=false;setTab('setup')"}}
@@ -589,7 +596,7 @@ function acctCard(a){
   const soon=exp&&exp-Date.now()<3*864e5,state=a.error?'bad':(soon?'warn':'ok');
   const row=(k,v)=>`<div class="kv"><span class="muted small">${E(k)}</span><span>${v}</span></div>`;
   const body=`<div class="kvs">${row('Business',E(a.businessName||'—'))}${row('Country · currency',E([a.country,a.currency].filter(Boolean).join(' · ')||'—'))}
-    ${row('Connected via',a.source==='oauth'?'Connect button'+(a.connectedAt?', '+E(when(a.connectedAt)):''):'The <code>SQUARE_ACCESS_TOKEN</code> secret in Cloudflare')}
+    ${row('Connected via',a.source==='oauth'?'Connect button'+(a.connectedAt?', '+E(when(a.connectedAt)):''):(DG&&DG.tokenSource==='admin'?'A token saved in this app (Square token card below)':'The <code>SQUARE_ACCESS_TOKEN</code> secret in Cloudflare'))}
     ${row('Last Square notification',a.lastWebhookAt?E(ago(a.lastWebhookAt)):'none yet')}${row('Sales stored',a.sales+(a.lastSaleAt?' · last '+E(ago(a.lastSaleAt)):''))}
     ${row('Branches',E(a.locations.map(l=>l.name).join(', ')||'none found'))}</div>
    ${a.error?`<p class="small" style="color:var(--bad)">${E(a.error)}</p>`:''}
@@ -598,8 +605,17 @@ function acctCard(a){
    <label>Counter sales only<select onchange="set('${b}.ignoreOnline',this.value)">${[['inherit','Follow the main setting'],['yes','Yes, ignore web orders'],['no','No, include web orders']].map(([v,t])=>`<option value="${v}" ${(R.ignoreOnline||'inherit')===v?'selected':''}>${t}</option>`).join('')}</select></label>
    <label class="swl"><span>Pause receipts for this account<small>Its sales get no tap receipt and nothing is stored</small></span><span class="sw"><input type="checkbox" ${R.paused===true?'checked':''} onchange="set('${b}.paused',this.checked)"><i></i></span></label>
    <div class="row wrap" style="margin-top:14px"><button class="b" onclick="importAcct('${E(a.id)}')">Add its branches below</button>
-    ${a.source==='oauth'?`<button class="b" onclick="connectSquare()">Reconnect</button><button class="b d" onclick="disconnectAcct('${E(a.id)}')">Disconnect</button>`:`<span class="muted small">To change this one, edit the secret in Cloudflare.</span>`}</div>`;
+    ${a.source==='oauth'?`<button class="b" onclick="connectSquare()">Reconnect</button><button class="b d" onclick="disconnectAcct('${E(a.id)}')">Disconnect</button>`:`<span class="muted small">To change this one, use the Square token card below.</span>`}</div>`;
   return acc('acct-'+a.id,`<span class="dotc ${state}" style="margin-right:8px"></span>${E(acctName(a.id))}`,E(a.locations.length+' branch'+(a.locations.length===1?'':'es')+' · '+(a.error?'needs attention':soon?'renews itself soon':'connected')),body,false)}
+function tokenCard(){
+  const s=DG&&DG.tokenSource,un=DG&&DG.tokenUnreadable;
+  const st=!DG?'Checking…':s==='admin'?'A token saved in this app is in use'+(DG.tokenSavedAt?' (saved '+E(when(DG.tokenSavedAt))+').':'.'):s==='secret'?'The <code>SQUARE_ACCESS_TOKEN</code> secret in Cloudflare is in use.':'No token yet.';
+  return `<div class="card"><div class="head"><div><h2>Square token</h2><p class="muted small">The Production access token of your Square app. Change it here when it expires or you switch Square apps.</p></div></div>
+   <p class="small" style="margin:0 0 10px">${st}</p>
+   ${un?'<p class="small" style="color:var(--bad)">The saved token cannot be read any more (the admin password was changed). Paste it again.</p>':''}
+   <label>Paste a new token<input id="tokIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Production access token"></label>
+   <div class="row wrap" style="margin-top:10px"><button class="b p" onclick="saveTok()" ${tokBusy?'disabled':''}>${tokBusy?'Checking with Square…':'Check and save'}</button>${s==='admin'?'<button class="b d" onclick="removeTok()">Remove saved token</button>':''}</div>
+   <details class="help"><summary>How this stays safe</summary><ul class="how"><li>The token is checked with Square first. A wrong one changes nothing.</li><li>It is saved scrambled (encrypted) with a key that only lives in Cloudflare, and this page can never show it again.</li><li>Only someone signed in to this admin can change it. Never send the token to anyone by chat or email.</li></ul></details></div>`}
 function accountsCard(){
   const A=S.accounts||[],O=S.oauth||{},wh=location.origin+'/webhook';
   const btn=O.ready?`<button class="b p" onclick="connectSquare()">Connect a Square account</button>`:`<button class="b p" disabled title="Do the one-time setup below first">Connect a Square account</button>`;
@@ -642,7 +658,7 @@ function locations(){
      <details class="help"><summary>Wording for this branch</summary><p class="muted small">Blank boxes use the wording from Design.</p>${labelEd(b+'.labels')}</details>
      <div class="row" style="margin-top:14px"><button class="b d" onclick="delLoc('${E(id)}')">Remove this entry</button></div>`;
     return acc('loc-'+id,E(l.label||id),'Link: /r/'+E(l.tag||id),body,false)}).join('');
-  return accountsCard()+imp+registersCard()+cardsHtml}
+  return accountsCard()+tokenCard()+imp+registersCard()+cardsHtml}
 
 
 let custQ='';
@@ -736,7 +752,7 @@ function w0(){
   else if(DG&&DG.error)rows=chkRow(false,'Could not run the check',E(DG.error));
   else if(D){
     const w=D.webhook;
-    rows=chkRow(D.tokenSet?(D.token?D.token.ok:null):false,'Square account',!D.tokenSet?'Nothing connected yet. Use <b>Connect a Square account</b> on the Locations tab, or add the <b>SQUARE_ACCESS_TOKEN</b> secret in Cloudflare.':(D.token&&!D.token.ok?E(D.token.error)+'. Use the <b>Production</b> token with no spaces.':'Accepted by Square'+(D.token&&D.token.business?' ('+E(D.token.business)+')':'')))
+    rows=chkRow(D.tokenSet?(D.token?D.token.ok:null):false,'Square account',!D.tokenSet?'Nothing connected yet. Use <b>Connect a Square account</b> on the Locations tab, or paste your token in the <b>Square token</b> box there (or add the <b>SQUARE_ACCESS_TOKEN</b> secret in Cloudflare.':(D.token&&!D.token.ok?E(D.token.error)+'. Use the <b>Production</b> token with no spaces.':'Accepted by Square'+(D.token&&D.token.business?' ('+E(D.token.business)+')':'')))
      +chkRow(D.signatureKeySet,'Webhook signature key',D.signatureKeySet?(D.sigKeyAuto?'Saved by the app':'Saved'):(D.canAutoWebhook?'Not saved yet. <button class="b" onclick="makeHook()">Create the webhook for me</button> (or add the <b>SQUARE_WEBHOOK_SIGNATURE_KEY</b> secret yourself).':'Not found. Add the <b>SQUARE_WEBHOOK_SIGNATURE_KEY</b> secret in Cloudflare.'))
      +chkRow(D.urlLooksReal,'Webhook address',D.urlLooksReal?(D.urlAuto?'Detected automatically':'Matches this app'):'<b>SQUARE_NOTIFICATION_URL</b> is wrong. Delete it from wrangler.jsonc (recommended), or set it to exactly <b>'+E(D.expectedUrl)+'</b>.')
      +(w&&w.checked?chkRow(w.registered&&w.enabled&&w.hasEvent,'Webhook subscription in Square',w.registered?(w.enabled?(w.hasEvent?'Active':'Add the <b>payment.updated</b> event.'):'The subscription is switched off.'):'No Square subscription uses this address yet. '+(D.canAutoWebhook?'<button class="b" onclick="makeHook()">Create the webhook for me</button>':'')):'')

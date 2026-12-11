@@ -3,6 +3,11 @@
 Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
 Each release bumps `VERSION` in `src/version.js`.
 
+## 1.39.0 (2026-12-11)
+- **Square token in the admin.** Locations tab, new "Square token" card: paste a new Production token, it is tested with Square first (a wrong one changes nothing), then saved encrypted (AES-GCM, key from `ADMIN_TOKEN`). The page can never read it back. A saved token wins over the `SQUARE_ACCESS_TOKEN` secret; "Remove saved token" goes back to the secret. If `ADMIN_TOKEN` is changed the saved token is ignored (the secret is used) and the card asks to paste it again. After saving, the app tells you if the Square app behind the token has no webhook for this shop yet. New file `src/vault.js`, new test36.
+- **Faster lookups.** A time index of real sales (`rt:<time>:<id>`) means a tap reads only the last few minutes of sales and the Sales page reads only the newest 700, not every stored receipt. The index is written when a sale is first seen, built once from existing receipts on the first Sales page visit after the upgrade, and cleaned up with retention. The admin Home page and the hourly housekeeping still read everything on purpose. New test35.
+- **`src/index.js` split into smaller files** (no behaviour change): `util.js`, `pages.js`, `logo.js`, `square.js`, `store.js`, `auth.js`, `sales.js`, `payment.js`, `signup.js`, `admin-api.js`, `vault.js`; `index.js` is now only the router. `tests/sync.sh` converts every `src/*.js`.
+
 ## 1.38.1 (2026-12-10)
 - Double-click launchers in the project folder: `Setup (Mac).command`, `Update (Mac).command`, `Setup (Windows).bat`, `Update (Windows).bat`. They run the same scripts as before; the update ones ask which shop (drag its folder in, or press Enter for the default `receipt`). They are not copied into a shop's own folder.
 - README and guide now have the exact click-by-click steps for making the Square app and token (normal Square login, press Skip on the two questions, switch Sandbox to Production), and say plainly that there are no permissions to choose.

@@ -1,4 +1,4 @@
-# Receipt app: setup, updates and handoff (v1.38.1)
+# Receipt app: setup, updates and handoff (v1.39.0)
 
 A self-hosted "tap an NFC card, get the receipt" system for a Square shop. One Cloudflare Worker per shop. No secrets are written in this file: it only says where they go.
 
@@ -89,7 +89,11 @@ Cloudflare Worker + one SQLite Durable Object (`Store`), plain JavaScript, no np
 Read `CHANGELOG.md` for the full release history; the code is the source of truth.
 
 ## File map
-- `src/index.js` Worker entry: webhook, tap flow, claim queue, `/receipt/<id>`, `/event`, `/signup`, `/feedback`, `/logo/<id>`, `/version`, `/oauth/square/callback`, `/sales`, `/s/<key>`, the whole `/admin` API, hourly maintenance alarm.
+- `src/index.js` the router only (exports `Store` and the `fetch` handler): tap flow, `/receipt/<id>`, `/event`, `/logo/<id>`, `/version`, `/sales`, `/s/<key>`. The rest lives in:
+  - `src/store.js` the `Store` Durable Object (claim queue, time index `rt:`), `getConfig`, hourly maintenance. `src/payment.js` webhook payment handling (`handlePayment`), demo receipt. `src/signup.js` `/signup` and `/feedback`.
+  - `src/square.js` Square API helpers (accounts and tokens, locations, customers, loyalty, catalog). `src/vault.js` the Square token saved from the admin (encrypted with a key from `ADMIN_TOKEN`, write-only; `appToken()` = saved token, else the `SQUARE_ACCESS_TOKEN` secret).
+  - `src/admin-api.js` the whole `/admin` API and the Square connect callback. `src/auth.js` webhook URL, signature key, admin sign-in. `src/sales.js` Sales page data. `src/logo.js`, `src/pages.js` (sign-in page), `src/util.js` small shared helpers.
+  - Every other module imports from these; keep the order util -> square -> store -> the rest so there are no circular imports.
 - `src/render.js` customer receipt page and PDF/image export. `src/config-util.js` defaults, sanitisers, labels, layered config (defaults, location, register).
 - `src/admin.html` admin panel (Home, Design, Locations, NFC & QR, Customers, Test sale, Settings, setup wizard). `src/sales.html` staff Sales page. `src/qr.js` own QR encoder. `src/icon.js`, `src/fonts.js` assets. `src/version.js` version.
 - `AI-START-HERE.md` first file an AI should read (points to the helper file and the rules); `README.md` also opens with a pointer to it.
@@ -100,13 +104,14 @@ Read `CHANGELOG.md` for the full release history; the code is the source of trut
 - Not in the repo by rule: `wrangler.jsonc`, `config.json` (every shop has its own).
 
 ## Environment
-Secrets (Cloudflare, type Secret): `ADMIN_TOKEN` (required), `SQUARE_ACCESS_TOKEN` (the app's own Production token; needed for "Create the webhook for me"), `SQUARE_WEBHOOK_SIGNATURE_KEY` (optional since 1.31.0; if set it always wins and is never changed), `SQUARE_APP_ID`/`SQUARE_APP_SECRET` (only for the multi-account Connect button).
+Secrets (Cloudflare, type Secret): `ADMIN_TOKEN` (required), `SQUARE_ACCESS_TOKEN` (the app's own Production token; needed for "Create the webhook for me"; since 1.39.0 it can instead be pasted in Admin, Locations, Square token, which wins over the secret), `SQUARE_WEBHOOK_SIGNATURE_KEY` (optional since 1.31.0; if set it always wins and is never changed), `SQUARE_APP_ID`/`SQUARE_APP_SECRET` (only for the multi-account Connect button).
 Plain vars in `wrangler.jsonc`: `RECEIPT_MAX_AGE_SECONDS` "180", `TAGS` {}, optional `SQUARE_API`, optional `SQUARE_NOTIFICATION_URL` (older shops; since 1.30.0 it is not needed).
 
 ## Webhook behaviour (1.30.0 and 1.31.x)
-- `webhookUrl(env, u)` in `src/index.js`: uses `SQUARE_NOTIFICATION_URL` when set to a real value, otherwise `<request origin>/webhook`. Safe because a forged request still needs the signature key.
+- `webhookUrl(env, u)` in `src/auth.js`: uses `SQUARE_NOTIFICATION_URL` when set to a real value, otherwise `<request origin>/webhook`. Safe because a forged request still needs the signature key.
 - `sigKey(env, store)`: secret `SQUARE_WEBHOOK_SIGNATURE_KEY`, else the key saved in the Store under `meta:sigkey`.
-- `POST /admin/api/webhook/create`: uses `SQUARE_ACCESS_TOKEN` (an OAuth-connected account token cannot manage webhooks). Lists `GET /v2/webhooks/subscriptions`; if one has this address it asks `POST /v2/webhooks/subscriptions/{id}/signature-key` for a fresh key (Square cannot show the old key); otherwise `POST /v2/webhooks/subscriptions` (event `payment.updated`) and saves the returned `signature_key`. Refuses if the secret key exists.
+- `POST /admin/api/square-token` (tests the token with `/v2/merchants/me`, then saves it encrypted) and `/admin/api/square-token/remove`; diagnostics only report `tokenSource` (`admin`, `secret`, `none`), never the token.
+- `POST /admin/api/webhook/create`: uses the app token (`appToken()`: saved token, else `SQUARE_ACCESS_TOKEN`) (an OAuth-connected account token cannot manage webhooks). Lists `GET /v2/webhooks/subscriptions`; if one has this address it asks `POST /v2/webhooks/subscriptions/{id}/signature-key` for a fresh key (Square cannot show the old key); otherwise `POST /v2/webhooks/subscriptions` (event `payment.updated`) and saves the returned `signature_key`. Refuses if the secret key exists.
 - Subscriptions belong to a Square app. A token from another app lists a different set (this caused "No Square subscription uses this address").
 - `/admin/api/diagnostics` fields added: `canAutoWebhook`, `sigKeyAuto`, `urlAuto`. Home shows a "Next step" card (`nextStep()` in `admin.html`) until setup is marked done.
 

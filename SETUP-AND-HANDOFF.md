@@ -1,4 +1,4 @@
-# Receipt app: setup, updates and handoff (v1.39.8)
+# Receipt app: setup, updates and handoff (v1.39.9)
 
 A self-hosted "tap an NFC card, get the receipt" system for a Square shop. One Cloudflare Worker per shop. No secrets are written in this file: it only says where they go.
 
@@ -10,12 +10,12 @@ A self-hosted "tap an NFC card, get the receipt" system for a Square shop. One C
 
 ## Words you will see
 - **Shop**: one copy of the app with its own web address, its own Cloudflare Worker and its own private GitHub repo.
-- **Source repo**: the one private GitHub repo that holds the approved app code (`ammarajward-netizen/receipt-app`). It has two branches: `main` (what you are testing) and `stable` (what new shops and updates use).
+- **Source repo**: the one private GitHub repo that holds the approved app code (`ammarajward-netizen/tap-receipt`). It has two branches: `main` (what you are testing) and `stable` (what new shops and updates use).
 - **Secret**: a password-like value (admin password, Square token). Typed only into Cloudflare or into the setup script's hidden prompt. Never in chat, email or GitHub.
 
 ## A. Set up a new shop (about 15 minutes)
 Before you start:
-1. The person has a GitHub account, and you have **invited it** to the source repo (GitHub, `receipt-app`, Settings, Collaborators). They must accept the invite.
+1. The person has a GitHub account, and you have **invited it** to the source repo (GitHub, `tap-receipt`, Settings, Collaborators). They must accept the invite.
 2. They have a Cloudflare account (free).
 3. They make their own Square app and copy its **Production access token**, using their normal Square login (no separate developer account). Exact clicks are in `README.md`, section "Make your Square app": Applications, big **+**, name, press **Skip** on the two questions (they grant no permissions), Credentials, switch **Sandbox** to **Production**, **Show**, copy. The token is full-access and has no permissions to choose. The script asks for it with hidden input. They can skip it and add it later.
 
@@ -33,14 +33,14 @@ If they have more than one Cloudflare account, check which one the browser sign-
 
 Then, in Terminal (after `gh auth login` once):
 ```
-gh api "repos/ammarajward-netizen/receipt-app/contents/tools/setup.sh?ref=stable" -H "Accept: application/vnd.github.raw" > ~/setup.sh
+gh api "repos/ammarajward-netizen/tap-receipt/contents/tools/setup.sh?ref=stable" -H "Accept: application/vnd.github.raw" > ~/setup.sh
 bash ~/setup.sh
 ```
 The script asks for the Square token first and takes the shop name from Square (it asks for the name only if the token is skipped). The short web-address name is `receipt`; if that is taken in their GitHub, Cloudflare or folders it becomes `<shop>-receipt`, then `-2`, `-3`, so it never overwrites an existing shop, opens browser windows for GitHub and Cloudflare (press Allow), deploys, and prints the **admin address, an admin password and the NFC link**. Save the password in a password manager at once; it is shown only once.
 
 **On Windows** (PowerShell; scripts added in 1.34.0 and not yet tested on a real Windows computer):
 ```
-gh api "repos/ammarajward-netizen/receipt-app/contents/tools/setup.ps1?ref=stable" -H "Accept: application/vnd.github.raw" | Set-Content -Encoding UTF8 $HOME\setup.ps1
+gh api "repos/ammarajward-netizen/tap-receipt/contents/tools/setup.ps1?ref=stable" -H "Accept: application/vnd.github.raw" | Set-Content -Encoding UTF8 $HOME\setup.ps1
 powershell -ExecutionPolicy Bypass -File $HOME\setup.ps1
 ```
 If it installs Git, GitHub CLI or Node, it asks you to close PowerShell, open it again and run the same command again. Updating later: `powershell -ExecutionPolicy Bypass -File $HOME\<short-name>\tools\update.ps1`.
@@ -128,7 +128,7 @@ Plain vars in `wrangler.jsonc`: `RECEIPT_MAX_AGE_SECONDS` "180", `TAGS` {}, opti
 4. Owner tests on a throwaway shop (`bash tools/setup.sh --here` from the unpacked folder), then updates the live repo, then `tools/publish.sh` and later `publish.sh stable`.
 
 ## Status
-- The live repo (`NFC-Receipt`) and the private source repo (`receipt-app`, branch `stable`) are updated only when the owner says, after a release is proven on a throwaway shop. Live shops still have `SQUARE_NOTIFICATION_URL` set; it keeps working and can be removed later. Verify `/version` on each shop after an update.
+- The live repo (`NFC-Receipt`) and the private source repo (`tap-receipt`, branch `stable`) are updated only when the owner says, after a release is proven on a throwaway shop. Live shops still have `SQUARE_NOTIFICATION_URL` set; it keeps working and can be removed later. Verify `/version` on each shop after an update.
 - 1.38.0 prepared the project for a public repo: MIT `LICENSE`, `html2canvas` bundled and served from the shop itself (`/vendor/html2canvas.min.js`, no outside site is contacted), neutral files in `tools/public/` and `publish.sh public` for the Deploy to Cloudflare button (untested on a fresh account). **The repo is still private; the owner decides when it goes public.** Before going public also check: the owner's GitHub name appears in `tools/setup.sh`, `tools/setup.ps1`, `tools/source.txt` and this guide as the default source repo.
 
 ## Rules from the owner (do not break)

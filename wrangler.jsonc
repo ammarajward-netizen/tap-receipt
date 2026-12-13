@@ -1,0 +1,13 @@
+{
+  "name": "receipt",
+  "main": "src/index.js",
+  "workers_dev": true,
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "compatibility_date": "2025-01-01",
+  "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
+  "vars": {
+    "RECEIPT_MAX_AGE_SECONDS": "180",
+    "TAGS": {}
+  }
+}

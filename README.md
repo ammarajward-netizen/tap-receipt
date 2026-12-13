@@ -8,9 +8,9 @@ Customer taps an NFC tag after paying -> sees your branded receipt page.
 MIT (see `LICENSE`). Third-party parts keep their own licences (`THIRD-PARTY.md`). The app only works with Square and Cloudflare.
 
 ## Deploy to Cloudflare button (only when the repo is public)
-Once this repository is public, this button copies it into your own GitHub account and deploys it to your own Cloudflare account (replace `OWNER/REPO` with this repo):
+Once this repository is public, this button copies it into your own GitHub account and deploys it to your own Cloudflare account (in the public copy `ammarajward-netizen/tap-receipt` is filled in with that repo's name automatically):
 
-`[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/OWNER/REPO)`
+`[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/ammarajward-netizen/tap-receipt)`
 
 It asks for the secrets named in `.dev.vars.example`. After it finishes, open `<your address>/admin`, press **Create the webhook for me**, then **Import everything from Square**. The one-script setup below does the same with fewer clicks and is the better-tested route. (The button has not been tried on a fresh account yet.)
 
@@ -33,15 +33,15 @@ You need a free **GitHub** account, a free **Cloudflare** account, and a Square 
 
 Mac (Terminal, after `gh auth login`):
 ```
-gh api "repos/OWNER/receipt-app/contents/tools/setup.sh?ref=stable" -H "Accept: application/vnd.github.raw" > ~/setup.sh
+gh api "repos/ammarajward-netizen/tap-receipt/contents/tools/setup.sh?ref=stable" -H "Accept: application/vnd.github.raw" > ~/setup.sh
 bash ~/setup.sh
 ```
 Windows (PowerShell):
 ```
-gh api "repos/OWNER/receipt-app/contents/tools/setup.ps1?ref=stable" -H "Accept: application/vnd.github.raw" | Set-Content -Encoding UTF8 $HOME\setup.ps1
+gh api "repos/ammarajward-netizen/tap-receipt/contents/tools/setup.ps1?ref=stable" -H "Accept: application/vnd.github.raw" | Set-Content -Encoding UTF8 $HOME\setup.ps1
 powershell -ExecutionPolicy Bypass -File $HOME\setup.ps1
 ```
-(`OWNER/receipt-app` is this repo's name on GitHub.) The script asks for the Square token (the shop name comes from Square), creates the shop's own private GitHub repo and Cloudflare Worker, deploys, and asks for the admin password and Square token with hidden input. Then open `<address>/admin` and follow the **Next step** card; press **Create the webhook for me** once the Square token is in. Full guide: `SETUP-AND-HANDOFF.md`. To update a shop later: `tools/update.sh` (Mac) or `tools/update.ps1` (Windows).
+(`ammarajward-netizen/tap-receipt` is this repo's name on GitHub.) The script asks for the Square token (the shop name comes from Square), creates the shop's own private GitHub repo and Cloudflare Worker, deploys, and asks for the admin password and Square token with hidden input. Then open `<address>/admin` and follow the **Next step** card; press **Create the webhook for me** once the Square token is in. Full guide: `SETUP-AND-HANDOFF.md`. To update a shop later: `tools/update.sh` (Mac) or `tools/update.ps1` (Windows).
 
 **Easiest, with the zip:** unpack it and double-click **Setup (Mac).command** (Mac) or **Setup (Windows).bat** (Windows). The first time, macOS may say it cannot be opened: right-click the file, choose Open, then Open again. To update a shop later, unpack the newer zip and double-click **Update (Mac).command** / **Update (Windows).bat**; it asks which shop (drag its folder into the window, or just press Enter for the default `receipt`).
 

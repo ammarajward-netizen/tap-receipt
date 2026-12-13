@@ -7,7 +7,7 @@ param([switch]$Here)
 $ErrorActionPreference = 'Continue'
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }  # older Windows PowerShell needs this to reach Square
 $HereDir = Split-Path -Parent $PSScriptRoot
-$Source = if ($env:AMORE_SOURCE) { $env:AMORE_SOURCE } else { 'ammarajward-netizen/receipt-app' }
+$Source = if ($env:AMORE_SOURCE) { $env:AMORE_SOURCE } else { 'ammarajward-netizen/tap-receipt' }
 $Branch = if ($env:AMORE_BRANCH) { $env:AMORE_BRANCH } else { 'stable' }
 function Say($t) { Write-Host ""; Write-Host $t -ForegroundColor Cyan }
 function Die($t) { Write-Host ""; Write-Host "Stopped: $t" -ForegroundColor Red; exit 1 }

@@ -6,7 +6,7 @@
 set -eo pipefail
 HERE=0; for a in "$@"; do [ "$a" = "--here" ] && HERE=1; done
 HERE_DIR="$(cd "$(dirname "$0")/.." 2>/dev/null && pwd)"
-SOURCE="${AMORE_SOURCE:-$(cat "$(dirname "$0")/source.txt" 2>/dev/null || echo ammarajward-netizen/receipt-app)}"
+SOURCE="${AMORE_SOURCE:-$(cat "$(dirname "$0")/source.txt" 2>/dev/null || echo ammarajward-netizen/tap-receipt)}"
 BRANCH="${AMORE_BRANCH:-stable}"
 say(){ printf '\n\033[1m%s\033[0m\n' "$*"; }
 die(){ printf '\n\033[31mStopped: %s\033[0m\n' "$*" >&2; exit 1; }

@@ -12,7 +12,13 @@ Once this repository is public, this button copies it into your own GitHub accou
 
 `[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/ammarajward-netizen/tap-receipt)`
 
-It asks for the secrets named in `.dev.vars.example`. After it finishes, open `<your address>/admin`, press **Create the webhook for me**, then **Import everything from Square**. The one-script setup below does the same with fewer clicks and is the better-tested route. (The button has not been tried on a fresh account yet.)
+It asks for two secrets (named in `.dev.vars.example`): `ADMIN_TOKEN` (the password for your admin page: make a long random one and keep it) and `SQUARE_ACCESS_TOKEN` (your Square Production access token, see below). Then:
+
+1. **Turn the address on.** After the first deploy the Worker's web address (`workers.dev`) is OFF. In Cloudflare open the Worker, **Settings**, **Domains & Routes**, and switch on the **Production** address under "Worker URL". Without this, nothing opens.
+2. Open `https://<that address>/admin` and sign in with your `ADMIN_TOKEN`. (A brand-new address can show a security error for a few minutes: wait and try again.)
+3. Press **Create the webhook for me**, then **Import everything from Square**.
+
+The Worker is called `receipt` whatever name you type in the form. The one-script setup below does the same with fewer clicks. (The button was tried once on 2026-12-13: it deployed and the admin page worked once the address was switched on.)
 
 ## Make your Square app (2 minutes, once per shop)
 You need a Square **Production access token**. No separate developer account is needed: use the same email and password as your normal Square Dashboard.

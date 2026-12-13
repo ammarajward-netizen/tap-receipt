@@ -3,6 +3,9 @@
 Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
 Each release bumps `VERSION` in `src/version.js`.
 
+## 1.39.10 (2026-12-13)
+- **Deploy to Cloudflare button tried for real.** It deployed fine, but the Worker's `workers.dev` address starts switched OFF, so nothing opened. The README now lists the steps: turn the address on (Worker, Settings, Domains & Routes), open `/admin`, then create the webhook and import from Square. Also noted: the Worker is always called `receipt`. The app itself did not change.
+
 ## 1.39.9 (2026-12-13)
 - **One repo, ready for going public.** The private source repo `receipt-app` is renamed to **`tap-receipt`** (scripts, README and guide updated). `bash tools/publish.sh stable` now also puts the neutral starter files (`wrangler.jsonc`, `config.json`, `.dev.vars.example`) in that repo and fills the "Deploy to Cloudflare" button with its name; the setup and update scripts ignore those files. The repo stays PRIVATE; making it public is one button on GitHub. The app itself did not change.
 

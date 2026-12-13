@@ -36,7 +36,7 @@ label{display:grid;gap:5px;font-size:.88rem;font-weight:500;color:var(--mute);ma
 input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-ctl);padding:8px 10px;min-height:42px}
 input,select,textarea{width:100%}label.row>input[type=checkbox]{width:auto;min-height:0;flex:0 0 auto}input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 input[type=checkbox]{width:auto;min-height:0}input[type=color]{padding:3px;height:42px}
-button{touch-action:manipulation;cursor:pointer;transition:transform var(--spring-d) var(--spring),background-color .2s}button:active{transform:scale(.97)}button:disabled{opacity:.55;cursor:default}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer;transition:transform var(--spring-d) var(--spring),background-color .2s}button:active{transform:scale(.97)}button:disabled{opacity:.55;cursor:default}
 button.b{font-weight:500;white-space:nowrap}button.p{background:var(--ac);border-color:var(--ac);color:var(--aci);font-weight:600}button.d{color:var(--bad)}button.g{border-color:transparent;background:none;color:var(--mute)}
 .head>.b,.head .row .b,td .b,.save .b,.seg button,.tbar .b{min-height:34px;padding:0 12px;font-size:.92rem}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}
@@ -365,6 +365,7 @@ function attention(){
   const a=S.alert||{},L=S.config.locations||{},it=[];
   const noReg=S.receipts.filter(r=>!r.test&&!r.deviceId).length,unnamed=(S.registers||[]).filter(r=>!L[r.deviceId]).length;
   if(a.rejected)it.push({lvl:'bad',t:'Square notifications are being rejected',d:'The last one was '+ago(a.rejected.at)+'. Receipts will not appear until the webhook signature key and address match Square.',b:'Check connection',f:'openConn()'});
+  if(a.tokenFail)it.push({lvl:'bad',t:'Square token stopped working',d:'Square refused it '+ago(a.tokenFail.at)+', so new receipts have no item list. '+(a.notify?'A phone alert was sent. ':'')+'Paste a new token in the Locations tab (Square token card).',b:'Open Locations',f:"setTab('locations')"});
   (S.accounts||[]).filter(x=>x.error).forEach(x=>it.push({lvl:'bad',t:acctName(x.id)+' needs attention',d:x.error+(x.source==='oauth'?' Reconnect it so its sales keep arriving.':''),b:'Open accounts',f:"setTab('locations')"}));
   if(a.stale)it.push({lvl:'warn',t:`No sale for over ${a.hours} hour${a.hours===1?'':'s'}`,d:'The last one arrived '+ago(a.lastSaleAt)+'. '+(a.notify?'A phone alert has been sent.':'You can turn on phone alerts in Settings.'),b:'Check connection',f:'openConn()'});
   if(noReg)it.push({lvl:'warn',t:`${noReg} stored sale${noReg===1?' has':'s have'} no register`,d:'Probably older web orders. They will never get a tap link.',b:'Remove them',f:'purgeOld()'});

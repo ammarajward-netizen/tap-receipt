@@ -3,6 +3,11 @@
 Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
 Each release bumps `VERSION` in `src/version.js`.
 
+## 1.39.8 (2026-12-11)
+- **Plain message pages fit phone screens.** The small "waiting" and message pages (for example after connecting Square) now use the real visible screen height, so they no longer scroll a little when the phone's address bar is showing.
+- **Admin buttons no longer select their text** on a long press, like the buttons on the other pages.
+- **Warning when the Square token stops working.** If Square refuses the token during a sale, the admin's "needs attention" list shows "Square token stopped working" (and, if you set a phone alert link in Settings, one phone alert is sent). It clears itself when Square accepts the token again, when you paste a new token, or when the setup check passes. New check: test39.
+
 ## 1.39.7 (2026-12-11)
 - **No default tagline.** New shops no longer start with the sample tagline "Good things, every day." (the tagline is empty until you type one in the admin page).
 - **Windows setup carries on after installing git/node.** It now reloads the program list instead of asking you to close the window and run it again, so Cloudflare's tool (wrangler) is downloaded in the same first run.

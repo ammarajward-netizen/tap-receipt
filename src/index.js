@@ -159,7 +159,7 @@ export default {
     if (req.method === 'POST' && (u.pathname === '/signup' || u.pathname === '/feedback')) return handleSignup(req, env, store, u, track);
     if (req.method === 'GET' && u.pathname === '/') { // friendly front door (nothing private; not listed by search engines)
       const cfg = await getConfig(store), n = esc(cfg.brand.name || 'Our shop');
-      return new Response(`<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content="noindex"><title>${n}</title><body style="font:18px system-ui;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:24px;line-height:1.5"><main><h1 style="font-size:28px;margin:0 0 8px">${n}</h1><p>Your receipt is just a tap away.<br>Hold your phone near the tag at the counter after you pay.</p></main>`, { headers: { 'Content-Type': 'text/html;charset=utf-8', 'X-Robots-Tag': 'noindex', ...SEC } });
+      return new Response(`<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content="noindex"><title>${n}</title><body style="font:18px system-ui;display:grid;place-items:center;min-height:100vh;min-height:100dvh;margin:0;text-align:center;padding:24px;line-height:1.5"><main><h1 style="font-size:28px;margin:0 0 8px">${n}</h1><p>Your receipt is just a tap away.<br>Hold your phone near the tag at the counter after you pay.</p></main>`, { headers: { 'Content-Type': 'text/html;charset=utf-8', 'X-Robots-Tag': 'noindex', ...SEC } });
     }
     return new Response('not found', { status: 404 });
   }

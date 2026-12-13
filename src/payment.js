@@ -2,6 +2,18 @@ import { title } from './util.js';
 import { MID, tokenFor, awardLoyalty, sq, refundsOfPayment } from './square.js';
 import { getConfig } from './store.js';
 
+// Square refusing our token (401/403) is remembered so the admin can show "Square token stopped working", and one phone alert
+// (the optional alert link in Settings) is sent per problem. A later good answer from Square clears it again.
+async function tokenResult(store, e) {
+  const had = await store.get('meta:tokenFail');
+  if (!e) { if (had) await store.del('meta:tokenFail'); return; }
+  if (e.status !== 401 && e.status !== 403) return;
+  if (had) { await store.put('meta:tokenFail', { ...had, last: Date.now() }); return; }
+  await store.put('meta:tokenFail', { at: Date.now(), last: Date.now(), status: e.status, error: String(e.message || '').slice(0, 200) });
+  const cfg = await getConfig(store);
+  if (cfg.alerts?.notifyUrl && !cfg.testMode) { try { await fetch(cfg.alerts.notifyUrl, { method: 'POST', headers: { Title: 'Receipt alert' }, body: `${cfg.brand.name}: Square refused the access token, so receipts have no item list. Open the admin page and paste a new token.` }); } catch {} }
+}
+
 // Part of the order's tax that is already inside the prices (inclusive). undefined when Square does not say.
 function inclTax(o) {
   const t = o.taxes || [], inc = t.filter(x => x.type === 'INCLUSIVE');
@@ -38,9 +50,10 @@ export async function handlePayment(env, store, p, mid = '') {
     if (p.order_id) {
       try {
         o = (await sq(env, `/v2/orders/${p.order_id}`, {}, tok)).order || {}; orderOk = !!(o.line_items?.length || o.total_money); // an empty answer (deleted/voided order) counts as not fetched
+        await tokenResult(store, null);
         items = (o.line_items || []).map(i => ({ name: i.name, variation: i.variation_name && i.variation_name !== 'Regular' ? i.variation_name : '',
           qty: i.quantity, total: i.gross_sales_money?.amount ?? i.total_money?.amount, mods: (i.modifiers || []).map(m => m.name).slice(0, 6) }));
-      } catch {}
+      } catch (e) { await tokenResult(store, e); }
     }
   }
   // `at` = when we first saw this sale. It stays fixed on later updates (tips, refunds) so the tap window and

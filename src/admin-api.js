@@ -140,6 +140,7 @@ export async function admin(req, env, store, u) {
       try { const me = (await sq(env, '/v2/merchants/me', {}, t.tok)).merchant || {}; out.accounts.push({ id: t.id || me.id || '', ok: true, business: me.business_name || me.id }); }
       catch (e) { out.accounts.push({ id: t.id, ok: false, error: e.message }); }
     }
+    if (toks.length && out.accounts.length && out.accounts.every(x => x.ok)) await store.del('meta:tokenFail');
     if (toks.length) { const bad = out.accounts.find(x => !x.ok); out.token = bad ? { ok: false, error: bad.error } : { ok: true, business: out.accounts.map(x => x.business).join(', ') }; }
     if (appTok) { // only the app's own token may list webhook subscriptions
       try {
@@ -194,7 +195,7 @@ export async function admin(req, env, store, u) {
       loyalty: (await store.list('lc:', 2000)).map(([key, c]) => ({ key, name: c.name || '', phone: c.phone || '', email: c.email || '', stamps: c.stamps, earned: c.earned, redeemed: c.redeemed, last: c.last || c.since })).sort((a, b) => b.last - a.last),
       config: cfg, waAuto: dialFor(Object.values(info.m).find(x => x.country)?.country || ''), accounts, oauth: { ready: oauthReady(env), redirectUri: u.origin + '/oauth/square/callback' },
       alert: { lastSaleAt, hours: cfg.alerts.noSalesHours, stale: !cfg.testMode && !!lastSaleAt && Date.now() - lastSaleAt > cfg.alerts.noSalesHours * 3600e3,
-        rejected: rej && rej.at > (lw?.at || 0) ? rej : null, notify: !!cfg.alerts.notifyUrl },
+        rejected: rej && rej.at > (lw?.at || 0) ? rej : null, notify: !!cfg.alerts.notifyUrl, tokenFail: (await store.get('meta:tokenFail')) || null },
       stats: Object.fromEntries((await store.list('stat:', 1000)).slice(-30).map(([k, v]) => [k.slice(5), v])),
       receipts: receipts.slice(0, 50).map(r => ({ id: r.id, at: r.at, total: money(r.total, r.currency), number: r.number, locationId: r.locationId, deviceId: r.deviceId, test: !!r.test, device: r.deviceName, product: r.product, ev: evMap[r.id] || [] })),
       receiptCount: receipts.filter(r => !r.test).length,
@@ -366,7 +367,7 @@ export async function admin(req, env, store, u) {
 
 // Where Square sends the owner after they approve (or refuse). It cannot rely on the admin cookie, so the one-time state value is the proof.
 export async function oauthCallback(env, store, u) {
-  const page = (ok, text) => html(`<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Square connection</title><body style="font:18px/1.5 system-ui;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:24px"><main style="max-width:420px"><h1 style="font-size:1.4rem">${ok ? 'Square account connected' : 'Not connected'}</h1><p>${esc(text)}</p><p><a href="/admin${ok ? '#accounts' : ''}">Back to the admin</a></p></main><script>${ok ? "setTimeout(function(){location.replace('/admin#accounts')},1200)" : ''}</script>`);
+  const page = (ok, text) => html(`<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Square connection</title><body style="font:18px/1.5 system-ui;display:grid;place-items:center;min-height:100vh;min-height:100dvh;margin:0;text-align:center;padding:24px"><main style="max-width:420px"><h1 style="font-size:1.4rem">${ok ? 'Square account connected' : 'Not connected'}</h1><p>${esc(text)}</p><p><a href="/admin${ok ? '#accounts' : ''}">Back to the admin</a></p></main><script>${ok ? "setTimeout(function(){location.replace('/admin#accounts')},1200)" : ''}</script>`);
   const state = u.searchParams.get('state') || '', code = u.searchParams.get('code') || '', err = u.searchParams.get('error');
   const at = /^[\w-]{36}$/.test(state) ? await store.get('oauth:' + state) : null;
   if (at) await store.del('oauth:' + state); // one use only

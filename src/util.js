@@ -14,7 +14,7 @@ export const money = (m, cur) => {
 export const SEC = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Robots-Tag': 'noindex, nofollow' };
 export const html = (body, status = 200) => new Response(body, { status, headers: { 'Content-Type': 'text/html;charset=utf-8', ...SEC } });
 export const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', ...SEC } });
-export const msg = t => html(`<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><body style="font:18px system-ui;display:grid;place-items:center;height:100vh;margin:0;text-align:center;padding:24px"><p>${t}</p>`);
+export const msg = t => html(`<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><body style="font:18px system-ui;display:grid;place-items:center;height:100vh;height:100dvh;margin:0;text-align:center;padding:24px"><p>${t}</p>`);
 
 const lumHex = c => { c = c.replace('#', ''); if (c.length === 3) c = [...c].map(x => x + x).join(''); const [r, g, b] = [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 export const onHex = c => lumHex(c) > 0.45 ? '#14192b' : '#ffffff';

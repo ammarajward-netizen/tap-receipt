@@ -15,9 +15,9 @@ export async function saveToken(env, store, token) {
   if (!env.ADMIN_TOKEN) throw new Error('ADMIN_TOKEN is not set.');
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aesKey(env), new TextEncoder().encode(token)));
-  await store.put(KEY, { v: 1, iv: b64(iv), ct: b64(ct), at: Date.now() });
+  await store.put(KEY, { v: 1, iv: b64(iv), ct: b64(ct), at: Date.now() }); await store.del('meta:tokenFail');
 }
-export const clearToken = store => store.del(KEY);
+export const clearToken = async store => { await store.del(KEY); await store.del('meta:tokenFail'); };
 
 // The saved token, or '' when none is saved or it cannot be decrypted any more.
 export async function savedToken(env, store) {

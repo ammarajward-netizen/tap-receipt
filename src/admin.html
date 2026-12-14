@@ -525,7 +525,7 @@ function design(){
   const look=`<p class="muted small" style="margin:0 0 8px">Colour presets</p>
    <div class="row wrap">${PRESETS.map((p,i)=>`<button class="b" onclick="applyPreset(${i})"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${p.accent};margin-right:6px;border:1px solid var(--line)"></span>${p.n}</button>`).join('')}</div>
    <div class="g3">${colr('Background','brand.bg')}${colr('Text','brand.ink')}${colr('Buttons / accent','brand.accent')}</div>
-   <div class="g2">${sel('Font','appearance.font',[['system','Clean (default)'],['serif','Classic serif'],['rounded','Soft rounded'],['mono','Typewriter'],['square','Square (SQ Market)']])}${sel('Corners','appearance.radius',[['sharp','Sharp'],['soft','Soft (default)'],['round','Very round']])}</div>
+   <div class="g2">${sel('Font','appearance.font',[['system','Clean (default)'],['serif','Classic serif'],['rounded','Soft rounded'],['mono','Typewriter'],['square','Square-style']])}${sel('Corners','appearance.radius',[['sharp','Sharp'],['soft','Soft (default)'],['round','Very round']])}</div>
    <div class="g2">${sel('Cards','appearance.cards',[['outline','Outlined (default)'],['shadow','Soft shadow'],['flat','Flat tint']])}${sel('Buttons','appearance.buttons',[['pill','Pill (default)'],['rounded','Rounded'],['square','Square']])}</div>
    ${sel('Logo size','appearance.logoSize',[['small','Small'],['medium','Medium (default)'],['large','Large']])}
    ${sel('PDF layout','appearance.pdfStyle',[['square','Clean (dark total band)'],['slip','Till slip (fills the page)'],['brand','Brand colour header']])}`;

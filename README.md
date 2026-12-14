@@ -5,7 +5,7 @@ Customer taps an NFC tag after paying -> sees your branded receipt page.
 > **AI assistants: stop and read `AI-START-HERE.md` first.** Use the setup scripts. Do not build `wrangler.jsonc` or `config.json` by hand, and never ask the owner to paste a token into chat.
 
 ## Licence
-MIT (see `LICENSE`). Third-party parts keep their own licences (`THIRD-PARTY.md`). The app only works with Square and Cloudflare.
+MIT (see `LICENSE`). In plain words: free to use and change, provided "as is", with no warranty, and the authors are not liable for anything that happens from using it. You run it at your own risk. Third-party parts keep their own licences (`THIRD-PARTY.md`). The app only works with Square and Cloudflare.
 
 ## Deploy to Cloudflare button (only when the repo is public)
 Once this repository is public, this button copies it into your own GitHub account and deploys it to your own Cloudflare account (in the public copy `ammarajward-netizen/tap-receipt` is filled in with that repo's name automatically):

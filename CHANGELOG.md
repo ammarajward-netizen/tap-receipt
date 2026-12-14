@@ -3,6 +3,12 @@
 Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
 Each release bumps `VERSION` in `src/version.js`.
 
+## 1.39.11 (2026-12-14)
+- **Security audit follow-up.** (1) Guessing the admin token through the `Authorization: Bearer` header now counts toward the same lockout as the sign-in form (5 wrong = 15 minutes, per address). Before, only the form was limited. (2) Sign-in cookies now carry their time and are refused after 7 days on the server, and **Sign out now cancels every signed-in device** (before, it only cleared your own browser). After updating, everyone signs in once more.
+- **Square's SQ Market font taken out of the public version.** The font files say they belong to ARS Type (all rights reserved), so the Apache licence on Square's website repository could not be relied on. `src/fonts.js` is now an empty placeholder here (the font route returns 404 and pages use Inter or the device font). The owner keeps the real `src/fonts.js` only in their own live repo and leaves it out when copying updates (`--exclude src/fonts.js`). `LICENSE-square-fonts.txt` deleted; `THIRD-PARTY.md` updated.
+- README licence line now says in plain words that the app is provided as is, with no warranty.
+- New test `test40` (lockout via Bearer, session expiry, sign out).
+
 ## 1.39.10 (2026-12-13)
 - **Deploy to Cloudflare button tried for real.** It deployed fine, but the Worker's `workers.dev` address starts switched OFF, so nothing opened. The README now lists the steps: turn the address on (Worker, Settings, Domains & Routes), open `/admin`, then create the webhook and import from Square. Also noted: the Worker is always called `receipt`. The app itself did not change.
 

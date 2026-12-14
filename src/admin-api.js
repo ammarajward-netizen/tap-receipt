@@ -4,7 +4,7 @@ import { qrLogo } from './logo.js';
 import { SQ_BASE, oauthReady, SCOPES, MID, oauthPost, allTokens, squareInfo, normPhone, withWaCountry, signupToSquare, sq, withSquareNotes, catalogItems, tokenFor, refundsOfPayment } from './square.js';
 import { getConfig, rtKey } from './store.js';
 import { appToken, saveToken, clearToken, tokenInfo, looksLikeToken } from './vault.js';
-import { webhookUrl, sigKey, salesKey, sessionValue, isAdmin } from './auth.js';
+import { webhookUrl, sigKey, salesKey, newSession, revokeSessions, clientIp, isLocked, failedAttempt, clearFails, isAdmin } from './auth.js';
 import { salesList, salesSent } from './sales.js';
 import { demoReceipt } from './payment.js';
 import BASE_CONFIG from '../config.json';
@@ -25,19 +25,23 @@ export async function admin(req, env, store, u) {
 
   if (p === '/admin/login' && req.method === 'POST') {
     // Lockout is counted per visitor address, so a stranger guessing wrong cannot lock the owner out of their own shop.
-    const ip = (req.headers.get('CF-Connecting-IP') || 'x').replace(/[^\w:.]/g, '').slice(0, 45), fk = 'auth:fails:' + ip;
-    const f = (await store.get(fk)) || { n: 0, until: 0 };
-    if (Date.now() < f.until) return json({ error: 'locked' }, 429);
+    const ip = clientIp(req);
+    if (await isLocked(store, ip)) return json({ error: 'locked' }, 429);
     let token = ''; try { token = (await req.json()).token || ''; } catch {}
     if (token && await safeEq(token, env.ADMIN_TOKEN)) {
-      await store.put(fk, { n: 0, until: 0 });
-      return new Response('ok', { headers: { 'Set-Cookie': `ra_session=${await sessionValue(env)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=604800` } });
+      await clearFails(store, ip);
+      return new Response('ok', { headers: { 'Set-Cookie': `ra_session=${await newSession(env, store)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=604800` } });
     }
-    const n = f.n + 1;
-    await store.put(fk, n >= 5 ? { n: 0, until: Date.now() + 15 * 60e3, at: Date.now() } : { n, until: 0, at: Date.now() });
+    await failedAttempt(store, ip);
     return json({ error: 'wrong' }, 401);
   }
-  if (!(await isAdmin(req, env))) return p === '/admin' || p === '/sales' ? LOGIN() : json({ error: 'unauthorised' }, 401);
+  // Guessing the token through the Bearer header counts against the same lockout (it used to be unlimited).
+  if (/^Bearer /.test(req.headers.get('Authorization') || '')) {
+    const ip = clientIp(req);
+    if (await isLocked(store, ip)) return json({ error: 'locked' }, 429);
+    if (!(await isAdmin(req, env, store))) { await failedAttempt(store, ip); return json({ error: 'unauthorised' }, 401); }
+  }
+  if (!(await isAdmin(req, env, store))) return p === '/admin' || p === '/sales' ? LOGIN() : json({ error: 'unauthorised' }, 401);
   if (p === '/admin' && req.method === 'GET') return html(ADMIN_HTML);
   if (p === '/sales' && req.method === 'GET') return html(SALES_HTML.replace(/\{\{SHOP\}\}/g, esc((await getConfig(store)).brand.name)));
 
@@ -349,7 +353,7 @@ export async function admin(req, env, store, u) {
     await store.put(key, upd); return json({ ok: true, square: upd.square, error: upd.squareError || '' });
   }
   if (p === '/admin/api/account/refresh' && req.method === 'POST') { await store.del('cache:branches'); return json({ ok: true }); } // re-read account details and branches from Square
-  if (p === '/admin/logout' && req.method === 'POST') return new Response('ok', { headers: { 'Set-Cookie': 'ra_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0' } });
+  if (p === '/admin/logout' && req.method === 'POST') { await revokeSessions(store); return new Response('ok', { headers: { 'Set-Cookie': 'ra_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0' } }); } // signs out every device
   if (p === '/admin/api/config' && req.method === 'PUT') {
     const clean = sanitizeConfig(await req.json(), BASE_CONFIG);
     await store.put('config', clean);

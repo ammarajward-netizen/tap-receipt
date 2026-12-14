@@ -30,7 +30,7 @@ export default {
     if (u.pathname === '/robots.txt') return new Response('User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain', ...SEC } });
     if (u.pathname === '/version') return new Response(`tap-receipt ${VERSION} (${BUILD_DATE})`, { headers: { 'Content-Type': 'text/plain', ...SEC } });
     const fm = u.pathname.match(/^\/fonts\/sqmarket-(regular|medium|bold)\.woff$/); // SQ Market web font (public: pages need it before sign-in)
-    if (fm && req.method === 'GET') return new Response(Uint8Array.from(atob(SQ_FONTS[fm[1]]), c => c.charCodeAt(0)), { headers: { 'Content-Type': 'font/woff', 'Cache-Control': 'public, max-age=2592000' } });
+    if (fm && req.method === 'GET') return !SQ_FONTS[fm[1]] ? new Response('not found', { status: 404 }) : new Response(Uint8Array.from(atob(SQ_FONTS[fm[1]]), c => c.charCodeAt(0)), { headers: { 'Content-Type': 'font/woff', 'Cache-Control': 'public, max-age=2592000' } });
     if (u.pathname === '/vendor/html2canvas.min.js' && req.method === 'GET') return new Response(Uint8Array.from(atob(H2C_B64), c => c.charCodeAt(0)), { headers: { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=2592000', 'X-Content-Type-Options': 'nosniff' } }); // picture-saving library, served from this shop so no outside site is contacted
     if (u.pathname === '/sales-icon.png') { // home-screen icon for the Sales page: the shop's logo if it is a PNG/JPEG, else a plain receipt picture
       const cfg = await getConfig(store), img = await fetchLogo(await logoUrlFor(env, store, { brand: cfg.brand }, ''));

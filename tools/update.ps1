@@ -43,7 +43,7 @@ $a = Read-Host "Update now? (y/n) [y]"
 if ($a -and $a -ne 'y') { Write-Host "Cancelled."; exit 0 }
 Remove-Item "$Root\src" -Recurse -Force
 Copy-Item "$NewDir\src" "$Root\src" -Recurse
-foreach ($f in @('package.json', 'README.md', 'CHANGELOG.md', 'THIRD-PARTY.md', 'LICENSE-square-fonts.txt')) { if (Test-Path "$NewDir\$f") { Copy-Item "$NewDir\$f" "$Root\$f" -Force } }
+foreach ($f in @('package.json', 'README.md', 'CHANGELOG.md', 'THIRD-PARTY.md')) { if (Test-Path "$NewDir\$f") { Copy-Item "$NewDir\$f" "$Root\$f" -Force } }
 Copy-Item "$NewDir\tools" "$Tmp\tools-new" -Recurse
 Remove-Item "$Root\tools" -Recurse -Force
 Copy-Item "$Tmp\tools-new" "$Root\tools" -Recurse

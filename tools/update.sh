@@ -32,7 +32,7 @@ main() {
   echo; echo "What is new:"; awk -v o="## $OLD " 'index($0,o)==1{exit} /^## /{p=1} p' "$NEWDIR/CHANGELOG.md" | head -20
   read -r -p "Update now? (y/n) [y]: " A; [ "${A:-y}" = y ] || { echo "Cancelled."; return 0; }
   rm -rf src && cp -R "$NEWDIR/src" src
-  for f in package.json README.md CHANGELOG.md THIRD-PARTY.md LICENSE-square-fonts.txt; do [ -f "$NEWDIR/$f" ] && cp "$NEWDIR/$f" "$f"; done
+  for f in package.json README.md CHANGELOG.md THIRD-PARTY.md; do [ -f "$NEWDIR/$f" ] && cp "$NEWDIR/$f" "$f"; done
   rm -rf "$TMP/tools-new" && cp -R "$NEWDIR/tools" "$TMP/tools-new" && rm -rf tools && cp -R "$TMP/tools-new" tools
   git add -A && git commit -q -m "Update to $NEW" || true
   git push -q 2>/dev/null || echo "(Could not push to GitHub; the deploy below still works.)"

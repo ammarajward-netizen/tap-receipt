@@ -1,11 +1,9 @@
 # Third-party material
 
-## SQ Market font (src/fonts.js)
-The Regular, Medium and Bold web fonts of SQ Market are taken from Square's open source portal repository,
-https://github.com/square/square.github.io (folder `fonts/`), which is published under the Apache License 2.0
-(Copyright 2021 Square Inc.). A copy of that licence is in `LICENSE-square-fonts.txt`.
-The font files were only converted to base64 text so the Worker can serve them; they are otherwise unchanged.
-The licence gives no rights to Square's names or trademarks.
+## Fonts
+The public version contains **no font files**: `src/fonts.js` is an empty placeholder, and the "Square-style" font choice falls back to Inter (if the device has it) or the device's own font.
+Earlier versions bundled Square's "SQ Market" font. Its files name their owner as ARS Type (Angus R. Shamal, all rights reserved) and point to their own licence terms,
+so the Apache licence of Square's website repository could not be relied on for them. A private copy of `src/fonts.js` with the real font stays with the owner only.
 
 ## html2canvas 1.4.1 (src/html2canvas.js, served at /vendor/html2canvas.min.js)
 Used only when someone taps "Save image" on a receipt. Unchanged file from https://github.com/niklasvh/html2canvas

@@ -8,5 +8,5 @@
   "devDependencies": {
     "wrangler": "^4"
   },
-  "version": "1.39.10"
+  "version": "1.39.11"
 }

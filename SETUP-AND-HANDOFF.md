@@ -1,4 +1,4 @@
-# Receipt app: setup, updates and handoff (v1.39.10)
+# Receipt app: setup, updates and handoff (v1.39.11)
 
 A self-hosted "tap an NFC card, get the receipt" system for a Square shop. One Cloudflare Worker per shop. No secrets are written in this file: it only says where they go.
 
@@ -95,7 +95,7 @@ Read `CHANGELOG.md` for the full release history; the code is the source of trut
   - `src/admin-api.js` the whole `/admin` API and the Square connect callback. `src/auth.js` webhook URL, signature key, admin sign-in. `src/sales.js` Sales page data. `src/logo.js`, `src/pages.js` (sign-in page), `src/util.js` small shared helpers.
   - Every other module imports from these; keep the order util -> square -> store -> the rest so there are no circular imports.
 - `src/render.js` customer receipt page and PDF/image export. `src/config-util.js` defaults, sanitisers, labels, layered config (defaults, location, register).
-- `src/admin.html` admin panel (Home, Design, Locations, NFC & QR, Customers, Test sale, Settings, setup wizard). `src/sales.html` staff Sales page. `src/qr.js` own QR encoder. `src/icon.js`, `src/fonts.js` assets. `src/version.js` version.
+- `src/admin.html` admin panel (Home, Design, Locations, NFC & QR, Customers, Test sale, Settings, setup wizard). `src/sales.html` staff Sales page. `src/qr.js` own QR encoder. `src/icon.js` asset. `src/version.js` version.
 - `AI-START-HERE.md` first file an AI should read (points to the helper file and the rules); `README.md` also opens with a pointer to it.
 - `tools/AI-SETUP-HELPER.md` instructions for an AI assistant that guides a shop owner through setup or an update (give it to the assistant together with this file).
 - `tools/setup.ps1` and `tools/update.ps1`: the Windows (PowerShell) versions of setup and update. Same steps; secrets are saved with `wrangler secret bulk` from a temporary file (piping would add a line break to the secret). Untested on real Windows.

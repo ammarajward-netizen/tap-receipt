@@ -1,0 +1,22 @@
+{
+ "version": "2026.12.14.2",
+ "notes": "Payroll: month box fits on narrow phones",
+ "apps": {
+  "payroll": {
+   "version": "2026.12.14.2",
+   "notes": "Payroll: month box fits on narrow phones"
+  },
+  "mirissa": {
+   "version": "2026.12.14.2",
+   "notes": "Payroll: month box fits on narrow phones"
+  },
+  "label": {
+   "version": "2026.12.14.2",
+   "notes": "Payroll: month box fits on narrow phones"
+  },
+  "launcher": {
+   "version": "2026.12.14.2",
+   "notes": "Payroll: month box fits on narrow phones"
+  }
+ }
+}

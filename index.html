@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121212">
+<meta name="color-scheme" content="light dark">
+<title>Ledger</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ledger"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>window.APP_ID="launcher";window.APP_VER="2026.12.14.2";window.APP_TITLE="Ledger"</script>
+<script src="config.js"></script><script src="app-shim.js"></script>
+<link rel="stylesheet" href="square/tokens.css"><link rel="stylesheet" href="square/fonts.css">
+
+<script>(function(){var K="app.theme",r=document.documentElement;try{if(localStorage.getItem(K)===null){var o=localStorage.getItem("payroll.mode")||localStorage.getItem("mt-theme");if(o==="dark"||o==="light")localStorage.setItem(K,o)}localStorage.removeItem("payroll.mode");localStorage.removeItem("mt-theme")}catch(e){}function p(){try{var v=localStorage.getItem(K);if(v==="dark"||v==="light")r.setAttribute("data-theme",v);else r.removeAttribute("data-theme")}catch(e){}}p();addEventListener("storage",function(e){if(e.key===K||e.key===null)p()})})();</script>
+<style>
+:root{--card:var(--surface);--ink:var(--fg);--mute:var(--muted);--ac:var(--accent);--press:var(--hover);--shadow:none}
+*{box-sizing:border-box}
+b,strong{font-weight:500}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none;background:var(--bg)}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+main{min-height:100dvh;max-width:720px;margin:0 auto;padding:calc(36px + env(safe-area-inset-top,0px)) 20px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+h1{margin:0 0 22px;font-size:2rem;line-height:1.1;font-weight:500;letter-spacing:-.02em}
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.app{display:block;padding:20px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .12s ease-out,background-color .12s ease-out}
+.app:active{transform:scale(.99);background:var(--active)}
+.app:focus-visible,.foot a:focus-visible,.foot button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.app img{display:block;width:76px;height:76px;border-radius:19px;margin-bottom:18px}
+.app b{display:block;font-size:1.35rem;font-weight:500;letter-spacing:-.01em}
+.app span{display:block;margin-top:3px;color:var(--mute);font-size:.98rem;max-width:30ch}
+.app .sum{display:block;max-width:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--ink);font-size:.95rem;font-variant-numeric:tabular-nums}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 4px -6px;padding:0 6px;border:0;background:none;color:var(--link);font:500 .95rem var(--font);cursor:pointer;touch-action:manipulation}
+.ppl{list-style:none;margin:0;padding:0;border-radius:16px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.ppl li{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--line)}
+.ppl li:first-child{border-top:0}
+.ppl .who{min-width:0;flex:1 1 180px}.ppl .who b{display:block;font-weight:500;overflow-wrap:anywhere}.ppl .who span{display:block;color:var(--mute);font-size:.88rem;overflow-wrap:anywhere}
+.tg{display:flex;gap:6px}
+.tg label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:10px;background:var(--btn2);font-size:.92rem;touch-action:manipulation;cursor:pointer}
+.tg input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.add{margin-top:14px;padding:16px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.add b{display:block;margin-bottom:10px}
+.add input[type=email],.add input[type=text]{width:100%;min-height:48px;margin-bottom:10px;padding:0 14px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);font:16px var(--font)}
+.add input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.add .tg{margin-bottom:10px;flex-wrap:wrap}
+.add button{width:100%;min-height:48px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-fg);font:500 16px var(--font);touch-action:manipulation}
+.add button:disabled{opacity:.6}
+.add .skip{background:none;color:var(--link);margin-top:6px;font-weight:500}.add .hint{margin:0 0 10px}
+.hint{margin:12px 4px 0;color:var(--mute);font-size:.88rem}
+.err{min-height:1.2em;margin:10px 4px 0;color:var(--bad);font-size:.92rem}
+.note{margin:6px 0 0;padding:20px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.note b{display:block;font-size:1.15rem;letter-spacing:-.01em}
+.note p{margin:4px 0 0;color:var(--mute)}
+.wait{margin:6px 2px;color:var(--mute)}
+.foot{margin-top:auto;padding-top:28px;text-align:center;color:var(--mute);font-size:.88rem;line-height:2.1}
+.foot a,.foot button{color:var(--link);font:inherit;background:none;border:0;padding:9px 8px;margin:-9px -4px;display:inline-block;text-decoration:none;touch-action:manipulation;cursor:pointer}
+@media(hover:hover) and (pointer:fine){.app:hover{background:var(--press)}.foot a:hover,.foot button:hover{text-decoration:underline}}
+@media(prefers-reduced-motion:reduce){.app{transition:none}}
+/* short screens (320x568 phone, landscape): icon beside text so both app cards and the footer fit without scrolling; footer links keep their 48px tap height */
+@media(max-height:640px){main{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}h1{margin-bottom:12px;font-size:1.7rem}.apps{gap:10px}.app{display:grid;grid-template-columns:56px 1fr;column-gap:14px;align-items:center;padding:14px 16px;border-radius:16px}.app img{grid-row:1/span 2;width:56px;height:56px;margin:0;border-radius:14px}.app span{max-width:none}.app .sum{grid-column:1/-1;margin-top:10px;padding-top:8px}.foot{padding-top:10px}}
+</style></head>
+<body><main>
+<h1>Choose an app</h1>
+<div id="box" aria-live="polite"></div>
+<p class="foot" id="ft"></p>
+</main>
+<script>
+(function(){
+var APPS=[
+ {id:"payroll",name:"Payroll",desc:"Employees, payments, loans and payslips",href:"payroll",img:"icons/app-payroll.png"},
+ {id:"mirissa",name:"Mirissa",desc:"Renovation spending and investments",href:"mirissa",img:"icons/app-mirissa.png"},
+ {id:"label",name:"Labels",desc:"Print product labels for the shops",href:"label",img:"icons/app-label.png"}],
+ box=document.getElementById("box"),ft=document.getElementById("ft"),ALL=APPS.map(function(a){return a.id}),
+ A=window.appAccess,AD=window.appAdmin,last=ALL,owner=false;
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function num(n){return(n<0?"-":"")+Math.abs(Math.round(n)).toLocaleString("en-US")}
+/* one line per app, worked out from this device's own copy of the data (nothing extra is stored or sent) */
+function summary(id){try{
+ if(id==="payroll"){var d=JSON.parse(localStorage.getItem("payroll.v2")||"null");if(d&&Array.isArray(d.emps)){var n=d.emps.filter(function(e){return e.active!==false}).length;return n+(n===1?" active employee":" active employees")}}
+ if(id==="mirissa"){var s=JSON.parse(localStorage.getItem("mirissa-tracker-v3")||"null");if(s&&Array.isArray(s.exp)&&Array.isArray(s.inv)){var t=function(a){return a.reduce(function(x,y){return x+(+y.a||0)},0)},e=t(s.exp),i=t(s.inv);return"Spent "+num(e)+" · Left "+num(i-e)}}
+ if(id==="label"){var l=JSON.parse(localStorage.getItem("hs-items")||"null");if(Array.isArray(l)&&l.length)return l.length+(l.length===1?" product":" products")}
+ }catch(x){}return""}
+function cards(ids){last=ids;box.innerHTML='<div class="apps">'+APPS.filter(function(a){return ids.indexOf(a.id)>=0}).map(function(a){var m=summary(a.id);
+ return'<a class="app" href="'+a.href+'"><img src="'+a.img+'" alt="" width="76" height="76"><b>'+esc(a.name)+'</b><span>'+esc(a.desc)+'</span>'+(m?'<span class="sum">'+esc(m)+'</span>':'')+'</a>'}).join("")+'</div>'}
+function say(t){box.innerHTML='<p class="wait">'+esc(t)+'</p>'}
+function none(){last=[];box.innerHTML='<div class="note"><b>No apps yet</b><p>This account has not been given access to any app. Ask the owner to add it.</p></div>'}
+function foot(msg){var who=window.payrollWho&&window.payrollWho(),h='Version '+esc(window.APP_VER||"web");
+ if(window.payrollCheck)h+=' · <a href="#" id="chk">Check for updates</a>';
+ if(who){h+='<br>'+esc(who)+' · <a href="#" id="nm">Your name</a>';if(owner)h+=' · <a href="#" id="pp">People</a>';h+=' · <a href="#" id="so">Sign out</a>'}
+ if(msg)h+='<br>'+esc(msg);
+ ft.innerHTML=h;function on(id,f){var e=document.getElementById(id);if(e)e.onclick=function(ev){ev.preventDefault();f()}}
+ on("chk",function(){window.payrollCheck()});on("so",function(){window.payrollSignOut()});on("nm",rename);on("pp",people)}
+async function rename(){var cur=await window.appProfile.get(),n=prompt("Your name (shown to the others, for example in Mirissa's activity)",cur||"");if(n===null)return;
+ try{foot(await window.appProfile.set(n)?"Name saved.":"")}catch(e){foot("Could not save the name. Ask the owner to run the names SQL (sql/4).")}}
+/* People: owners give and take away apps. The database refuses anyone else, whatever this page shows. */
+async function people(){box.innerHTML='<button class="back" id="bk">&#8249; Back</button><h1 style="font-size:1.5rem;margin:0 0 14px">People</h1><p class="wait">Loading…</p>';
+ document.getElementById("bk").onclick=back;var list;
+ try{list=await AD.people()}catch(e){box.innerHTML='<button class="back" id="bk">&#8249; Back</button><div class="note"><b>Could not load people</b><p>'+esc(e.message||e)+'</p></div>';document.getElementById("bk").onclick=back;return}
+ var row=function(p){return'<li><div class="who"><b>'+esc(p.name||p.email)+'</b>'+(p.name?'<span>'+esc(p.email)+'</span>':'')+'</div><div class="tg">'+APPS.map(function(a){return'<label><input type="checkbox" data-e="'+esc(p.email)+'" data-a="'+a.id+'"'+(p.apps.indexOf(a.id)>=0?' checked':'')+'>'+esc(a.name)+'</label>'}).join("")+'</div></li>'};
+ box.innerHTML='<button class="back" id="bk">&#8249; Back</button><h1 style="font-size:1.5rem;margin:0 0 14px">People</h1>'+
+  (list.length?'<ul class="ppl">'+list.map(row).join("")+'</ul>':'<div class="note"><b>No one yet</b><p>Add an email below.</p></div>')+
+  '<form class="add" id="af" novalidate><b>Add a person</b><input type="email" name="e" placeholder="Email they sign in with" autocomplete="off" autocapitalize="none"><div class="tg">'+APPS.map(function(a){return'<label><input type="checkbox" name="'+a.id+'">'+esc(a.name)+'</label>'}).join("")+'</div><button type="submit">Add person</button></form>'+
+  '<p class="err" id="pe" role="alert"></p><p class="hint" id="pn" role="status"></p><p class="hint">Adding a person creates their sign-in too (if the add-person function is set up; see SETUP). Names appear here after their first sign-in. Changes take effect straight away.</p>';
+ var pe=document.getElementById("pe");document.getElementById("bk").onclick=back;
+ box.onchange=async function(ev){var t=ev.target;if(!t.dataset||!t.dataset.e)return;pe.textContent="";t.disabled=true;
+  try{await(t.checked?AD.grant:AD.revoke)(t.dataset.e,t.dataset.a)}catch(x){t.checked=!t.checked;pe.textContent=x.message||"Could not save"}t.disabled=false};
+ document.getElementById("af").onsubmit=async function(ev){ev.preventDefault();var f=ev.target,em=f.elements.e.value.trim().toLowerCase(),sel=APPS.filter(function(a){return f.elements[a.id].checked});pe.textContent="";
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){pe.textContent="Type a full email address.";return}
+  if(!sel.length){pe.textContent="Tick at least one app.";return}
+  var b=f.querySelector("button");b.disabled=true;try{var ids=sel.map(function(a){return a.id}),msg;
+   try{var r=await AD.invite(em,ids);msg=r.created?"Added. They sign in with the code emailed to them.":"Access saved. They already had a sign-in."}
+   catch(x){if(!x||!x.nofn)throw x;for(var i=0;i<sel.length;i++)await AD.grant(em,sel[i].id);msg="Access saved. The add-person function is not set up, so create their sign-in in Supabase (Authentication, Users, Add user)."}
+   await people();var n=document.getElementById("pn");if(n)n.textContent=msg}catch(x){pe.textContent=x.message||"Could not save";b.disabled=false}}}
+/* first sign-in: ask what to call them (once per person per device). Their name starts as a guess from the email; Skip keeps it. Runs BEFORE the one-app redirect so single-app people see it too. */
+function askName(email,cur){return new Promise(function(done){
+ box.innerHTML='<form class="add" id="nf" novalidate><b>What should we call you?</b><p class="hint">Shown to the others, for example in Mirissa\'s activity. You can change it later under Your name.</p><input type="text" name="n" maxlength="60" autocomplete="name" enterkeyhint="done" aria-label="Your name" value="'+esc(cur)+'"><button type="submit">Continue</button><button type="button" class="skip" id="ns">Skip for now</button></form><p class="err" id="ne" role="alert"></p>';
+ var f=document.getElementById("nf"),ne=document.getElementById("ne"),h=document.querySelector("h1"),ht=h.textContent;h.textContent="Welcome";
+ function fin(){h.textContent=ht;done()}
+ document.getElementById("ns").onclick=fin;
+ f.onsubmit=async function(ev){ev.preventDefault();var n=f.elements.n.value.trim();ne.textContent="";if(!n){ne.textContent="Type your name, or tap Skip.";return}
+  var b=f.querySelector("[type=submit]");b.disabled=true;
+  try{if(!(await window.appProfile.set(n)))throw 0;fin()}catch(x){ne.textContent="Could not save. Check your connection, or tap Skip.";b.disabled=false}};
+ f.elements.n.focus();f.elements.n.select()})}
+async function maybeName(email){try{if(localStorage.getItem("launcher.named")===email)return}catch(e){}
+ var r=await Promise.all([Promise.race([window.appProfile.get(),timeout(4000)]),Promise.race([window.appProfile.asked(),timeout(4000)])]),cur=r[0],asked=r[1];
+ if(!cur||asked==null)return;                       /* offline or the names table is missing: do not nag, ask next time */
+ function mark(){try{localStorage.setItem("launcher.named",email)}catch(e){}}
+ if(asked){mark();return}                           /* answered before (on any device, before any sign-out) */
+ if(cur!==window.appProfile.def(email)){mark();window.appProfile.markAsked();return}   /* already has a real name */
+ await askName(email,cur);mark();await Promise.race([window.appProfile.markAsked(),timeout(2500)])}
+function back(){box.onchange=null;if(!last.length)none();else cards(last)}
+function decide(list){last=list;
+ if(!list.length)return none();
+ if(list.length===1&&!owner){var a=APPS.filter(function(x){return x.id===list[0]})[0];if(a){say("Opening "+a.name+"…");location.replace(a.href);return}}
+ cards(list)}
+function timeout(ms){return new Promise(function(r){setTimeout(function(){r(null)},ms)})}
+(async function(){
+ foot();
+ var signed=!!(window.payrollWho&&window.payrollWho());
+ if(!signed){say(window.PAYROLL_CFG&&window.PAYROLL_CFG.url?"Sign in to continue":"Not set up yet: config.js is missing (see SETUP.md)");return}      /* no offline mode: sign-in is required before anything opens */
+ var cached=A.cached();
+ var named=false;try{named=localStorage.getItem("launcher.named")===window.payrollWho()}catch(e){}
+ if(cached&&cached.length>1&&named)cards(cached);else say(cached&&cached.length===1?"Opening…":"Checking access…");
+ var r=await Promise.all([Promise.race([A.list(),timeout(4000)]),AD?Promise.race([AD.isOwner(),timeout(4000)]):null]);
+ owner=r[1]===true;await maybeName(window.payrollWho());foot();decide(r[0]||cached||ALL)})();
+})();
+</script>
+</body></html>

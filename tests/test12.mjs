@@ -8,7 +8,7 @@ const put=c=>call('/admin/api/config',{method:'PUT',headers:A,body:JSON.stringif
 let cfg=(await (await call('/admin/api/state',{headers:A})).json()).config;
 const u=t=>'/admin/qr?u='+encodeURIComponent('https://x.dev/r/'+t);
 // monogram badge (no logo set)
-cfg.brand.name='Amore'; cfg.brand.accent='#8a1c3b'; await put(cfg);
+cfg.brand.name='Acme'; cfg.brand.accent='#8a1c3b'; await put(cfg);
 let s=await (await call(u('any'),{headers:A})).text();
 ok('no logo set -> monogram badge in the middle', s.includes('<text') && s.includes('>A</text>') && s.includes('#8a1c3b'));
 // real logo image embedded
@@ -30,9 +30,9 @@ writeFileSync('qr-logo.svg', await (await call(u('main'),{headers:A})).text());
 globalThis.fetch=rf;
 // branches in state
 env.SQUARE_ACCESS_TOKEN='tok';
-globalThis.fetch=async(url,o)=>{url=String(url); if(url.includes('/v2/locations'))return new Response(JSON.stringify({locations:[{id:'LOC_A',name:'Colombo 07'},{id:'LOC_B',name:'Kandy City Centre'}]})); return rf(url,o)};
+globalThis.fetch=async(url,o)=>{url=String(url); if(url.includes('/v2/locations'))return new Response(JSON.stringify({locations:[{id:'LOC_A',name:'Springfield 07'},{id:'LOC_B',name:'Shelbyville City Centre'}]})); return rf(url,o)};
 const st=await (await call('/admin/api/state',{headers:A})).json();
-ok('state carries Square branch names', st.branches.LOC_A==='Colombo 07' && st.branches.LOC_B==='Kandy City Centre');
+ok('state carries Square branch names', st.branches.LOC_A==='Springfield 07' && st.branches.LOC_B==='Shelbyville City Centre');
 globalThis.fetch=async()=>{throw new Error('down')}; const st2=await (await call('/admin/api/state',{headers:A})).json();
-ok('branch names survive Square being down (cache)', st2.branches.LOC_A==='Colombo 07');
+ok('branch names survive Square being down (cache)', st2.branches.LOC_A==='Springfield 07');
 globalThis.fetch=rf; delete env.SQUARE_ACCESS_TOKEN;

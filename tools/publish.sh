@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 die(){ printf '\n\033[31mStopped: %s\033[0m\n' "$*" >&2; exit 1; }
 main() {
   STABLE=0; PUBLIC=0; for a in "$@"; do [ "$a" = stable ] && STABLE=1; [ "$a" = public ] && PUBLIC=1; done; PUBLIC=1  # one repo only: it always carries the neutral starter files (the setup and update scripts skip them)
-  SOURCE="${AMORE_SOURCE:-$(cat tools/source.txt)}"
+  SOURCE="${RECEIPT_SOURCE:-$(cat tools/source.txt)}"
   gh repo view "$SOURCE" >/dev/null 2>&1 || gh repo create "$SOURCE" --private >/dev/null || die "Could not create $SOURCE."
   TMP=$(mktemp -d); gh repo clone "$SOURCE" "$TMP/r" >/dev/null 2>&1 || { mkdir "$TMP/r"; git -C "$TMP/r" init -q; git -C "$TMP/r" remote add origin "https://github.com/$SOURCE.git"; }
   cd "$TMP/r"; git checkout -q -B main

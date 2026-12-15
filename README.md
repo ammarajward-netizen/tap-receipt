@@ -81,7 +81,7 @@ Anyone with the token can change your receipt pages, so make it long and random 
 - Storage is a Cloudflare Durable Object (SQLite-backed, on the free plan), so a tap always sees the latest sale.
 - **Multiple locations / registers:** write each tag as `<URL>/r/<SQUARE_LOCATION_ID>` (find IDs in Square Dashboard -> Account & Settings -> Business -> Locations, or the Developer Dashboard).
   A register's device ID works too, which helps when one location has several counters.
-  Or give them friendly names in `TAGS`, e.g. `{"colombo": "<location id>", "kandy": "<location id>"}`, then use `/r/colombo`.
+  Or give them friendly names in `TAGS`, e.g. `{"main": "<location id>", "branch2": "<location id>"}`, then use `/r/main`.
   `/r/any` shows the latest sale across all locations (single-location shops only).
 - Receipts older than 3 minutes are not shown to a tap (`RECEIPT_MAX_AGE_SECONDS`).
 - The webhook rejects anything without a valid Square signature.

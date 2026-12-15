@@ -516,7 +516,7 @@ function design(){
   const c=S.config,b=c.brand,rv=c.review||{};
   const brand=`<div class="g2">${inp('Business name','brand.name')}${inp('Tagline','brand.tagline')}</div>${inp('Logo image URL (optional)','brand.logoUrl','url','https://…')}
    <div class="g2">${inp('Address','brand.address')}${inp('Phone','brand.phone')}</div>
-   <div class="g2">${inp('Website','brand.website','url','https://…')}${inp('Timezone (for receipt times)','brand.timezone','text','e.g. Asia/Colombo')}</div>
+   <div class="g2">${inp('Website','brand.website','url','https://…')}${inp('Timezone (for receipt times)','brand.timezone','text','e.g. Europe/London')}</div>
    <div class="row wrap" style="margin-top:6px"><button class="b p" onclick="matchBrand()">Match my Square brand</button><button class="b" onclick="fillBrand()">Only fill blanks</button><span class="muted small">${E(sqNote)}</span></div>
    <p class="muted small" style="margin:8px 0 0">Reads your details, logo and links from Square and sets colours from your logo.</p>
    <h3 style="margin-top:16px">Show from Square on every receipt</h3><p class="muted small" style="margin:0 0 6px">Taken live from each branch's Square location details, so every branch shows its own.</p>
@@ -644,11 +644,11 @@ function locations(){
   <details class="help"><summary>Add by ID instead</summary><div class="row" style="margin-top:8px"><input id="newLoc" placeholder="Square location or register ID"><button class="b" onclick="addLoc()">Add</button></div></details></div>`;
   const cardsHtml=Object.entries(L).map(([id,l])=>{const b=`locations.${id}`;
     const body=`<p class="muted small" style="margin-top:0">ID: <code>${E(id)}</code> · Link: <code>${E(o+'/r/'+(l.tag||id))}</code></p>
-     <div class="g2">${inp('Label (for you)',b+'.label')}${inp('Link name (optional)',b+'.tag','text','e.g. colombo')}</div>
+     <div class="g2">${inp('Label (for you)',b+'.label')}${inp('Link name (optional)',b+'.tag','text','e.g. main')}</div>
      <div class="g2">${inp('Business name',b+'.brand.name')}${inp('Tagline',b+'.brand.tagline')}</div>
      <details class="help"><summary>More details (address, links, promo, social)</summary>
      <div class="g2">${inp('Address',b+'.brand.address')}${inp('Phone',b+'.brand.phone')}</div>
-     <div class="g2">${inp('Website',b+'.brand.website','url')}${inp('Timezone',b+'.brand.timezone','text','e.g. Asia/Colombo')}</div>
+     <div class="g2">${inp('Website',b+'.brand.website','url')}${inp('Timezone',b+'.brand.timezone','text','e.g. Europe/London')}</div>
      ${inp('Logo image URL',b+'.brand.logoUrl','url')}${inp('Google review link',b+'.review.googleUrl','url')}
      <div class="g2">${inp('Promo title',b+'.promo.title')}${inp('Promo link',b+'.promo.url','url')}</div>
      <div class="g2">${inp('Promo text',b+'.promo.text')}${inp('Promo image URL',b+'.promo.image','url')}</div>

@@ -17,7 +17,7 @@ const orders={
 globalThis.fetch=async(u,o={})=>{u=String(u);calls.push(u);
   const J=(d,s=200)=>new Response(JSON.stringify(d),{status:s});
   const m=u.match(/\/v2\/orders\/(\w+)/); if(m) return J({order:orders[m[1]]});
-  if(u.includes('/v2/merchants/me')) return J({merchant:{id:'M1',business_name:'Amore Cafe'}});
+  if(u.includes('/v2/merchants/me')) return J({merchant:{id:'M1',business_name:'Acme Cafe'}});
   if(u.includes('/v2/webhooks/subscriptions')) return J({subscriptions:[{notification_url:env.SQUARE_NOTIFICATION_URL,enabled:true,event_types:['payment.updated']}]});
   if(u.includes('/loyalty/programs/main')) return J({program:{status:'ACTIVE',terminology:{other:'points'},reward_tiers:[{points:10,name:'Free coffee'}]}});
   if(u.includes('/loyalty/accounts/search')) return J({loyalty_accounts:[{balance:7}]});
@@ -54,7 +54,7 @@ ok('real Square loyalty balance shown', pg.includes('7 points') && pg.includes('
 
 // ---- diagnostics ----
 const dg=await (await call('/admin/api/diagnostics',{headers:A})).json();
-ok('diagnostics: token ok + webhook registered', dg.token?.ok && dg.token.business==='Amore Cafe' && dg.webhook?.registered && dg.webhook.hasEvent);
+ok('diagnostics: token ok + webhook registered', dg.token?.ok && dg.token.business==='Acme Cafe' && dg.webhook?.registered && dg.webhook.hasEvent);
 ok('diagnostics: records last webhook', dg.lastWebhook?.type==='payment.updated');
 ok('diagnostics never leaks secrets', !JSON.stringify(dg).includes('tok"') && !JSON.stringify(dg).includes('adm-secret'));
 await call('/webhook',{method:'POST',body:'{}',headers:{'x-square-hmacsha256-signature':'bad'}});

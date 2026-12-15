@@ -10,8 +10,8 @@ globalThis.fetch=async(u,o={})=>{u=String(u);
   const m=u.match(/\/v2\/orders\/(\w+)/); if(m)return J({order:{line_items:[{name:'Cone',quantity:'1',gross_sales_money:{amount:50000}}],total_money:{amount:totals[m[1]]??50000},tenders:[]}});
   const c=!u.endsWith('/search')&&u.match(/\/v2\/customers\/(\w+)$/); if(c){custCalls++;return customers[c[1]]?J({customer:customers[c[1]]}):J({errors:[{detail:'nope'}]},404)}
   if(u.endsWith('/v2/customers/search')){const f=JSON.parse(o.body).query.filter;const hit=Object.entries(customers).find(([,x])=>(f.email_address&&x.email_address===f.email_address.exact)||(f.phone_number&&x.phone_number===f.phone_number.exact));return J({customers:hit?[{id:hit[0],...hit[1]}]:[]})}
-  if(u.includes('/v2/merchants/me'))return J({merchant:{id:'M1',business_name:'Amore',country:'LK',currency:'LKR'}});
-  if(u.includes('/v2/locations'))return J({locations:[{id:'L1',name:'Colombo'}]});
+  if(u.includes('/v2/merchants/me'))return J({merchant:{id:'M1',business_name:'Acme',country:'LK',currency:'LKR'}});
+  if(u.includes('/v2/locations'))return J({locations:[{id:'L1',name:'Springfield'}]});
   return rf(u,o)};
 env.SQUARE_ACCESS_TOKEN='tok';
 const hook=(id,order,cust,extra={})=>{const b=JSON.stringify({merchant_id:'M1',type:'payment.updated',data:{object:{payment:{id,status:'COMPLETED',receipt_url:'https://sq/r',order_id:order,customer_id:cust,created_at:new Date().toISOString(),location_id:'L1',device_details:{device_id:'D'+id},application_details:{square_product:'SQUARE_POS'},total_money:{amount:50000,currency:'LKR'},...extra}}}});
@@ -57,7 +57,7 @@ ok('actions need the admin header',(await call('/admin/api/loyalty',{method:'POS
 
 // find + add by hand
 let r=await call('/admin/api/loyalty/find',{method:'POST',headers:AJ,body:JSON.stringify({q:'077 000 0000'})}); let f=await r.json();
-ok('find by phone (Sri Lanka format) in Square',f.found.length===1&&f.found[0].id==='CUST2');
+ok('find by phone (local format) in Square',f.found.length===1&&f.found[0].id==='CUST2');
 f=await (await call('/admin/api/loyalty/find',{method:'POST',headers:AJ,body:JSON.stringify({q:'NIMAL@x.co'})})).json(); ok('find by email, case ignored',f.found.length===1&&f.found[0].id==='CUST1');
 ok('short text is refused',(await call('/admin/api/loyalty/find',{method:'POST',headers:AJ,body:JSON.stringify({q:'ni'})})).status===400);
 f=await (await call('/admin/api/loyalty/find',{method:'POST',headers:AJ,body:JSON.stringify({q:'0771111111'})})).json(); ok('no match gives an empty list',f.found.length===0);

@@ -11,8 +11,8 @@ globalThis.fetch=async(u,o={})=>{u=String(u);const auth=(o.headers||{}).Authoriz
     if(b.grant_type==='authorization_code')return J({access_token:'tokB',refresh_token:'refB',expires_at:'2099-01-01T00:00:00Z',merchant_id:'MERCH_B'});
     if(b.grant_type==='refresh_token')return J({access_token:'tokB2',expires_at:'2099-02-01T00:00:00Z',merchant_id:'MERCH_B'})}
   if(u.endsWith('/oauth2/revoke'))return J({success:true});
-  if(u.includes('/v2/merchants/me')){const a=auth.replace('Bearer ','');return a==='tokA'?J({merchant:{id:'MERCH_A',business_name:'Amore One',country:'LK',currency:'LKR'}}):a.startsWith('tokB')?J({merchant:{id:'MERCH_B',business_name:'Amore Two',country:'LK',currency:'LKR'}}):J({errors:[{detail:'bad token'}]},401)}
-  if(u.includes('/v2/locations')){const a=auth.replace('Bearer ','');return a==='tokA'?J({locations:[{id:'LA1',name:'Colombo',status:'ACTIVE'},{id:'LA2',name:'Kandy',status:'ACTIVE'}]}):a.startsWith('tokB')?J({locations:[{id:'LB1',name:'Galle',status:'ACTIVE'}]}):J({errors:[{detail:'bad token'}]},401)}
+  if(u.includes('/v2/merchants/me')){const a=auth.replace('Bearer ','');return a==='tokA'?J({merchant:{id:'MERCH_A',business_name:'Acme One',country:'LK',currency:'LKR'}}):a.startsWith('tokB')?J({merchant:{id:'MERCH_B',business_name:'Acme Two',country:'LK',currency:'LKR'}}):J({errors:[{detail:'bad token'}]},401)}
+  if(u.includes('/v2/locations')){const a=auth.replace('Bearer ','');return a==='tokA'?J({locations:[{id:'LA1',name:'Springfield',status:'ACTIVE'},{id:'LA2',name:'Shelbyville',status:'ACTIVE'}]}):a.startsWith('tokB')?J({locations:[{id:'LB1',name:'Elm',status:'ACTIVE'}]}):J({errors:[{detail:'bad token'}]},401)}
   if(u.includes('/v2/orders/'))return J({order:{line_items:[{name:'Cone',quantity:'1',gross_sales_money:{amount:500}}]}});
   return rf(u,o)};
 const hook=(mid,pay)=>{const b=JSON.stringify({merchant_id:mid,type:'payment.updated',data:{object:{payment:{status:'COMPLETED',receipt_url:'https://sq/r',created_at:new Date().toISOString(),device_details:{device_id:'D_'+pay.id},application_details:{square_product:'SQUARE_POS'},total_money:{amount:900,currency:'LKR'},...pay}}}});
@@ -48,9 +48,9 @@ env.SQUARE_ACCESS_TOKEN='tokA';
 st=await (await call('/admin/api/state',A)).json();
 ok('two accounts listed',st.accounts.length===2&&st.accounts.map(a=>a.id).sort().join()==='MERCH_A,MERCH_B');
 const ab=st.accounts.find(a=>a.id==='MERCH_B'),aa=st.accounts.find(a=>a.id==='MERCH_A');
-ok('details from Square',ab.businessName==='Amore Two'&&ab.currency==='LKR'&&ab.source==='oauth'&&aa.source==='secret');
-ok('branches grouped under their account',aa.locations.length===2&&ab.locations[0].name==='Galle');
-ok('branch names include both accounts',st.branches.LA2==='Kandy'&&st.branches.LB1==='Galle');
+ok('details from Square',ab.businessName==='Acme Two'&&ab.currency==='LKR'&&ab.source==='oauth'&&aa.source==='secret');
+ok('branches grouped under their account',aa.locations.length===2&&ab.locations[0].name==='Elm');
+ok('branch names include both accounts',st.branches.LA2==='Shelbyville'&&st.branches.LB1==='Elm');
 ok('tokens and secrets never reach the admin page',!JSON.stringify(st).match(/tokA|tokB|refB|shh-secret/));
 const sqr=await (await call('/admin/api/square',A)).json();
 ok('import lists branches of both accounts with account id',sqr.locations.length===3&&sqr.locations.find(l=>l.id==='LB1').accountId==='MERCH_B'&&sqr.locations.find(l=>l.id==='LA1').accountId==='MERCH_A');
@@ -70,7 +70,7 @@ ok('tap works for a branch of account B',(await call('/r/LB1')).status===302);
 
 // --- rules per account
 const cfg=(await (await call('/admin/api/state',A)).json()).config;
-cfg.accounts={MERCH_B:{name:'Galle shop',ignoreOnline:'inherit',paused:true},MERCH_A:{name:'  Main ',ignoreOnline:'weird',paused:false},'bad id!':{name:'x'}};
+cfg.accounts={MERCH_B:{name:'Elm shop',ignoreOnline:'inherit',paused:true},MERCH_A:{name:'  Main ',ignoreOnline:'weird',paused:false},'bad id!':{name:'x'}};
 let put=await (await call('/admin/api/config',{method:'PUT',...AJ,body:JSON.stringify(cfg)})).json();
 ok('rules saved + cleaned',put.config.accounts.MERCH_B.paused===true&&put.config.accounts.MERCH_A.ignoreOnline==='inherit'&&put.config.accounts.MERCH_A.name==='Main'&&!put.config.accounts['bad id!']);
 await hook('MERCH_B',{id:'PB2',location_id:'LB1'}); ok('paused account stores no receipt',!(await store.get('receipt:PB2')));

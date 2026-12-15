@@ -11,7 +11,7 @@ const hook=(id,dev='REG1',loc='L1')=>{const b=JSON.stringify({type:'payment.upda
 let cfg=(await state()).config;
 
 // ---- QR route
-const qr=await call('/admin/qr?u='+encodeURIComponent('https://x.dev/r/colombo'),{headers:A}); const svg=await qr.text();
+const qr=await call('/admin/qr?u='+encodeURIComponent('https://x.dev/r/springfield'),{headers:A}); const svg=await qr.text();
 ok('QR route returns an SVG for tap links', qr.status===200 && /^image\/svg/.test(qr.headers.get('Content-Type')) && svg.startsWith('<svg'));
 ok('QR needs login', (await call('/admin/qr?u='+encodeURIComponent('https://x.dev/r/a'))).status===401);
 ok('QR refuses other sites / other paths', (await call('/admin/qr?u='+encodeURIComponent('https://evil.com/r/a'),{headers:A})).status===400 && (await call('/admin/qr?u='+encodeURIComponent('https://x.dev/admin'),{headers:A})).status===400);
@@ -50,7 +50,7 @@ await store.maint(true); ok('30-day setting removes older receipts', !(await sto
 
 // ---- no-sales alert
 const sent=[]; const rf=globalThis.fetch; globalThis.fetch=async(u,o)=>{ if(String(u).startsWith('https://ntfy.sh/')){sent.push({u,o});return new Response('ok')} return rf(u,o) };
-cfg.retentionDays=0; cfg.alerts={noSalesHours:1,notifyUrl:'https://ntfy.sh/amore-test'}; await put(cfg);
+cfg.retentionDays=0; cfg.alerts={noSalesHours:1,notifyUrl:'https://ntfy.sh/acme-test'}; await put(cfg);
 await store.maint(true); ok('no alert while sales are recent', sent.length===0 && !(await state()).alert.stale);
 Date.now=()=>real()+3*3600e3; await store.maint(true);
 const st=await state();

@@ -3,6 +3,9 @@
 Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
 Each release bumps `VERSION` in `src/version.js`.
 
+## 1.39.12 (2026-12-15)
+- **Neutral examples and test data.** The README and the admin hints no longer use place names from any real shop (example link names are now `main` and `branch2`, the timezone hint is `Europe/London`). Test data, comments and the setup variables `RECEIPT_SOURCE` / `RECEIPT_BRANCH` were renamed the same way. Behaviour is unchanged.
+
 ## 1.39.11 (2026-12-14)
 - **Security audit follow-up.** (1) Guessing the admin token through the `Authorization: Bearer` header now counts toward the same lockout as the sign-in form (5 wrong = 15 minutes, per address). Before, only the form was limited. (2) Sign-in cookies now carry their time and are refused after 7 days on the server, and **Sign out now cancels every signed-in device** (before, it only cleared your own browser). After updating, everyone signs in once more.
 - **Square's SQ Market font taken out of the public version.** The font files say they belong to ARS Type (all rights reserved), so the Apache licence on Square's website repository could not be relied on. `src/fonts.js` is now an empty placeholder here (the font route returns 404 and pages use Inter or the device font). The owner keeps the real `src/fonts.js` only in their own live repo and leaves it out when copying updates (`--exclude src/fonts.js`). `LICENSE-square-fonts.txt` deleted; `THIRD-PARTY.md` updated.
@@ -197,7 +200,7 @@ Preparation for a public repository (the repo stays private until the owner deci
 
 ## 1.28.0 (2026-11-17)
 - Sales page: the WhatsApp button now opens the WhatsApp app directly (whatsapp://send) instead of the web page (wa.me). Same message template; the text is URL-encoded; the number is turned into digits only with a leading 0 replaced by the country code (94 by default).
-- Sales page: the number box opens the number keypad, shows the country code (+94) as a fixed prefix, only accepts digits, and allows 10 digits with a leading 0 or 9 without. The WhatsApp button stays off until the number is complete.
+- Sales page: the number box opens the number keypad, shows the country code (for example +1) as a fixed prefix, only accepts digits, and allows 10 digits with a leading 0 or 9 without. The WhatsApp button stays off until the number is complete.
 - Sales page on iPad (landscape): the Items / Branch / Payment column titles no longer overlap. Branch and Payment are hidden at that width; the Branch filter at the top still works.
 
 ## 1.27.4 (2026-11-17)
@@ -368,7 +371,7 @@ Preparation for a public repository (the repo stays private until the owner deci
 
 ## 1.7.0 (2026-11-01)
 - Version tracking: shown in the admin header, at `/version`, and in a `generator` meta tag on receipt pages.
-- Currency: proper symbols (Rs, $, £, €) instead of codes like "LKR", and correct amounts for zero-decimal
+- Currency: proper symbols ($, £, €, ¥) instead of codes like "USD", and correct amounts for zero-decimal
   currencies such as JPY (previously 100x too small).
 - Review block: tidier spacing; private feedback button is full width.
 

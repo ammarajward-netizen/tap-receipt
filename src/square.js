@@ -83,7 +83,7 @@ async function addToSquare(env, tok, d) {
 }
 // Receipt pages: the shop's own WhatsApp button needs a country code; when none is typed in the admin, take Square's.
 export async function withWaCountry(env, store, cfg) { return cfg.whatsapp?.button && !cfg.whatsapp.country ? { ...cfg, whatsapp: { ...cfg.whatsapp, country: dialFor(await shopCountry(env, store, '')) } } : cfg; }
-// The country Square reports for the shop (first connected account), e.g. "LK". Empty when unknown.
+// The country Square reports for the shop (first connected account), e.g. "US". Empty when unknown.
 export async function shopCountry(env, store, mid) { try { const m = (await squareInfo(env, store)).m; return m[mid || '']?.country || Object.values(m).find(x => x.country)?.country || ''; } catch { return ''; } }
 export async function signupToSquare(env, store, mid, d) {
   const tok = (await tokenFor(env, store, mid)) || (await allTokens(env, store))[0]?.tok;

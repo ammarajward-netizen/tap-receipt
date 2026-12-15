@@ -1,4 +1,4 @@
-# Receipt app: setup, updates and handoff (v1.39.11)
+# Receipt app: setup, updates and handoff (v1.39.12)
 
 A self-hosted "tap an NFC card, get the receipt" system for a Square shop. One Cloudflare Worker per shop. No secrets are written in this file: it only says where they go.
 
@@ -124,7 +124,7 @@ Plain vars in `wrangler.jsonc`: `RECEIPT_MAX_AGE_SECONDS` "180", `TAGS` {}, opti
 ## Release process
 1. Bump `src/version.js` (`VERSION`, `BUILD_DATE`), `package.json`, add a `CHANGELOG.md` entry, and update the version regex and the `st.version` line in `tests/test9.mjs`.
 2. Run all tests: `bash tests/run-all.sh` (it builds `wt/`, a Node copy with rewritten imports, and runs every suite; it must print `ALL TESTS OK`, nothing is filtered out).
-3. Deliver ONLY the full project zip `amore-receipt-vX.Y.Z-FULL-PROJECT.zip` (no `wrangler.jsonc`, `config.json`, `wt/`). Never a changed-files-only zip: `update.sh --from` replaces `src/` and `tools/` wholesale and refuses a partial folder.
+3. Deliver ONLY the full project zip `<project-name>-vX.Y.Z-FULL-PROJECT.zip` (no `wrangler.jsonc`, `config.json`, `wt/`). Never a changed-files-only zip: `update.sh --from` replaces `src/` and `tools/` wholesale and refuses a partial folder.
 4. Owner tests on a throwaway shop (`bash tools/setup.sh --here` from the unpacked folder), then updates the live repo, then `tools/publish.sh` and later `publish.sh stable`.
 
 ## Status

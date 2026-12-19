@@ -3,6 +3,10 @@
 Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
 Each release bumps `VERSION` in `src/version.js`.
 
+## 1.39.13 (2026-12-19)
+- **Receipt-page statistics are harder to inflate.** The anonymous `/event` counter now ignores a receipt that was never opened, and one visitor (stored only as a scrambled hash) can add at most 30 counted events an hour. Normal saves and review clicks still count once per receipt, as before.
+- **More tests.** New `tests/test41.mjs` covers the Square webhook (signature checks, replay, bad body), the `/event` counter, and the signup and feedback forms.
+
 ## 1.39.12 (2026-12-15)
 - **Neutral examples and test data.** The README and the admin hints no longer use place names from any real shop (example link names are now `main` and `branch2`, the timezone hint is `Europe/London`). Test data, comments and the setup variables `RECEIPT_SOURCE` / `RECEIPT_BRANCH` were renamed the same way. Behaviour is unchanged.
 

@@ -1,5 +1,5 @@
 // Tap-for-receipt on Cloudflare Workers + Durable Object (strongly consistent storage), with an admin panel.
-import { esc, money, html, msg, onHex, labelsOf, dayKey, safeEq, SEC } from './util.js';
+import { esc, money, html, msg, onHex, labelsOf, dayKey, safeEq, hmac, SEC } from './util.js';
 import { themed } from './pages.js';
 import { fetchLogo, logoUrlFor } from './logo.js';
 import { MID, tokenFor, withWaCountry, loyaltyFor, withSquareNotes } from './square.js';
@@ -138,7 +138,16 @@ export default {
       try {
         const raw = await req.text(); if (raw.length > 300) return new Response('too large', { status: 413 });
         const d = JSON.parse(raw), type = { save: 'saves', review: 'reviews', pdf: 'saves' }[d.type];
-        if (type && /^[\w-]{1,80}$/.test(d.id || '')) await track(await store.get('receipt:' + d.id), type, await getConfig(store));
+        if (type && /^[\w-]{1,80}$/.test(d.id || '')) {
+          // Anti-inflation: a small hourly cap per visitor (scrambled hash, never the address), and the receipt page must have been opened first.
+          const ipk = [...await hmac(env.ADMIN_TOKEN || 'x', 'rl:ev:' + (req.headers.get('CF-Connecting-IP') || 'x'))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
+          const rlk = `rl:event:${ipk}:${Math.floor(Date.now() / 3600e3)}`, used = (await store.get(rlk)) || 0;
+          if (used >= 30) return new Response('ok');
+          const r = await store.get('receipt:' + d.id);
+          if (!r || !(await store.get(`ev:${d.id}:views`))) return new Response('ok'); // unknown receipt, or never viewed: nothing to count
+          await store.put(rlk, used + 1);
+          await track(r, type, await getConfig(store));
+        }
       } catch {}
       return new Response('ok');
     }

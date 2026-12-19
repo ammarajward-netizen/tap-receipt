@@ -101,7 +101,7 @@ Read `CHANGELOG.md` for the full release history; the code is the source of trut
 - `tools/setup.ps1` and `tools/update.ps1`: the Windows (PowerShell) versions of setup and update. Same steps; secrets are saved with `wrangler secret bulk` from a temporary file (piping would add a line break to the secret). Untested on real Windows.
 - `tools/setup.sh` new-shop setup. `tools/update.sh` update a shop. `tools/publish.sh` owner publishes to the source repo. `tools/source.txt` source repo name. `tools/config.template.json` starter settings (empty links on purpose).
 - `tests/` Node test suites; run them all with `bash tests/run-all.sh`. Not shipped to Cloudflare, and `setup.sh`/`setup.ps1` do not copy them into a shop's own folder (they stay in the project zip and the source repo for developers).
-- Not in the repo by rule: `wrangler.jsonc`, `config.json` (every shop has its own).
+- Not in the repo by rule: `wrangler.jsonc`, `config.json` (every shop has its own). `config.json` is in `.gitignore`; the starter content is `tools/config.template.json`, and `setup.sh` / `setup.ps1` write the shop's own `config.json` from it.
 
 ## Environment
 Secrets (Cloudflare, type Secret): `ADMIN_TOKEN` (required), `SQUARE_ACCESS_TOKEN` (the app's own Production token; needed for "Create the webhook for me"; since 1.39.0 it can instead be pasted in Admin, Locations, Square token, which wins over the secret), `SQUARE_WEBHOOK_SIGNATURE_KEY` (optional since 1.31.0; if set it always wins and is never changed), `SQUARE_APP_ID`/`SQUARE_APP_SECRET` (only for the multi-account Connect button).

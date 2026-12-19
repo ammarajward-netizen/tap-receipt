@@ -5,6 +5,7 @@ Each release bumps `VERSION` in `src/version.js`.
 
 ## 1.39.13 (2026-12-19)
 - **Receipt-page statistics are harder to inflate.** The anonymous `/event` counter now ignores a receipt that was never opened, and one visitor (stored only as a scrambled hash) can add at most 30 counted events an hour. Normal saves and review clicks still count once per receipt, as before.
+- **`config.json` is no longer tracked.** It is in `.gitignore` (every shop has its own); the starter content is `tools/config.template.json`, which the setup scripts copy. The tests fall back to `tests/config.base.json` when there is no `config.json`.
 - **More tests.** New `tests/test41.mjs` covers the Square webhook (signature checks, replay, bad body), the `/event` counter, and the signup and feedback forms.
 
 ## 1.39.12 (2026-12-15)

@@ -16,6 +16,6 @@ ok('generator meta', /<meta name="generator" content="tap-receipt 1\.39\.12">/.t
 const li=await call('/admin/login',{method:'POST',headers:{'Content-Type':'application/json','X-Admin':'1'},body:JSON.stringify({token:'adm-secret'})});
 const ck=li.headers.get('Set-Cookie').split(';')[0];
 const st=await (await call('/admin/api/state',{headers:{Cookie:ck}})).json();
-ok('state has version', st.version==='1.39.12' && !!st.buildDate);
+ok('state has version', st.version==='1.39.13' && !!st.buildDate);
 const ad=await (await call('/admin',{headers:{Cookie:ck}})).text();
 ok('admin header has version slot', ad.includes('id="ver"'));

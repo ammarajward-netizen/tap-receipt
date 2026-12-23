@@ -1,6 +1,7 @@
 {
   "name": "receipt",
   "main": "src/index.js",
+  "build": { "command": "node tools/ensure-config.js" },
   "workers_dev": true,
   "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
   "compatibility_date": "2025-01-01",

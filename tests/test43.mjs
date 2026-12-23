@@ -48,4 +48,17 @@ ok('own token is used for its own account',(await tokenFor(env,store,'MA'))==='o
 ok('a disconnected other account does not borrow the own token',(await tokenFor(env,store,'MB'))===null);
 ok('no account id still falls back (single-account setups)',(await tokenFor(env,store,''))==='own-token');
 delete env.SQUARE_ACCESS_TOKEN;
+// registers import: each branch is read with its own account's token, never another account's
+{ const seen=[]; const realFetch=globalThis.fetch;
+  globalThis.fetch=async(u,o)=>{u=String(u);if(!u.includes('/v2/payments?'))return realFetch(u,o);const tok=(o.headers.Authorization||'').slice(7);seen.push([new URL(u).searchParams.get('location_id'),tok]);
+    return new Response(JSON.stringify({payments:[{created_at:new Date().toISOString(),location_id:new URL(u).searchParams.get('location_id'),device_details:{device_id:'D-'+tok,device_name:'n'}}]}),{status:200})};
+  env.SQUARE_ACCESS_TOKEN='own-token';
+  await store.put('acct:MB',{id:'MB',accessToken:'b-token'});
+  await store.put('cache:branches',{at:Date.now(),v:2,m:{MA:{source:'secret'},MB:{source:'oauth'}},names:{},acct:{LA:'MA',LB:'MB'},locs:[{id:'LA',accountId:'MA',status:'ACTIVE'},{id:'LB',accountId:'MB',status:'ACTIVE'}]});
+  const r=await (await call('/admin/api/registers/import',{method:'POST',headers:A,body:'{}'})).json();
+  ok('registers import uses each account\'s own token',seen.some(x=>x[0]==='LA'&&x[1]==='own-token')&&seen.some(x=>x[0]==='LB'&&x[1]==='b-token')&&r.found===2);
+  await store.del('acct:MB'); seen.length=0;
+  const r2=await (await call('/admin/api/registers/import',{method:'POST',headers:A,body:'{}'})).json();
+  ok('a branch of a disconnected account is skipped, not read with another token',!seen.some(x=>x[0]==='LB')&&r2.skipped.length===1&&r2.found===1);
+  globalThis.fetch=realFetch; delete env.SQUARE_ACCESS_TOKEN; }
 console.log(`${pass} passed, ${fail} failed`); if(fail) process.exit(1);

@@ -3,6 +3,9 @@
 Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
 Each release bumps `VERSION` in `src/version.js`.
 
+## 1.41.1 (2026-12-23)
+- **Fixed "Not authorized to list payments for location_id" when reading registers with two Square accounts.** Branches of the account that uses the saved/secret token were read with the other account's sign-in, which Square refuses. Each branch is now read with its own account's token; a branch whose account is not connected is skipped and named (and one failing branch no longer stops the others). The same mix-up is fixed for the Test sale item list. Receipts from webhooks were never affected.
+
 ## 1.41.0 (2026-12-23)
 - **Several Square accounts, each managed on its own.** Locations tab, each account card now has a **Nickname** (only you see it, shown everywhere) and **Look & details**: business name, tagline, logo, address, phone, website, colours, Google review link, promo and social links. Branches use their account's look first, then your main Design. A branch can now also have its own colours. Single-account shops look exactly as before until a profile is filled in.
 - **Link names can no longer collide.** Importing makes link names unique (with several accounts the nickname is added, e.g. `shop-b-main`). A warning shows when two links share a name, and saving clears a later duplicate (the first keeps it, so cards that work today keep working). `any` is reserved.

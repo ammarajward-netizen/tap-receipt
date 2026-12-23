@@ -293,7 +293,7 @@ async function matchBrand(){
   redraw()}
 async function importRegs(){
   try{const r=await api('/admin/api/registers/import','POST',{});const st=await api('/admin/api/state');S.registers=st.registers;
-    flash(r.found?('Found '+r.found+' register'+(r.found===1?'':'s')+' in Square'):'No registers found in the last 90 days of Square sales');}
+    flash((r.found?('Found '+r.found+' register'+(r.found===1?'':'s')+' in Square'):'No registers found in the last 90 days of Square sales')+(r.skipped&&r.skipped.length?'. Skipped: '+r.skipped.join('; '):''));}
   catch(e){flash('Could not read registers from Square: '+(e.message||e))}
   redraw()}
 async function purgeOld(){

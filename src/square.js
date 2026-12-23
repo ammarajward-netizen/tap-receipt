@@ -34,6 +34,13 @@ export async function tokenFor(env, store, merchantId) {
   }
   return own || null;
 }
+// The token that belongs to one Square account (by merchant id): a connected account's own, or the app's own token when that is the account.
+// Never another account's token: Square refuses it with "Not authorized".
+export async function tokenOfAccount(env, store, info, mid) {
+  if (!mid) return null;
+  if (await store.get('acct:' + mid)) return tokenFor(env, store, mid);
+  return info?.m?.[mid]?.source === 'secret' ? (await appToken(env, store)) || null : null;
+}
 export async function allTokens(env, store) {
   const out = [];
   for (const [, a] of await store.list('acct:')) out.push({ id: a.id, tok: await accountToken(env, store, a) });
@@ -172,8 +179,8 @@ export async function withSquareNotes(env, store, cfg, r, loc, fallbackFirst) {
 // Items from the Square catalog, for the admin "Test sale" tab (cached 10 minutes per account).
 export async function catalogItems(env, store, loc) {
   const info = await squareInfo(env, store), mid = loc && info.acct[loc], toks = await allTokens(env, store);
-  const t = (mid && toks.find(x => x.id === mid)) || toks[0];
-  if (!t || !t.tok) return { items: [], error: 'Square is not connected yet.' };
+  const own = mid ? await tokenOfAccount(env, store, info, mid) : null, t = mid ? (own ? { id: mid, tok: own } : null) : toks[0];
+  if (!t || !t.tok) return { items: [], error: mid ? 'This branch belongs to a Square account that is not connected. Reconnect it on the Locations tab.' : 'Square is not connected yet.' };
   const key = 'cache:catalog:' + (t.id || 'secret'), c = await store.get(key);
   if (c && Date.now() - c.at < 600e3) return c;
   const items = []; let cursor = '';

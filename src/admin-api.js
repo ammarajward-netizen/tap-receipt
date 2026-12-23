@@ -1,7 +1,7 @@
 import { esc, money, html, json, msg, safeEq, toCsv, SEC } from './util.js';
 import { LOGIN } from './pages.js';
 import { qrLogo } from './logo.js';
-import { SQ_BASE, oauthReady, SCOPES, MID, oauthPost, allTokens, squareInfo, normPhone, withWaCountry, signupToSquare, sq, withSquareNotes, catalogItems, tokenFor, refundsOfPayment } from './square.js';
+import { SQ_BASE, oauthReady, SCOPES, MID, oauthPost, allTokens, squareInfo, normPhone, withWaCountry, signupToSquare, sq, withSquareNotes, catalogItems, tokenFor, tokenOfAccount, refundsOfPayment } from './square.js';
 import { getConfig, rtKey } from './store.js';
 import { appToken, saveToken, clearToken, tokenInfo, looksLikeToken } from './vault.js';
 import { webhookUrl, sigKey, salesKey, newSession, revokeSessions, clientIp, isLocked, failedAttempt, clearFails, isAdmin } from './auth.js';
@@ -284,22 +284,26 @@ export async function admin(req, env, store, u) {
     const toks = await allTokens(env, store);
     if (!toks.length) return json({ error: 'No Square account is connected yet.' }, 400);
     try {
-      const info = await squareInfo(env, store), since = new Date(Date.now() - 90 * 864e5).toISOString(), found = {};
+      const info = await squareInfo(env, store), since = new Date(Date.now() - 90 * 864e5).toISOString(), found = {}, skipped = [];
       for (const l of info.locs.filter(x => !x.status || x.status === 'ACTIVE')) {
-        const tok = (toks.find(t => t.id === info.acct[l.id]) || toks[0]).tok;
-        let cursor = '';
-        for (let page = 0; page < 5; page++) {
-          const d = await sq(env, `/v2/payments?location_id=${encodeURIComponent(l.id)}&begin_time=${encodeURIComponent(since)}&limit=100${cursor ? '&cursor=' + encodeURIComponent(cursor) : ''}`, {}, tok);
-          for (const x of d.payments || []) {
-            const id = x.device_details?.device_id; if (!id || !/^[\w:-]{1,80}$/.test(id)) continue;
-            const at = Date.parse(x.created_at) || 0, g = found[id] ||= { deviceId: id, name: '', locationId: x.location_id || l.id, lastAt: 0, count: 0 };
-            g.count++; if (at > g.lastAt) { g.lastAt = at; g.name = x.device_details.device_name || g.name; g.locationId = x.location_id || g.locationId; }
+        const tok = await tokenOfAccount(env, store, info, info.acct[l.id]);
+        if (!tok) { skipped.push(l.name || l.id); continue; } // that branch's account is not connected: never try another account's sign-in
+        try {
+          let cursor = '';
+          for (let page = 0; page < 5; page++) {
+            const d = await sq(env, `/v2/payments?location_id=${encodeURIComponent(l.id)}&begin_time=${encodeURIComponent(since)}&limit=100${cursor ? '&cursor=' + encodeURIComponent(cursor) : ''}`, {}, tok);
+            for (const x of d.payments || []) {
+              const id = x.device_details?.device_id; if (!id || !/^[\w:-]{1,80}$/.test(id)) continue;
+              const at = Date.parse(x.created_at) || 0, g = found[id] ||= { deviceId: id, name: '', locationId: x.location_id || l.id, lastAt: 0, count: 0 };
+              g.count++; if (at > g.lastAt) { g.lastAt = at; g.name = x.device_details.device_name || g.name; g.locationId = x.location_id || g.locationId; }
+            }
+            cursor = d.cursor || ''; if (!cursor) break;
           }
-          cursor = d.cursor || ''; if (!cursor) break;
-        }
+        } catch (e) { skipped.push((l.name || l.id) + ' (' + (e.message || 'Square refused') + ')'); } // one branch failing must not stop the others
       }
       for (const g of Object.values(found)) await store.put('reg:' + g.deviceId, g);
-      return json({ found: Object.keys(found).length });
+      if (!Object.keys(found).length && skipped.length && skipped.length >= info.locs.filter(x => !x.status || x.status === 'ACTIVE').length) return json({ error: 'Could not read registers: ' + skipped.join('; ') }, 502);
+      return json({ found: Object.keys(found).length, skipped });
     } catch (e) { return json({ error: e.message || 'Could not reach Square.' }, 502); }
   }
   // Remove stored sales that have no register (older web orders saved before web orders were filtered out).

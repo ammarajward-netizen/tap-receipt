@@ -82,8 +82,12 @@ export async function admin(req, env, store, u) {
 
   if (p === '/admin/export' && req.method === 'GET') {
     const type = u.searchParams.get('type') === 'feedback' ? 'feedback' : 'signup';
-    let rows = (await store.list(type)).map(e => e[1]);
-    if (type === 'signup') rows = rows.map(r => ({ at: r.at, name: r.name || '', email: r.email, phone: r.phone || '', square: r.square || '' }));
+    const want = u.searchParams.get('account') || '', cfg0 = await getConfig(store), info0 = await squareInfo(env, store).catch(() => ({ m: {} }));
+    const nick = id => (id && (cfg0.accounts?.[id]?.name || info0.m?.[id]?.businessName)) || '';
+    let rows = (await store.list(type)).map(e => e[1]).filter(r => !want || r.merchantId === want);
+    const multi = Object.keys(info0.m || {}).length > 1; // the account column only appears with several accounts, so single-account files stay as they were
+    rows = rows.map(r => type === 'signup' ? { at: r.at, name: r.name || '', email: r.email, phone: r.phone || '', square: r.square || '', ...(multi ? { account: nick(r.merchantId) } : {}) }
+      : { at: r.at, stars: r.stars, text: r.text, ...(multi ? { account: nick(r.merchantId) } : {}) });
     return new Response(toCsv(rows), { headers: { 'Content-Type': 'text/csv', 'Content-Disposition': `attachment; filename="${type}.csv"`, ...SEC } });
   }
 
@@ -92,11 +96,12 @@ export async function admin(req, env, store, u) {
     const t = u.searchParams.get('u') || '';
     if (t.length > 200 || !t.startsWith(u.origin + '/r/') || !/^https?:\/\/[\w.:-]+\/r\/[\w-]+$/.test(t)) return json({ error: 'bad link' }, 400);
     const cfg = await getConfig(store), tg = t.split('/r/')[1], byName = Object.entries(cfg.locations || {}).find(([, l]) => l.tag === tg)?.[0];
-    const eff = effectiveConfig(cfg, byName || tg), sp = u.searchParams, Q = cfg.qr;
+    const byAcct = byName ? undefined : Object.entries(cfg.accounts || {}).find(([, a]) => a.tag === tg)?.[0];
+    const eff = effectiveConfig(cfg, byName || byAcct || tg), sp = u.searchParams, Q = cfg.qr;
     const style = ['dots', 'square'].includes(sp.get('style')) ? sp.get('style') : Q.style, mode = ['black', 'brand', 'gradient'].includes(sp.get('color')) ? sp.get('color') : Q.color;
     const eyes = ['round', 'sharp'].includes(sp.get('eyes')) ? sp.get('eyes') : Q.eyes;
     const second = /^[0-9a-f]{6}$/i.test(sp.get('c2') || '') ? '#' + sp.get('c2') : Q.color2;
-    const logo = (sp.has('logo') ? sp.get('logo') !== '0' : Q.logo) ? await qrLogo(env, store, eff, byName || tg) : null;
+    const logo = (sp.has('logo') ? sp.get('logo') !== '0' : Q.logo) ? await qrLogo(env, store, eff, byName || tg, byAcct || cfg.locations?.[byName || tg]?.account || '') : null;
     const label = (sp.has('label') ? sp.get('label') !== '0' : Q.label) ? eff.brand.name : '';
     const h = { 'Content-Type': 'image/svg+xml', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:", ...SEC };
     if (u.searchParams.get('download') === '1') h['Content-Disposition'] = `attachment; filename="qr-${tg}.svg"`;
@@ -194,7 +199,7 @@ export async function admin(req, env, store, u) {
     const info = await squareInfo(env, store).catch(() => ({ names: {}, acct: {}, m: {} })), accounts = [];
     for (const [id, m] of Object.entries(info.m)) {
       const rec = await store.get('acct:' + id), lw = await store.get('meta:lastWebhook:' + id), mine = receipts.filter(r => !r.test && (r.merchantId || info.acct[r.locationId]) === id);
-      accounts.push({ id, source: m.source, businessName: m.businessName, country: m.country, currency: m.currency, connectedAt: rec?.connectedAt || null, expiresAt: rec?.expiresAt || null,
+      accounts.push({ id, source: m.source, businessName: m.businessName, nickname: cfg.accounts?.[id]?.name || '', country: m.country, currency: m.currency, connectedAt: rec?.connectedAt || null, expiresAt: rec?.expiresAt || null,
         error: m.error || rec?.error || '', lastWebhookAt: lw?.at || null, sales: mine.length, lastSaleAt: mine[0]?.at || null,
         locations: Object.keys(info.acct).filter(k => info.acct[k] === id).map(k => ({ id: k, name: info.names[k] })) });
     }
@@ -306,13 +311,14 @@ export async function admin(req, env, store, u) {
   }
   // Live preview of unsaved settings, rendered with the sample receipt. Nothing is stored.
   if (p === '/admin/api/preview' && req.method === 'POST') {
-    const { config, locationId, pdf } = await req.json().catch(() => ({}));
+    const { config, locationId, accountId, pdf } = await req.json().catch(() => ({}));
     const clean = sanitizeConfig(config || {}, BASE_CONFIG); clean.testMode = false;
     const loc = typeof locationId === 'string' && /^[\w:-]{1,80}$/.test(locationId) ? locationId : undefined;
     let r = { ...(await demoReceipt(store, 'preview', loc)), test: false, number: '1042', url: 'https://squareup.com/receipt/preview' };
-    let cfg = effectiveConfig(clean, undefined, loc);
+    const acct = typeof accountId === 'string' && MID.test(accountId) ? accountId : undefined;
+    let cfg = effectiveConfig(clean, undefined, loc, acct);
     ({ cfg, r } = await withSquareNotes(env, store, cfg, r, loc, true));
-    let html = makeRender({ CONFIG: await withWaCountry(env, store, cfg), esc, money, version: VERSION }).renderReceipt(r);
+    let html = makeRender({ CONFIG: await withWaCountry(env, store, cfg, acct || clean.locations?.[loc]?.account || ''), esc, money, version: VERSION }).renderReceipt(r);
     // PDF view: show the printable page on screen, like a sheet of paper.
     if (pdf) html = html.replace('@media print{', '@media all{').replace('</head>', '<style>html{background:#d9d9dc}main>*:not(#pdfdoc){display:none!important}main{max-width:none!important;padding:0!important}#pdfdoc{display:block!important;width:794px;min-height:1123px;margin:0;background:#fff;color:#111}</style></head>');
     return json({ html });
@@ -359,10 +365,16 @@ export async function admin(req, env, store, u) {
   if (p === '/admin/api/account/refresh' && req.method === 'POST') { await store.del('cache:branches'); return json({ ok: true }); } // re-read account details and branches from Square
   if (p === '/admin/logout' && req.method === 'POST') { await revokeSessions(store); return new Response('ok', { headers: { 'Set-Cookie': 'ra_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0' } }); } // signs out every device
   if (p === '/admin/api/config' && req.method === 'PUT') {
-    const clean = sanitizeConfig(await req.json(), BASE_CONFIG);
+    const sent = await req.json(), clean = sanitizeConfig(sent, BASE_CONFIG);
+    // Remember which Square account each branch/register belongs to (from Square's own data), so its look and links follow the account.
+    try {
+      const info = await squareInfo(env, store), regs = Object.fromEntries((await store.list('reg:', 500)).map(([, v]) => [v.deviceId, v.locationId]));
+      for (const [id, l] of Object.entries(clean.locations)) if (!l.account) { const a = info.acct[id] || info.acct[regs[id]]; if (a && MID.test(a)) l.account = a; }
+    } catch {}
+    const dropped = Object.entries(sent.locations || {}).filter(([id, l]) => l?.tag && clean.locations[id] && !clean.locations[id].tag).map(([id, l]) => ({ id, tag: l.tag }));
     await store.put('config', clean);
     await store.arm();
-    return json({ config: clean });
+    return json({ config: clean, dropped });
   }
   // ---- Full backup / restore, for moving to another Cloudflare account. Secrets are never included (see BACKUP_KEYS).
   if (p === '/admin/api/backup' && req.method === 'GET') {

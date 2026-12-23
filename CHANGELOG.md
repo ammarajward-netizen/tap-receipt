@@ -3,6 +3,14 @@
 Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
 Each release bumps `VERSION` in `src/version.js`.
 
+## 1.41.0 (2026-12-23)
+- **Several Square accounts, each managed on its own.** Locations tab, each account card now has a **Nickname** (only you see it, shown everywhere) and **Look & details**: business name, tagline, logo, address, phone, website, colours, Google review link, promo and social links. Branches use their account's look first, then your main Design. A branch can now also have its own colours. Single-account shops look exactly as before until a profile is filled in.
+- **Link names can no longer collide.** Importing makes link names unique (with several accounts the nickname is added, e.g. `shop-b-main`). A warning shows when two links share a name, and saving clears a later duplicate (the first keeps it, so cards that work today keep working). `any` is reserved.
+- **NFC cards & QR codes are grouped by account**, with an optional "all registers of this account" link per account (`/r/<name>`, newest sale of that account only). `/r/any` still works for cards already printed; it is just not offered when several accounts are connected, because it mixes them.
+- **Account shown where it matters:** signups and feedback list (and the CSV, with a column that only appears with several accounts; filter with `?account=<id>`), and the Sales page branch name.
+- **Fewer leaks between accounts:** WhatsApp country code comes from the sale's own account; the "no sales" alert is checked per account; a sale of a disconnected account is no longer read or added to Square customers with the other account's token; the QR logo fallback stays inside the account.
+- Everything new lives in the normal settings, sales and signup records, so the full backup carries it. Test43.
+
 ## 1.40.0 (2026-12-23)
 - **Move to another Cloudflare account.** Settings → "Move to another Cloudflare account": **Download full backup** (settings, sales, customers, loyalty stamps, feedback, statistics) and **Restore full backup…** on the new deployment. Square connections, the Square token, the webhook key and Cloudflare secrets are deliberately not in the file; set them up again on the new account. New test `tests/test42.mjs`.
 

@@ -69,7 +69,7 @@ export default {
     // Statistics are counted off the request path where possible, and never for test data.
     const track = async (r, type, cfg) => {
       if (!r || r.test || cfg.testMode) return;
-      const eff = effectiveConfig(cfg, r.deviceId, r.locationId);
+      const eff = effectiveConfig(cfg, r.deviceId, r.locationId, r.merchantId);
       const job = store.count(r.id, type, dayKey(Date.now(), eff.brand.timezone), r.deviceId || r.locationId || 'unknown').catch(() => {});
       if (ctx?.waitUntil) ctx.waitUntil(job); else await job;
     };
@@ -77,8 +77,10 @@ export default {
       let envTags = {}; try { const t = typeof env.TAGS === 'string' ? JSON.parse(env.TAGS || '{}') : (env.TAGS || {}); envTags = t && typeof t === 'object' ? t : {}; } catch {} // a typo in TAGS must not break every tap
       const byName = Object.entries(cfg.locations || {}).find(([, l]) => l.tag === tagName)?.[0];
       // Tag name -> location/register, or the tag IS a Square location/device ID. Only "any" means latest sale anywhere.
-      return byName || envTags[tagName] || tagName;
+      const byAcct = Object.entries(cfg.accounts || {}).find(([, a]) => a.tag === tagName)?.[0]; // a link name of a whole Square account
+      return byName || (byAcct && 'acct:' + byAcct) || envTags[tagName] || tagName;
     };
+    const layer = k => String(k).startsWith('acct:') ? String(k).slice(5) : k; // a key for a whole account -> its settings layer
     const claimed = (id, nonce, status = 302) => new Response(null, { status, headers: { Location: '/receipt/' + id, 'Set-Cookie': `rc=${id}.${nonce}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=120`, ...SEC } });
 
     const tag = u.pathname.match(/^\/r\/([\w-]+)$/);
@@ -88,22 +90,22 @@ export default {
         // Test mode: no queue. The latest receipt stays open (any age), else the demo receipt.
         const rec = await store.get('latest:' + key), r = rec && await store.get('receipt:' + rec.id);
         if (r) return new Response(null, { status: 302, headers: { Location: '/receipt/' + rec.id, ...SEC } });
-        return new Response(null, { status: 302, headers: { Location: '/receipt/demo' + (key !== 'any' ? '?loc=' + encodeURIComponent(key) : ''), ...SEC } });
+        return new Response(null, { status: 302, headers: { Location: '/receipt/demo' + (key.startsWith('acct:') ? '?acct=' + encodeURIComponent(key.slice(5)) : key !== 'any' ? '?loc=' + encodeURIComponent(key) : ''), ...SEC } });
       }
       // Same phone tapping again straight away: reopen the sale it already claimed.
       const ck = (req.headers.get('Cookie') || '').match(/(?:^|; )rc=([\w-]+)\.([0-9a-f-]{36})/);
       if (ck) { const c = await store.get('claim:' + ck[1]); if (c && c.nonce === ck[2] && Date.now() - c.at < REPEAT_MS) return new Response(null, { status: 302, headers: { Location: '/receipt/' + ck[1], ...SEC } }); }
       const n = Math.max(0, Math.min(20, parseInt(u.searchParams.get('n'), 10) || 0));
-      const t = await store.tap(key, maxAge, n), L = labelsOf(effectiveConfig(cfg, key));
+      const t = await store.tap(key, maxAge, n), L = labelsOf(effectiveConfig(cfg, layer(key)));
       if (t.status === 'claimed') { await track(await store.get('receipt:' + t.id), 'taps', cfg); return claimed(t.id, t.nonce); }
       if (t.status === 'confirm') {
-        const eff = effectiveConfig(cfg, t.deviceId, t.locationId), LL = labelsOf(eff), acc = eff.brand.accent;
+        const eff = effectiveConfig(cfg, t.deviceId, t.locationId, t.merchantId), LL = labelsOf(eff), acc = eff.brand.accent;
         return themed(eff, `<h2 style="margin:0 0 6px">${esc(LL.confirmTitle)}</h2><p style="font-size:40px;font-weight:700;margin:6px 0 22px">${esc(money(t.total, t.currency))}</p>
           <form method="post" action="/claim"><input type="hidden" name="id" value="${esc(t.id)}"><input type="hidden" name="k" value="${esc(tag[1])}">
           <button style="font:inherit;border:0;border-radius:999px;padding:16px 22px;width:100%;background:${acc};color:${onHex(acc)};cursor:pointer">${esc(LL.confirmYes)}</button></form>
           <p style="margin:18px 0 0"><a href="/r/${esc(tag[1])}?n=${t.n + 1}" style="color:inherit">${esc(LL.confirmNo)}</a></p>`);
       }
-      const eff = effectiveConfig(cfg, key);
+      const eff = effectiveConfig(cfg, layer(key));
       if (t.status === 'end') return themed(eff, `<p>${esc(L.noMore)}</p>`);
       // Nothing yet: the payment notification can lag the tap by a few seconds, so wait a little before giving up.
       const w = Math.max(0, Math.min(10, parseInt(u.searchParams.get('w'), 10) || 0));
@@ -117,7 +119,7 @@ export default {
     if (req.method === 'GET' && lg) {
       const cfg = await getConfig(store), r = lg[1] === 'demo' ? { locationId: u.searchParams.get('loc') || undefined } : await store.get('receipt:' + lg[1]);
       if (!r) return new Response('not found', { status: 404 });
-      const img = await fetchLogo(effectiveConfig(cfg, r.deviceId, r.locationId).brand.logoUrl);
+      const img = await fetchLogo(effectiveConfig(cfg, r.deviceId, r.locationId, r.merchantId).brand.logoUrl);
       if (!img) return new Response('not found', { status: 404 });
       return new Response(img.buf, { headers: { 'Content-Type': img.type, 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox" } });
     }
@@ -155,14 +157,14 @@ export default {
     if (req.method === 'GET' && u.pathname.startsWith('/receipt/')) {
       const id = u.pathname.slice(9), base = await getConfig(store);
       let r;
-      if (id === 'demo') { if (!base.testMode) return msg('Receipt not found.'); r = await demoReceipt(store, 'demo', u.searchParams.get('loc') || undefined); }
+      if (id === 'demo') { if (!base.testMode) return msg('Receipt not found.'); const ac = u.searchParams.get('acct') || ''; r = await demoReceipt(store, 'demo', u.searchParams.get('loc') || undefined, MID.test(ac) ? ac : undefined); }
       else { r = await store.get('receipt:' + id); if (!r || (r.test && !base.testMode)) return msg('Receipt not found.'); }
-      let cfg = effectiveConfig(base, r.deviceId, r.locationId);
+      let cfg = effectiveConfig(base, r.deviceId, r.locationId, r.merchantId);
       ({ cfg, r } = await withSquareNotes(env, store, cfg, r, u.searchParams.get('loc'), !!r.test)); // test receipts without a branch use the first Square branch
       if (r.customerId && !r.loyalty && cfg.sections.includes('loyalty')) { const tok = await tokenFor(env, store, r.merchantId); if (tok) r = { ...r, loyalty: await loyaltyFor(env, store, r.customerId, tok, r.merchantId) }; }
       if (cfg.loyalty.auto && cfg.sections.includes('loyalty') && r.customerId && id !== 'demo') { const m = await store.get('lc:' + (r.merchantId || '-') + ':' + r.customerId); r = { ...r, own: { have: m ? m.stamps : 0 } }; }
       if (id !== 'demo') await track(r, 'views', base);
-      return html(makeRender({ CONFIG: await withWaCountry(env, store, cfg), esc, money, version: VERSION }).renderReceipt(r));
+      return html(makeRender({ CONFIG: await withWaCountry(env, store, cfg, r.merchantId || ''), esc, money, version: VERSION }).renderReceipt(r));
     }
 
     if (req.method === 'POST' && (u.pathname === '/signup' || u.pathname === '/feedback')) return handleSignup(req, env, store, u, track);

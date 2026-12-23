@@ -22,6 +22,7 @@ export async function handleSignup(req, env, store, u, track) {
           if (d.consent === true && /^\S+@\S+\.\S+$/.test(email) && email.length < 200) {
             const rec = { at, email, name: String(d.name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 80), phone: String(d.phone || '').replace(/[^\d+\s().-]/g, '').trim().slice(0, 25) };
             const r = rid ? await store.get('receipt:' + rid) : null, cfg = await getConfig(store);
+            if (r?.merchantId) rec.merchantId = r.merchantId; // which Square account the sale belongs to
             if (cfg.signup.toSquare) {
               // Only a real receipt can add one customer, so strangers posting to this page cannot fill your Square list.
               if (r && !r.test && !r.sqSignup) { await store.put('receipt:' + rid, { ...r, sqSignup: true }); Object.assign(rec, { merchantId: r.merchantId }, await signupToSquare(env, store, r.merchantId, rec)); }
@@ -44,7 +45,7 @@ export async function handleSignup(req, env, store, u, track) {
             if (rid) await track(r, 'signups', cfg);
           }
         }
-        else { await store.append('feedback', { at, stars: Math.min(5, Math.max(0, Math.round(+d.stars || 0))), text: String(d.text || '').slice(0, 1000) }); if (rid) await store.put('once:feedback:' + rid + sub, Date.now()); if (rid) await track(await store.get('receipt:' + rid), 'feedback', await getConfig(store)); }
+        else { await store.append('feedback', { at, merchantId: (rid && (await store.get('receipt:' + rid))?.merchantId) || undefined, stars: Math.min(5, Math.max(0, Math.round(+d.stars || 0))), text: String(d.text || '').slice(0, 1000) }); if (rid) await store.put('once:feedback:' + rid + sub, Date.now()); if (rid) await track(await store.get('receipt:' + rid), 'feedback', await getConfig(store)); }
         return new Response('ok');
       } catch { return new Response('bad request', { status: 400 }); }
 }

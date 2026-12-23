@@ -98,13 +98,13 @@ export async function handlePayment(env, store, p, mid = '') {
   if (split) for (const t of split.parts) if (t.id && t.id !== p.id) { const sib = await store.get('receipt:' + t.id); if (sib) await store.put('receipt:' + t.id, { ...sib, split }); }
   if (cfg.loyalty.auto && p.customer_id && MID.test(p.customer_id)) { try { await awardLoyalty(env, store, cfg, p, mid, tok, o, cust); } catch {} }
   await store.put('meta:currency', p.total_money?.currency);
-  if (!existing) { await store.index({ id: p.id, at }); for (const k of ['any', p.location_id, deviceId]) if (k) await store.put('latest:' + k, { id: p.id, at }); }
+  if (!existing) { await store.index({ id: p.id, at }); for (const k of ['any', p.location_id, deviceId, mid && 'acct:' + mid]) if (k) await store.put('latest:' + k, { id: p.id, at }); }
   await store.maint(false);
   await store.arm();
 }
 
-export async function demoReceipt(store, id = 'demo', locationId) {
-  return { id, test: true, at: Date.now(), currency: (await store.get('meta:currency')) || 'USD', number: 'TEST', locationId,
+export async function demoReceipt(store, id = 'demo', locationId, merchantId) {
+  return { id, test: true, at: Date.now(), currency: (await store.get('meta:currency')) || 'USD', number: 'TEST', locationId, merchantId,
     items: [{ name: 'Flat white', variation: 'Large', qty: '2', total: 700 }, { name: 'Almond croissant', qty: '1', total: 450, mods: ['Warmed'] }],
     discount: 50, tax: 58, tip: 100, total: 1258, card: 'Visa ••4242',
     loyalty: { balance: 7, term: 'points', nextPoints: 10, nextName: 'Free coffee' } };

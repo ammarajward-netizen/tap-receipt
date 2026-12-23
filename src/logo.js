@@ -13,15 +13,15 @@ export async function fetchLogo(url) {
     const v = { type, buf }; logoCache.set(url, { at: Date.now(), v }); return v;
   } catch { return null; }
 }
-export async function logoUrlFor(env, store, eff, locId) {
+export async function logoUrlFor(env, store, eff, locId, mid = '') {
   let url = eff.brand.logoUrl;
-  if (!url) { try { const L = (await squareInfo(env, store)).locs; url = (L.find(l => l.id === locId && l.logoUrl) || L.find(l => l.logoUrl))?.logoUrl; } catch {} }
+  if (!url) { try { const L = (await squareInfo(env, store)).locs.filter(l => !mid || l.accountId === mid); url = (L.find(l => l.id === locId && l.logoUrl) || L.find(l => l.logoUrl))?.logoUrl; } catch {} }
   return url;
 }
 // Logo for the middle of a QR code: the location's logo image (embedded, so the SVG is self-contained), else a monogram badge.
-export async function qrLogo(env, store, eff, locId) {
+export async function qrLogo(env, store, eff, locId, mid = '') {
   const name = (eff.brand.name || '').trim(), badge = { letter: name[0] || '•', bg: eff.brand.accent, fg: onHex(eff.brand.accent) };
-  const img = await fetchLogo(await logoUrlFor(env, store, eff, locId)); if (!img) return badge;
+  const img = await fetchLogo(await logoUrlFor(env, store, eff, locId, mid)); if (!img) return badge;
   let bin = ''; for (let i = 0; i < img.buf.length; i += 0x8000) bin += String.fromCharCode(...img.buf.subarray(i, i + 0x8000));
   return { href: `data:${img.type};base64,${btoa(bin)}` };
 }

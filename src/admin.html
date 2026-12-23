@@ -209,11 +209,20 @@ async function loadSquare(){
   try{const d=await api('/admin/api/square');SQ=d.locations;SQM=d.merchant}
   catch(e){let m=e.message;try{m=JSON.parse(m).error||m}catch{}sqErr=m;SQ=null}
   redraw()}
+const acctOf=id=>{const l=(S.config.locations||{})[id];if(l&&l.account)return l.account;const a=(S.accounts||[]).find(x=>x.locations.some(y=>y.id===id));return a?a.id:''};
+const multiAcct=()=>(S.accounts||[]).length>1;
+function tagTaken(t,self){return t==='any'||Object.entries(S.config.locations||{}).some(([k,l])=>l.tag===t&&k!==self)||Object.entries(S.config.accounts||{}).some(([k,a])=>a.tag===t&&k!==self)}
+function uniqTag(t,self){t=slug(t)||'link';const b=t;let n=2;while(tagTaken(t,self))t=b+'-'+n++;return t}
+function tagClashes(){const seen={},out=[];
+  const add=(k,t,name)=>{if(!t)return;if(t==='any')out.push(name+' uses the name "any", which is reserved');else if(seen[t])out.push('"'+t+'" is used by both '+seen[t]+' and '+name);else seen[t]=name};
+  Object.entries(S.config.locations||{}).forEach(([id,l])=>add(id,l.tag,l.label||id));
+  Object.entries(S.config.accounts||{}).forEach(([id,a])=>add(id,a.tag,acctName(id)));return out}
+const tagWarn=()=>{const c=tagClashes();return c.length?`<div class="card" style="border-color:var(--bad)"><p class="small" style="color:var(--bad);margin:0"><b>Two links share a name.</b> The first one wins, so the other one's card opens the wrong sales. ${c.map(E).join('; ')}. Give each its own link name, then press Save changes.</p></div>`:''};
 function importLoc(id){
   const q=SQ.find(x=>x.id===id);if(!q)return;
   S.config.locations=S.config.locations||{};
   const l=S.config.locations[id]=S.config.locations[id]||{label:'',tag:''};l.brand=l.brand||{};
-  fillBlank(l,'label',q.name);fillBlank(l,'tag',slug(q.name));
+  fillBlank(l,'label',q.name);if(q.accountId)l.account=q.accountId;fillBlank(l,'tag',uniqTag((multiAcct()?acctName(q.accountId)+' ':'')+q.name,id));
   fillBlank(l.brand,'name',q.businessName||q.name);fillBlank(l.brand,'address',q.address);fillBlank(l.brand,'phone',q.phone);
   fillBlank(l.brand,'website',q.website);fillBlank(l.brand,'timezone',q.timezone);fillBlank(l.brand,'logoUrl',q.logoUrl);
   if(!(l.social&&l.social.length)){const s=sqSocial(q);if(s.length)l.social=s}
@@ -312,7 +321,7 @@ function addDev(id){if(!/^[\w:-]{1,80}$/.test(id))return alert('This device ID h
 function addLoc(){const id=document.getElementById('newLoc').value.trim();if(!/^[\w:-]{1,80}$/.test(id))return alert('Use the Square location ID (letters, numbers, - _ :)');
   S.config.locations=S.config.locations||{};S.config.locations[id]={label:'',tag:''};dirty=true;redraw()}
 function delLoc(id){if(confirm('Remove this location?')){delete S.config.locations[id];dirty=true;redraw()}}
-async function saveCfg(){try{const r=await api('/admin/api/config','PUT',S.config);S.config=r.config;S.customised=true;dirty=false;redraw();flash('Saved')}catch(e){flash('Could not save: '+e.message)}}
+async function saveCfg(){try{const r=await api('/admin/api/config','PUT',S.config);S.config=r.config;S.customised=true;dirty=false;redraw();flash(r.dropped&&r.dropped.length?'Saved. Link name "'+r.dropped[0].tag+'" was already taken, so it was cleared. Pick another':'Saved')}catch(e){flash('Could not save: '+e.message)}}
 async function resetCfg(){if(!confirm('Discard all admin changes and go back to the config.json defaults?'))return;const r=await api('/admin/api/reset','POST');S.config=r.config;S.customised=false;dirty=false;redraw();flash('Reset')}
 async function del(key){if(!confirm('Delete this entry permanently?'))return;await api('/admin/api/delete','POST',{key});await load()}
 const when=t=>new Date(t).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'});
@@ -393,10 +402,22 @@ function statsCard(){
 const branchOf=id=>{if(!id)return '';const l=(S.config.locations||{})[id];return (l&&l.label)||(S.branches||{})[id]||('…'+String(id).slice(-5))};
 function setQ(k,v){S.config.qr=S.config.qr||{};S.config.qr[k]=v;mark();redraw()}
 function qrQs(){const Q=S.config.qr||{};return '&style='+(Q.style||'dots')+'&color='+(Q.color||'black')+(Q.color2&&/^#[0-9a-f]{6}$/i.test(Q.color2)?'&c2='+Q.color2.slice(1):'')+'&eyes='+(Q.eyes||'round')+'&logo='+(Q.logo===false?0:1)+'&label='+(Q.label===false?0:1);}
+function qrFig(i,link,o){return `<figure><img src="${E(link(i.tag))}" alt="QR code for ${E(i.name)}"><figcaption><b>${E(i.name)}</b>${i.sub?`<br><span class="muted small">${E(i.sub)}</span>`:''}<code>${E(o+'/r/'+i.tag)}</code><span class="row noprint"><button class="b" onclick="copy('${E(o+'/r/'+i.tag)}')">Copy link</button><button class="b" onclick="location.href='${E(link(i.tag,'&download=1'))}'">SVG</button><button class="b" onclick="dlPng('${E(i.tag)}',this)">PNG</button></span></figcaption></figure>`}
+function qrGroups(items,A,many,link,o){
+  if(!many)return `<div class="qrs">${items.concat([{name:'All registers',sub:'Single-shop use only',tag:'any'}]).map(i=>qrFig(i,link,o)).join('')}</div>`;
+  const grp=(title,list,extra)=>`<h3 style="margin:18px 0 8px">${E(title)}</h3><div class="qrs">${list.map(i=>qrFig(i,link,o)).join('')}${extra||''}</div>`;
+  let h='';
+  for(const a of A){const R=(S.config.accounts||{})[a.id]||{},list=items.filter(i=>i.acct===a.id);
+    const all=R.tag?qrFig({name:'All registers of '+acctName(a.id),sub:'Newest sale of this account only',tag:R.tag},link,o):`<div class="muted small noprint" style="align-self:center"><button class="b" onclick="mkAcctTag('${E(a.id)}')">Create an "all registers" link for this account</button></div>`;
+    h+=grp(acctName(a.id),list,all)}
+  const rest=items.filter(i=>!A.some(a=>a.id===i.acct));
+  if(rest.length)h+=grp('Not linked to an account yet',rest);
+  return h}
 function cards(){
   const qs=qrQs();
   const o=location.origin,L=S.config.locations||{},R=S.registers||[],Q=S.config.qr||{};
-  const items=Object.entries(L).map(([id,l])=>{const r=R.find(x=>x.deviceId===id);return {name:l.label||id,sub:r?'Branch: '+branchOf(r.locationId):'',tag:l.tag||id}}).concat([{name:'All registers',sub:'Single-shop use only',tag:'any'}]);
+  const items=Object.entries(L).map(([id,l])=>{const r=R.find(x=>x.deviceId===id);return {name:l.label||id,sub:r?'Branch: '+branchOf(r.locationId):'',tag:l.tag||id,acct:l.account||acctOf(id)||(r&&acctOf(r.locationId))||''}});
+  const A=S.accounts||[],many=A.length>1;
   const link=(t,x)=>'/admin/qr?u='+encodeURIComponent(o+'/r/'+t)+qs+(x||'');
   const opt=(k,v,t)=>`<option value="${v}" ${(Q[k]||'')===v?'selected':''}>${t}</option>`;
   const style=`<div class="g3"><label>Style<select onchange="setQ('style',this.value)">${opt('style','dots','Round dots (modern)')}${opt('style','square','Classic squares')}</select></label>
@@ -407,7 +428,8 @@ function cards(){
     <label class="row" style="color:var(--ink);margin:0"><input type="checkbox" ${Q.label!==false?'checked':''} onchange="setQ('label',this.checked)"> Business name under the code</label></div>
     <p class="muted small" style="margin:6px 0 0">The logo comes from Design → Brand (or Square's logo, or your first letter). Before printing, scan one with an iPhone and an Android phone. If any phone struggles, choose Sharp corners.</p>`;
   return `<div class="card" id="qrc"><div class="head"><div><h2>NFC cards &amp; QR codes</h2><p class="muted small">Write each link onto an NFC card. Print the QR code as a backup.</p></div><button class="b noprint" onclick="window.print()">Print</button></div>
-   <div class="qrs">${items.map(i=>`<figure><img src="${E(link(i.tag))}" alt="QR code for ${E(i.name)}"><figcaption><b>${E(i.name)}</b>${i.sub?`<br><span class="muted small">${E(i.sub)}</span>`:''}<code>${E(o+'/r/'+i.tag)}</code><span class="row noprint"><button class="b" onclick="copy('${E(o+'/r/'+i.tag)}')">Copy link</button><button class="b" onclick="location.href='${E(link(i.tag,'&download=1'))}'">SVG</button><button class="b" onclick="dlPng('${E(i.tag)}',this)">PNG</button></span></figcaption></figure>`).join('')}</div></div>`
+   ${tagWarn()}${many?'<p class="muted small">Cards are grouped by Square account, so each account\'s cards only open that account\'s sales. The old "all registers" link (<code>/r/any</code>) is not offered with several accounts because it would mix them; cards you already printed with it still work.</p>':''}
+   ${qrGroups(items,A,many,link,o)}</div>`
    +acc('qrstyle','QR style','Dots or squares, colours, logo and name',style+`<div class="row" style="margin-top:12px"><button class="b p" onclick="saveCfg()">Save QR style</button></div>`,false)
    +acc('nfchow','How to put the link on an NFC card','Takes a minute per card',`<ol class="how"><li>Install a free app such as <b>NFC Tools</b> on your phone.</li><li>Choose <b>Write</b> → <b>Add a record</b> → <b>URL / URI</b> and paste the link above.</li><li>Press <b>Write</b> and hold the card against the back of your phone.</li><li>Tap the card with another phone to check it opens the receipt (turn on test mode first).</li></ol>`,false)}
 async function dlPng(tag,btn){const t0=btn.textContent;btn.textContent='…';
@@ -517,7 +539,7 @@ function previewPane(){
    ${locs.length?`<label>Preview as<select onchange="pvLoc=this.value;renderPreview()"><option value="">Default</option>${locs.map(([id,l])=>`<option value="${E(id)}" ${pvLoc===id?'selected':''}>${E(l.label||id)}</option>`).join('')}</select></label>`:''}
    <div class="pvf" id="pvf" style="margin-top:8px"><iframe id="pv" sandbox title="Receipt preview"></iframe></div></details>`}
 function schedulePreview(){clearTimeout(pvT);pvT=setTimeout(renderPreview,350)}
-async function renderPreview(){const f=document.getElementById('pv');if(!f)return;try{f.srcdoc=(await api('/admin/api/preview','POST',{config:S.config,locationId:pvLoc,pdf:pvW==='pdf'})).html}catch(e){}}
+async function renderPreview(){const f=document.getElementById('pv');if(!f)return;try{f.srcdoc=(await api('/admin/api/preview','POST',{config:S.config,locationId:pvLoc,accountId:acctOf(pvLoc),pdf:pvW==='pdf'})).html}catch(e){}}
 function design(){
   const c=S.config,b=c.brand,rv=c.review||{};
   const brand=`<div class="g2">${inp('Business name','brand.name')}${inp('Tagline','brand.tagline')}</div>${inp('Logo image URL (optional)','brand.logoUrl','url','https://…')}
@@ -593,6 +615,7 @@ function settings(){
 
 
 const acctName=id=>{const a=(S.accounts||[]).find(x=>x.id===id),r=(S.config.accounts||{})[id];return (r&&r.name)||(a&&a.businessName)||'Square account'};
+function mkAcctTag(id){S.config.accounts=S.config.accounts||{};const a=S.config.accounts[id]=S.config.accounts[id]||{};a.tag=uniqTag(acctName(id)+' all',id);mark();redraw();flash('Press Save changes to keep the new link')}
 function connectSquare(){if(dirty&&!confirm('You have unsaved changes. They will be lost when you go to Square. Continue anyway?'))return;location.href='/admin/square/connect'}
 async function importAcct(id){
   if(!SQ)await loadSquare();if(!SQ)return;
@@ -612,9 +635,20 @@ function acctCard(a){
     ${row('Branches',E(a.locations.map(l=>l.name).join(', ')||'none found'))}</div>
    ${a.error?`<p class="small" style="color:var(--bad)">${E(a.error)}</p>`:''}
    <h3>Rules for this account</h3>
-   ${inp('Name for this account (only you see it)',b+'.name','text',a.businessName||'')}
+   ${inp('Nickname (only you see it, so you can tell the accounts apart)',b+'.name','text',a.businessName||'e.g. Main shop')}
    <label>Counter sales only<select onchange="set('${b}.ignoreOnline',this.value)">${[['inherit','Follow the main setting'],['yes','Yes, ignore web orders'],['no','No, include web orders']].map(([v,t])=>`<option value="${v}" ${(R.ignoreOnline||'inherit')===v?'selected':''}>${t}</option>`).join('')}</select></label>
    <label class="swl"><span>Pause receipts for this account<small>Its sales get no tap receipt and nothing is stored</small></span><span class="sw"><input type="checkbox" ${R.paused===true?'checked':''} onchange="set('${b}.paused',this.checked)"><i></i></span></label>
+   <details class="help"><summary>Look &amp; details for this account's receipts</summary>
+   <p class="muted small">Every branch of this account uses these, unless the branch has its own. Blank = the main Design settings.</p>
+   <div class="g2">${inp('Business name',b+'.brand.name')}${inp('Tagline',b+'.brand.tagline')}</div>
+   <div class="g2">${inp('Address',b+'.brand.address')}${inp('Phone',b+'.brand.phone')}</div>
+   <div class="g2">${inp('Website',b+'.brand.website','url')}${inp('Timezone',b+'.brand.timezone','text','e.g. Europe/London')}</div>
+   ${inp('Logo image URL',b+'.brand.logoUrl','url')}${inp('Google review link',b+'.review.googleUrl','url')}
+   <div class="g3">${inp('Accent colour',b+'.brand.accent','text','#1b3b34')}${inp('Background colour',b+'.brand.bg','text','#ffffff')}${inp('Text colour',b+'.brand.ink','text','#14192b')}</div>
+   <div class="g2">${inp('Promo title',b+'.promo.title')}${inp('Promo link',b+'.promo.url','url')}</div>
+   <div class="g2">${inp('Promo text',b+'.promo.text')}${inp('Promo image URL',b+'.promo.image','url')}</div>
+   <h3>Social links</h3>${listEd(b+'.social','Name','https://…','Leave empty to use the main links.')}</details>
+   ${inp('Link name for "all registers of this account" (optional)',b+'.tag','text','e.g. shop-one-all')}
    <div class="row wrap" style="margin-top:14px"><button class="b" onclick="importAcct('${E(a.id)}')">Add its branches below</button>
     ${a.source==='oauth'?`<button class="b" onclick="connectSquare()">Reconnect</button><button class="b d" onclick="disconnectAcct('${E(a.id)}')">Disconnect</button>`:`<span class="muted small">To change this one, use the Square token card below.</span>`}</div>`;
   return acc('acct-'+a.id,`<span class="dotc ${state}" style="margin-right:8px"></span>${E(acctName(a.id))}`,E(a.locations.length+' branch'+(a.locations.length===1?'':'es')+' · '+(a.error?'needs attention':soon?'renews itself soon':'connected')),body,false)}
@@ -651,13 +685,14 @@ function locations(){
   ${SQ?(SQ.length?`<table><tr><th>Square location</th><th>Details</th><th></th></tr>`+SQ.map(q=>`<tr><td><b>${E(q.name||q.id)}</b><br><span class="muted small">${(S.accounts||[]).length>1?E(acctName(q.accountId))+' · ':''}${E(q.id)}${q.status&&q.status!=='ACTIVE'?' · '+E(q.status):''}</span></td><td class="small muted">${E([q.address,q.phone,q.timezone].filter(Boolean).join(' · '))}</td><td><button class="b" onclick="importLoc('${E(q.id)}')">${(S.config.locations||{})[q.id]?'Fill blanks':'Add'}</button></td></tr>`).join('')+`</table>`:'<p class="muted small">Square returned no locations.</p>'):'<p class="muted small" style="margin:0">Import reads your branches, addresses and logos from Square.</p>'}
   <details class="help"><summary>Add by ID instead</summary><div class="row" style="margin-top:8px"><input id="newLoc" placeholder="Square location or register ID"><button class="b" onclick="addLoc()">Add</button></div></details></div>`;
   const cardsHtml=Object.entries(L).map(([id,l])=>{const b=`locations.${id}`;
-    const body=`<p class="muted small" style="margin-top:0">ID: <code>${E(id)}</code> · Link: <code>${E(o+'/r/'+(l.tag||id))}</code></p>
+    const body=`<p class="muted small" style="margin-top:0">${acctOf(id)&&multiAcct()?'Account: <b>'+E(acctName(acctOf(id)))+'</b> · ':''}ID: <code>${E(id)}</code> · Link: <code>${E(o+'/r/'+(l.tag||id))}</code></p>
      <div class="g2">${inp('Label (for you)',b+'.label')}${inp('Link name (optional)',b+'.tag','text','e.g. main')}</div>
      <div class="g2">${inp('Business name',b+'.brand.name')}${inp('Tagline',b+'.brand.tagline')}</div>
      <details class="help"><summary>More details (address, links, promo, social)</summary>
      <div class="g2">${inp('Address',b+'.brand.address')}${inp('Phone',b+'.brand.phone')}</div>
      <div class="g2">${inp('Website',b+'.brand.website','url')}${inp('Timezone',b+'.brand.timezone','text','e.g. Europe/London')}</div>
      ${inp('Logo image URL',b+'.brand.logoUrl','url')}${inp('Google review link',b+'.review.googleUrl','url')}
+     <div class="g3">${inp('Accent colour',b+'.brand.accent','text','#1b3b34')}${inp('Background colour',b+'.brand.bg','text','#ffffff')}${inp('Text colour',b+'.brand.ink','text','#14192b')}</div>
      <div class="g2">${inp('Promo title',b+'.promo.title')}${inp('Promo link',b+'.promo.url','url')}</div>
      <div class="g2">${inp('Promo text',b+'.promo.text')}${inp('Promo image URL',b+'.promo.image','url')}</div>
      <h3>Social links here</h3>${listEd(b+'.social','Name','https://…','Leave empty to use the default links.')}
@@ -668,8 +703,8 @@ function locations(){
      </details>
      <details class="help"><summary>Wording for this branch</summary><p class="muted small">Blank boxes use the wording from Design.</p>${labelEd(b+'.labels')}</details>
      <div class="row" style="margin-top:14px"><button class="b d" onclick="delLoc('${E(id)}')">Remove this entry</button></div>`;
-    return acc('loc-'+id,E(l.label||id),'Link: /r/'+E(l.tag||id),body,false)}).join('');
-  return accountsCard()+tokenCard()+imp+registersCard()+cardsHtml}
+    return acc('loc-'+id,E(l.label||id),(acctOf(id)&&multiAcct()?E(acctName(acctOf(id)))+' · ':'')+'Link: /r/'+E(l.tag||id),body,false)}).join('');
+  return tagWarn()+accountsCard()+tokenCard()+imp+registersCard()+cardsHtml}
 
 
 let custQ='';
@@ -684,12 +719,12 @@ async function retrySq(key){try{const r=await api('/admin/api/signup/square','PO
 function signups(){
   const L=S.signups.slice().reverse().filter(x=>cm(x.email,x.name,x.phone,when(x.at)));
   return `<div class="card"><div class="row"><h2 style="flex:1">Email signups (${cnt(L.length,S.signups.length)})</h2>${dl('signup')}</div>
-  ${L.length?`<table><tr><th>Date</th><th>Name</th><th>Email</th><th>Phone</th><th>Square</th><th></th></tr>`+L.map(x=>`<tr><td>${E(when(x.at))}</td><td>${E(x.name||'')}</td><td>${E(x.email)}</td><td>${E(x.phone||'')}</td><td>${sqChip(x)}</td><td class="r"><button class="b d" onclick="del('${E(x.key)}')">Delete</button></td></tr>`).join('')+`</table>`:`<p class="muted">${custQ?'No matches.':'No signups yet.'}</p>`}
+  ${L.length?`<table><tr><th>Date</th><th>Name</th><th>Email</th><th>Phone</th>${multiAcct()?'<th>Account</th>':''}<th>Square</th><th></th></tr>`+L.map(x=>`<tr><td>${E(when(x.at))}</td><td>${E(x.name||'')}</td><td>${E(x.email)}</td><td>${E(x.phone||'')}</td>${multiAcct()?`<td class="small">${E(x.merchantId?acctName(x.merchantId):'')}</td>`:''}<td>${sqChip(x)}</td><td class="r"><button class="b d" onclick="del('${E(x.key)}')">Delete</button></td></tr>`).join('')+`</table>`:`<p class="muted">${custQ?'No matches.':'No signups yet.'}</p>`}
   <p class="muted small">Only people who ticked the consent box are stored. Delete entries on request. Deleting here does not remove the person from Square.</p></div>`}
 function feedback(){
   const L=S.feedback.slice().reverse().filter(x=>cm(x.text,when(x.at),'★'.repeat(x.stars)));
   return `<div class="card"><div class="row"><h2 style="flex:1">Private feedback (${cnt(L.length,S.feedback.length)})</h2>${dl('feedback')}</div>
-  ${L.length?`<table><tr><th>Date</th><th>Stars</th><th>Comment</th><th></th></tr>`+L.map(x=>`<tr><td>${E(when(x.at))}</td><td>${'★'.repeat(x.stars)}</td><td>${E(x.text)}</td><td class="r"><button class="b d" onclick="del('${E(x.key)}')">Delete</button></td></tr>`).join('')+`</table>`:`<p class="muted">${custQ?'No matches.':'No feedback yet.'}</p>`}</div>`}
+  ${L.length?`<table><tr><th>Date</th><th>Stars</th>${multiAcct()?'<th>Account</th>':''}<th>Comment</th><th></th></tr>`+L.map(x=>`<tr><td>${E(when(x.at))}</td><td>${'★'.repeat(x.stars)}</td>${multiAcct()?`<td class="small">${E(x.merchantId?acctName(x.merchantId):'')}</td>`:''}<td>${E(x.text)}</td><td class="r"><button class="b d" onclick="del('${E(x.key)}')">Delete</button></td></tr>`).join('')+`</table>`:`<p class="muted">${custQ?'No matches.':'No feedback yet.'}</p>`}</div>`}
 function custSearch(v){custQ=v.trim().toLowerCase();document.getElementById('custList').innerHTML=cust==='signups'?signups():cust==='loyalty'?loyaltyTab():feedback()}
 const emsg=e=>{try{return JSON.parse(e.message).error||e.message}catch{return(e&&e.message)||'Something went wrong'}};
 let lyFound=null,lyErr='',lyQ='';

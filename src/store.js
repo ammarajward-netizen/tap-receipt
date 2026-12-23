@@ -35,7 +35,7 @@ export class Store extends DurableObject {
     const now = Date.now(), out = [];
     for (const id of await this.sinceTime(now - maxAge)) {
       const [r, c] = await Promise.all([this.get('receipt:' + id), this.get('claim:' + id)]);
-      if (r && !r.test && !c && now - r.at < maxAge && (key === 'any' || r.locationId === key || r.deviceId === key)) out.push(r);
+      if (r && !r.test && !c && now - r.at < maxAge && (key === 'any' || r.locationId === key || r.deviceId === key || (key.startsWith('acct:') && r.merchantId === key.slice(5)))) out.push(r);
     }
     return out.sort((a, b) => a.at - b.at);
   }
@@ -67,7 +67,7 @@ export class Store extends DurableObject {
     if (n >= c.length) return { status: 'end' };
     if (c.length === 1 && n === 0) return { status: 'claimed', id: c[0].id, nonce: await this.claimIt(c[0]) };
     const r = c[n];
-    return { status: 'confirm', n, count: c.length, id: r.id, total: r.total, currency: r.currency, deviceId: r.deviceId, locationId: r.locationId };
+    return { status: 'confirm', n, count: c.length, id: r.id, total: r.total, currency: r.currency, deviceId: r.deviceId, locationId: r.locationId, merchantId: r.merchantId };
   }
   async claim(id, key, maxAge) { const r = (await this.cands(key, maxAge)).find(x => x.id === id); return r ? this.claimIt(r) : null; }
   // Counts an event once per receipt (so a refresh or a script can't inflate numbers or flood storage).
@@ -107,10 +107,17 @@ async function maintenance(store, force) {
   // Keep connected accounts' tokens fresh even on quiet days.
   if (store.env && store.env.SQUARE_APP_ID) for (const [, a] of await store.list('acct:')) { try { await accountToken(store.env, store, a); } catch {} }
   // "No sales" alert: one message per quiet spell, to a URL you choose (e.g. an ntfy.sh topic that pushes to your phone).
-  const al = cfg.alerts, last = Math.max(0, ...rs.filter(([k, r]) => keep.has(k) && !r.test).map(([, r]) => r.at));
-  if (al.notifyUrl && !cfg.testMode && last && now - last > al.noSalesHours * 3600e3 && (await store.get('meta:alertFor')) !== last) {
-    await store.put('meta:alertFor', last);
-    try { await fetch(al.notifyUrl, { method: 'POST', headers: { Title: 'Receipt alert' }, body: `${cfg.brand.name}: no sales received for over ${al.noSalesHours} hours. If the shop is open, check the Square webhook.` }); } catch {}
+  const al = cfg.alerts, real = rs.filter(([k, r]) => keep.has(k) && !r.test), groups = {};
+  for (const [, r] of real) groups[r.merchantId || ''] = Math.max(groups[r.merchantId || ''] || 0, r.at);
+  const ids = Object.keys(groups), multi = ids.length > 1;
+  for (const mid of ids) { // one check per Square account, so a quiet account is not hidden by a busy one
+    const last = groups[mid], mk = multi && mid ? 'meta:alertFor:' + mid : 'meta:alertFor';
+    if (cfg.accounts?.[mid]?.paused) continue;
+    if (al.notifyUrl && !cfg.testMode && last && now - last > al.noSalesHours * 3600e3 && (await store.get(mk)) !== last) {
+      await store.put(mk, last);
+      const who = multi && mid ? (cfg.accounts?.[mid]?.name || 'a Square account') + ': ' : '';
+      try { await fetch(al.notifyUrl, { method: 'POST', headers: { Title: 'Receipt alert' }, body: `${cfg.brand.name}: ${who}no sales received for over ${al.noSalesHours} hours. If the shop is open, check the Square webhook.` }); } catch {}
+    }
   }
   await store.put('meta:lastMaint', Date.now());
 }

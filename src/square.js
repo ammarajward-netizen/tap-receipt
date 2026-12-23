@@ -26,7 +26,13 @@ export async function accountToken(env, store, a) {
 }
 export async function tokenFor(env, store, merchantId) {
   const a = merchantId && await store.get('acct:' + merchantId);
-  return a ? accountToken(env, store, a) : ((await appToken(env, store)) || null);
+  if (a) return accountToken(env, store, a);
+  const own = await appToken(env, store);
+  if (own && merchantId) { // a sale of another Square account (e.g. one that was disconnected) must never be read with the app's own token
+    const m = (await store.get('cache:branches'))?.m || {}, ownId = Object.entries(m).find(([, x]) => x.source === 'secret')?.[0];
+    if (ownId && ownId !== 'secret' && ownId !== merchantId) return null;
+  }
+  return own || null;
 }
 export async function allTokens(env, store) {
   const out = [];
@@ -82,11 +88,11 @@ async function addToSquare(env, tok, d) {
   } catch (e) { return { square: 'failed', squareError: String(e.message || e).slice(0, 160) }; }
 }
 // Receipt pages: the shop's own WhatsApp button needs a country code; when none is typed in the admin, take Square's.
-export async function withWaCountry(env, store, cfg) { return cfg.whatsapp?.button && !cfg.whatsapp.country ? { ...cfg, whatsapp: { ...cfg.whatsapp, country: dialFor(await shopCountry(env, store, '')) } } : cfg; }
+export async function withWaCountry(env, store, cfg, mid = '') { return cfg.whatsapp?.button && !cfg.whatsapp.country ? { ...cfg, whatsapp: { ...cfg.whatsapp, country: dialFor(await shopCountry(env, store, mid)) } } : cfg; }
 // The country Square reports for the shop (first connected account), e.g. "US". Empty when unknown.
-export async function shopCountry(env, store, mid) { try { const m = (await squareInfo(env, store)).m; return m[mid || '']?.country || Object.values(m).find(x => x.country)?.country || ''; } catch { return ''; } }
+export async function shopCountry(env, store, mid) { try { const m = (await squareInfo(env, store)).m; return mid && m[mid] ? m[mid].country || '' : Object.values(m).find(x => x.country)?.country || ''; } catch { return ''; } }
 export async function signupToSquare(env, store, mid, d) {
-  const tok = (await tokenFor(env, store, mid)) || (await allTokens(env, store))[0]?.tok;
+  const tok = (await tokenFor(env, store, mid)) || (mid ? '' : (await allTokens(env, store))[0]?.tok); // a known account is never swapped for another one
   if (!tok) return { square: 'failed', squareError: 'No Square account is connected.' };
   const country = await shopCountry(env, store, mid);
   return addToSquare(env, tok, { ...d, phone: normPhone(d.phone, country) });

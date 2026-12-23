@@ -33,7 +33,9 @@ export function sanitizeLoc(l = {}) {
   const o = { label: s(l.label, 60) };
   const tag = s(l.tag, 40); if (/^[\w-]+$/.test(tag)) o.tag = tag;
   o.brand = { name: s(l.brand?.name, 60), tagline: s(l.brand?.tagline, 120), logoUrl: url(l.brand?.logoUrl),
-    address: s(l.brand?.address, 200), phone: s(l.brand?.phone, 40), website: url(l.brand?.website), timezone: tz(l.brand?.timezone) };
+    address: s(l.brand?.address, 200), phone: s(l.brand?.phone, 40), website: url(l.brand?.website), timezone: tz(l.brand?.timezone),
+    bg: color(l.brand?.bg, ''), ink: color(l.brand?.ink, ''), accent: color(l.brand?.accent, '') }; // blank colour = inherit
+  const acct = s(l.account, 64); if (/^[\w-]{1,64}$/.test(acct)) o.account = acct; // the Square account this branch/register belongs to
   o.review = { googleUrl: url(l.review?.googleUrl), prompt: s(l.review?.prompt, 100) };
   o.promo = promo(l.promo);
   if (Array.isArray(l.social) && l.social.length) o.social = list(l.social).filter(x => x.url);
@@ -81,18 +83,33 @@ export function sanitizeConfig(c = {}, fallback) {
     locations: {}
   };
   if (!out.sections.length) out.sections = fallback?.sections || ['receipt', 'actions'];
-  for (const [id, a] of Object.entries(c.accounts || {}).slice(0, 20)) if (/^[\w-]{1,64}$/.test(id)) out.accounts[id] = { name: s(a?.name, 60), ignoreOnline: pick(a?.ignoreOnline, ['inherit', 'yes', 'no'], 'inherit'), paused: a?.paused === true };
-  for (const [id, l] of Object.entries(c.locations || {}).slice(0, 50)) if (/^[\w:-]{1,80}$/.test(id)) out.locations[id] = sanitizeLoc(l);
+  // Link names (/r/<name>) must be unique across branches, registers and accounts, and "any" is reserved. The first one keeps it
+  // (that is the one a card already opens today); a later duplicate loses its name and is reachable by its ID instead.
+  const used = new Set(['any']);
+  for (const [id, l] of Object.entries(c.locations || {}).slice(0, 50)) if (/^[\w:-]{1,80}$/.test(id)) {
+    const x = sanitizeLoc(l); if (x.tag && used.has(x.tag)) delete x.tag; else if (x.tag) used.add(x.tag);
+    out.locations[id] = x;
+  }
+  for (const [id, a] of Object.entries(c.accounts || {}).slice(0, 20)) if (/^[\w-]{1,64}$/.test(id)) {
+    const { label, tag, account, ...profile } = sanitizeLoc(a); // an account has the same look-and-wording fields as a branch
+    const t = s(a?.tag, 40), own = /^[\w-]+$/.test(t) && !used.has(t) ? t : '';
+    if (own) used.add(own);
+    out.accounts[id] = { name: s(a?.name, 60), ...(own ? { tag: own } : {}), ignoreOnline: pick(a?.ignoreOnline, ['inherit', 'yes', 'no'], 'inherit'), paused: a?.paused === true, ...profile };
+  }
   return out;
 }
 
 const nonEmpty = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== '' && v != null));
-// Layers: defaults -> location -> register/device. Blank override fields inherit from the layer below.
-// ids are given most-specific first, e.g. effectiveConfig(base, deviceId, locationId).
+// Layers: defaults -> Square account -> location -> register/device. Blank override fields inherit from the layer below.
+// ids are given most-specific first, e.g. effectiveConfig(base, deviceId, locationId, merchantId). An id may be a register,
+// a location or a Square account id; a location that knows its account brings that account's layer in too.
 export function effectiveConfig(base, ...ids) {
+  ids = ids.filter(i => i && (base.locations?.[i] || base.accounts?.[i]));
+  const acct = ids.map(i => base.locations?.[i]?.account).find(a => a && base.accounts?.[a]);
+  if (acct && !ids.includes(acct)) ids.push(acct);
   let out = base;
-  for (const id of ids.filter(i => i && base.locations?.[i]).reverse()) {
-    const l = base.locations[id], next = { ...out };
+  for (const id of [...new Set(ids)].reverse()) {
+    const l = base.locations?.[id] || base.accounts[id], next = { ...out };
     for (const k of ['brand', 'review', 'promo', 'labels']) next[k] = { ...out[k], ...nonEmpty(l[k]) };
     if (l.social?.length) next.social = l.social;
     if (l.customHtml) next.customHtml = l.customHtml;

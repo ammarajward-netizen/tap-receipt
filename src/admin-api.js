@@ -19,6 +19,10 @@ import { dialFor } from './dial.js';
 // Registers learned from Square's own sales history (saved as reg:<deviceId>) plus those seen on stored receipts.
 const mergeRegs = (saved, list) => { const have = new Set(list.map(g => g.deviceId)); return list.concat(saved.filter(g => !have.has(g.deviceId))).sort((a, b) => b.lastAt - a.lastAt); };
 
+// What a full backup carries: settings, sales, customers, loyalty and statistics. NOT included, on purpose: Square sign-ins
+// (acct:, meta:apptoken), the webhook signature key, admin sessions and lockout counters. Those belong to the old account and must be set up again.
+const BACKUP_KEYS = /^(config|meta:currency|(receipt|rt|signup|feedback|lc|ls|reg|wa|latest|ev|stat|once):.+)$/;
+
 export async function admin(req, env, store, u) {
   const p = u.pathname;
   if (!env.ADMIN_TOKEN) return msg('Admin is disabled. Set the ADMIN_TOKEN secret in Cloudflare to enable it.');
@@ -359,6 +363,25 @@ export async function admin(req, env, store, u) {
     await store.put('config', clean);
     await store.arm();
     return json({ config: clean });
+  }
+  // ---- Full backup / restore, for moving to another Cloudflare account. Secrets are never included (see BACKUP_KEYS).
+  if (p === '/admin/api/backup' && req.method === 'GET') {
+    const data = {};
+    for (const [k, v] of await store.list('')) if (BACKUP_KEYS.test(k)) data[k] = v;
+    const body = JSON.stringify({ app: 'tap-receipt', kind: 'full-backup', format: 1, version: VERSION, savedAt: new Date().toISOString(), data });
+    return new Response(body, { headers: { 'Content-Type': 'application/json', 'Content-Disposition': `attachment; filename="tap-receipt-backup-${new Date().toISOString().slice(0, 10)}.json"`, ...SEC } });
+  }
+  if (p === '/admin/api/restore' && req.method === 'POST') {
+    if (req.headers.get('X-Admin') !== '1' || (req.headers.get('Origin') && req.headers.get('Origin') !== u.origin)) return json({ error: 'bad request' }, 400);
+    const b = await req.json().catch(() => null), d = b && b.kind === 'full-backup' && b.data && typeof b.data === 'object' ? b.data : null;
+    if (!d) return json({ error: 'This file is not a full Tap Receipt backup. Use "Download full backup" on the old account.' }, 400);
+    let n = 0, skipped = 0;
+    for (const [k, v] of Object.entries(d)) {
+      if (!BACKUP_KEYS.test(k) || v === undefined) { skipped++; continue; }
+      await store.put(k, k === 'config' ? sanitizeConfig(v, BASE_CONFIG) : v); n++;
+    }
+    await store.arm();
+    return json({ ok: true, restored: n, skipped });
   }
   if (p === '/admin/api/reset' && req.method === 'POST') { await store.del('config'); return json({ config: await getConfig(store) }); }
   if (p === '/admin/api/delete' && req.method === 'POST') {

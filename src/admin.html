@@ -663,7 +663,7 @@ function tokenCard(){
    <details class="help"><summary>How this stays safe</summary><ul class="how"><li>The token is checked with Square first. A wrong one changes nothing.</li><li>It is saved scrambled (encrypted) with a key that only lives in Cloudflare, and this page can never show it again.</li><li>Only someone signed in to this admin can change it. Never send the token to anyone by chat or email.</li></ul></details></div>`}
 function accountsCard(){
   const A=S.accounts||[],O=S.oauth||{},wh=location.origin+'/webhook';
-  const btn=O.ready?`<button class="b p" onclick="connectSquare()">Connect a Square account</button>`:`<button class="b p" disabled title="Do the one-time setup below first">Connect a Square account</button>`;
+  const btn=O.ready?`<button class="b p" onclick="connectSquare()">Connect a Square account</button>`:`<button class="b p" disabled title="Do the one-time setup below first">Connect a Square account</button><p class="small" style="margin:6px 0 0;color:#b45309">This button is off because the <code>SQUARE_APP_ID</code> and <code>SQUARE_APP_SECRET</code> secrets are not set in Cloudflare yet. Add both (steps below), then reload this page.</p>`;
   const setup=`<details class="help" ${O.ready?'':'open'}><summary>${O.ready?'One-time setup (already done)':'One-time setup for the Connect button'}</summary><ol class="how">
     <li>In the <b>Square Developer Dashboard</b>, open your application → <b>OAuth</b>. Under <b>Redirect URL</b> add <code>${E(O.redirectUri||location.origin+'/oauth/square/callback')}</code> and save.</li>
     <li>Copy the <b>Application ID</b> and the <b>Application secret</b> (Credentials, Production).</li>

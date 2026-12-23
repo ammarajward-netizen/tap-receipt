@@ -1,0 +1,23 @@
+// v1.42.0: account-based admin: Sales page and admin state can be limited to one account; loyalty members and receipts say which account they belong to.
+import nodeCrypto from 'node:crypto';
+import { env, call, store } from './harness.mjs';
+let pass=0,fail=0; const ok=(n,c)=>{ if(c){pass++;console.log('PASS',n)}else{fail++;console.log('FAIL',n)} };
+const A={Authorization:'Bearer adm-secret','X-Admin':'1'};
+const hook=(id,loc,dev,mid,amt=500)=>{const b=JSON.stringify({merchant_id:mid,type:'payment.updated',data:{object:{payment:{id,status:'COMPLETED',receipt_url:'https://sq/r',location_id:loc,device_details:{device_id:dev},total_money:{amount:amt,currency:'USD'},amount_money:{amount:amt,currency:'USD'},created_at:new Date().toISOString()}}}});
+  return call('/webhook',{method:'POST',body:b,headers:{'x-square-hmacsha256-signature':nodeCrypto.createHmac('sha256','k').update(env.SQUARE_NOTIFICATION_URL+b).digest('base64')}})};
+await store.put('cache:branches',{at:Date.now(),v:2,m:{MA:{businessName:'A'},MB:{businessName:'B'}},names:{},acct:{LA:'MA',LB:'MB'},locs:[]});
+await store.put('config',{accounts:{MA:{name:'Shop A'},MB:{name:'Shop B'}},locations:{LA:{account:'MA'},LB:{account:'MB'}}});
+await hook('Q1','LA','DA','MA',111); await hook('Q2','LB','DB','MB',222); await hook('Q3','LB','DB','MB',333);
+await store.put('lc:MA:c1',{mid:'MA',cid:'c1',name:'Ann',stamps:1,earned:1,redeemed:0,since:Date.now(),last:Date.now(),log:[]});
+await store.put('lc:MB:c2',{mid:'MB',cid:'c2',name:'Bob',stamps:2,earned:2,redeemed:0,since:Date.now(),last:Date.now(),log:[]});
+const st=await (await call('/admin/api/state',{headers:A})).json();
+ok('state receipts say which account they belong to',st.receipts.filter(r=>r.id==='Q1')[0]?.merchantId==='MA'&&st.receipts.filter(r=>r.id==='Q2')[0]?.merchantId==='MB');
+ok('state loyalty members say which account they belong to',st.loyalty.find(x=>x.name==='Ann')?.mid==='MA'&&st.loyalty.find(x=>x.name==='Bob')?.mid==='MB');
+const all=await (await call('/admin/api/sales',{headers:A})).json();
+ok('Sales page lists every account without a filter',all.sales.length===3);
+const a=await (await call('/admin/api/sales?account=MA',{headers:A})).json(), b=await (await call('/admin/api/sales?account=MB',{headers:A})).json();
+ok('Sales page can be limited to one account',a.sales.length===1&&a.sales[0].id==='Q1'&&b.sales.length===2&&b.sales.every(x=>x.id!=='Q1'));
+ok('an unknown account shows nothing',(await (await call('/admin/api/sales?account=ZZ',{headers:A})).json()).sales.length===0);
+const key=st.salesLink.slice(3), pv=await (await call('/s/'+key+'/list?account=MB')).json();
+ok('the private Sales link can be limited too',pv.sales.length===2);
+console.log(`${pass} passed, ${fail} failed`); if(fail) process.exit(1);

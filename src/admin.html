@@ -126,7 +126,7 @@ body{background:var(--page);font-size:13.5px;line-height:1.5}
 h2{font-size:15px;font-weight:600}h3{font-size:14px;font-weight:600;margin:16px 0 6px}.small{font-size:13px}label{font-size:13px;font-weight:400}
 .brand b{font-size:15px;font-weight:600;letter-spacing:0}
 main{gap:16px}main::before{grid-column:1/-1;font-size:24px;font-weight:600;line-height:1.2;margin:6px 2px 2px}
-body[data-tab=home] main::before{content:"Home"}body[data-tab=design] main::before{content:"Design"}body[data-tab=locations] main::before{content:"Locations"}body[data-tab=cards] main::before{content:"NFC & QR"}body[data-tab=customers] main::before{content:"Customers"}body[data-tab=settings] main::before{content:"Settings"}body[data-tab=testsale] main::before{content:"Test sale"}.tsl{max-height:430px;overflow:auto;margin-top:10px}.tsi{display:flex;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;margin:0 0 6px;text-align:left}.tsi:hover{background:var(--soft,rgba(128,128,128,.1))}.tsc{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.tsc .n{flex:1;min-width:0}.tsc .n small{display:block;color:var(--mute)}.tsq{display:flex;align-items:center;gap:6px}.tsq button{width:28px;height:28px;border-radius:50%;padding:0}.tst{display:flex;justify-content:space-between;font-weight:700;font-size:1.15rem;padding:12px 0}.tsg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+body[data-tab=home] main::before{content:"Home"}body[data-tab=design] main::before{content:"Design"}body[data-tab=locations] main::before{content:"Locations"}body[data-tab=cards] main::before{content:"NFC & QR"}body[data-tab=customers] main::before{content:"Customers"}body[data-tab=settings] main::before{content:"Settings"}body[data-tab=testsale] main::before{content:"Test sale"}body[data-multi=y][data-tab=home] main::before{content:"Square accounts"}body[data-multi=y][data-tab=design] main::before{content:"Brand theme"}body[data-tab=a_overview] main::before{content:"Overview"}body[data-tab=a_branches] main::before{content:"Branches & registers"}body[data-tab=a_look] main::before{content:"Look & details"}body[data-tab=a_cards] main::before{content:"NFC & QR"}body[data-tab=a_customers] main::before{content:"Customers"}body[data-tab=a_stats] main::before{content:"Results"}body[data-tab=a_settings] main::before{content:"Account settings"}.tsl{max-height:430px;overflow:auto;margin-top:10px}.tsi{display:flex;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;margin:0 0 6px;text-align:left}.tsi:hover{background:var(--soft,rgba(128,128,128,.1))}.tsc{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.tsc .n{flex:1;min-width:0}.tsc .n small{display:block;color:var(--mute)}.tsq{display:flex;align-items:center;gap:6px}.tsq button{width:28px;height:28px;border-radius:50%;padding:0}.tst{display:flex;justify-content:space-between;font-weight:700;font-size:1.15rem;padding:12px 0}.tsg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .card,.acc,.banner{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:none}.card,.banner{padding:20px}
 .tile{border:0;background:none;padding:4px 0}.tile small{font-size:12px}.tile b{font-size:20px;font-weight:600}
 .chk{border-color:transparent}.regc,.qrs figure{border-color:var(--line)}
@@ -161,6 +161,19 @@ main a:not(.b):not(.btn){color:var(--ink);font-weight:500;text-decoration:underl
   main{padding-top:24px}.pvd{top:16px!important}.pvf{height:calc(100vh - 140px)!important}
 }
 .qrs figcaption .row{flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}.qrs figcaption .row .b{min-height:32px;padding:0 12px;font-size:13px}
+
+.astrip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin:0 0 14px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--bar);grid-column:1/-1}
+.av{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--card);display:inline-grid;place-items:center;font-weight:600;flex:none}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.acct{display:flex;flex-direction:column;gap:12px;text-align:left;padding:16px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--card);color:inherit;font:inherit;cursor:pointer}
+.acct:hover{border-color:var(--ink)}.acct .ah{display:flex;gap:10px;align-items:center}.acct .an{display:flex;gap:22px}.acct .an b{display:block;font-size:1.1rem}.acct .an small{color:var(--mute)}
+.acct.add{border-style:dashed;align-items:center;justify-content:center;text-align:center;color:var(--mute);min-height:130px}
+.sset{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;align-items:start}
+.snv{display:flex;flex-direction:column;gap:2px;position:sticky;top:16px}
+.snv button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:10px;font:inherit;font-weight:500;color:var(--ink);cursor:pointer}
+.snv button[aria-current=true]{background:var(--bar)}.snv button:hover{background:var(--bar)}
+.spane{display:grid;gap:16px;min-width:0}.spane>.card{margin:0}
+@media(max-width:820px){.sset{grid-template-columns:1fr}.snv{flex-direction:row;overflow-x:auto;position:static}.snv button{white-space:nowrap}}
 </style></head>
 <body>
 <header class="top"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1b2232"/><rect x="7" y="8" width="13" height="16" rx="3" fill="#2f6fdb"/><rect x="12" y="11" width="13" height="16" rx="3" fill="#6ea2f5"/></svg><b>Receipts</b><span id="ver" class="muted small"></span></div><nav id="nav"></nav><span class="sp"></span><span id="tpill"></span><button class="b g" onclick="logout()">Sign out</button></header>
@@ -171,15 +184,16 @@ main a:not(.b):not(.btn){color:var(--ink);font-weight:500;text-decoration:underl
 <script>
 const ALL=['receipt','actions','send','loyalty','review','promo','social','signup','custom'];
 const NAMES={receipt:'Receipt details',actions:'Save to photos / PDF buttons',send:'Send to accounting apps',loyalty:'Loyalty card',review:'Reviews',promo:'Promo block',social:'Social links',signup:'Email signup',custom:'Custom HTML'};
-let OPEN={},wiz=0,cust='signups',showAll=false,first=true,statN=7,S,tab='home',dirty=false,SQ=null,SQM=null,sqErr='',sqNote='',DG=null,dgBusy=false,testMsg='';
+let ACCT='',sset='square',OPEN={},wiz=0,cust='signups',showAll=false,first=true,statN=7,S,tab='home',dirty=false,SQ=null,SQM=null,sqErr='',sqNote='',DG=null,dgBusy=false,testMsg='';
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function api(p,method='GET',body){
   const r=await fetch(p,{method,headers:{'Content-Type':'application/json','X-Admin':'1'},body:body?JSON.stringify(body):undefined});
   if(r.status===401){location.reload();throw 0}
   if(!r.ok)throw new Error(await r.text());return r.json()}
 async function load(){S=await api('/admin/api/state');const v=document.getElementById('ver');if(v){v.textContent='v'+S.version;v.title='Built '+S.buildDate}
-  if(first){first=false;if(!S.customised&&!S.config.setupDone)tab='setup';if(location.hash==='#accounts'){tab='locations';history.replaceState(null,'',location.pathname);setTimeout(()=>flash('Square accounts updated'),300)}}
-  {const h=location.hash.slice(1);if(!window.__h){window.__h=1;if(h!=='accounts'&&TABS.some(x=>x[0]===h)&&tab!=='setup'){tab=h;history.replaceState(null,'',location.pathname)}}}
+  if(first){first=false;if(!S.customised&&!S.config.setupDone)tab='setup';if(!ACCT){try{ACCT=sessionStorage.getItem('ra_acct')||''}catch(e){}}
+  if(location.hash==='#accounts'){tab=multiAcct()?'home':'locations';history.replaceState(null,'',location.pathname);setTimeout(()=>flash('Square accounts updated'),300)}}
+  {const h=location.hash.slice(1);if(!window.__h){window.__h=1;if(h!=='accounts'&&tabsNow().some(x=>x[0]===h)&&tab!=='setup'){tab=h;history.replaceState(null,'',location.pathname)}}}
   draw();if(tab==='setup')wizEnter()}
 async function logout(){await api('/admin/logout','POST');location.reload()}
 const g=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],S.config);
@@ -300,7 +314,7 @@ async function purgeOld(){
   if(!confirm('Remove every stored sale that has no register attached? This clears older web orders. Counter sales that came from a register are kept.'))return;
   const r=await api('/admin/api/purge-noregister','POST',{});testMsg='Removed '+r.removed+' stored sale(s).';await load()}
 function registersCard(){
-  const L=S.config.locations||{},o=location.origin,R=(S.registers||[]).slice().sort((x,y)=>branchOf(x.locationId).localeCompare(branchOf(y.locationId))||y.lastAt-x.lastAt);
+  const L=S.config.locations||{},o=location.origin,R=(S.registers||[]).filter(r=>!inAcct()||acctOfReg(r.deviceId)===ACCT).sort((x,y)=>branchOf(x.locationId).localeCompare(branchOf(y.locationId))||y.lastAt-x.lastAt);
   const multi=new Set(R.map(r=>r.locationId)).size>1,qs=qrQs();
   const cardsH=R.map(r=>{
     const m=L[r.deviceId],nm=r.name||('Register …'+r.deviceId.slice(-5)),url=o+'/r/'+(m?(m.tag||r.deviceId):''),
@@ -380,17 +394,21 @@ function attention(){
   const a=S.alert||{},L=S.config.locations||{},it=[];
   const noReg=S.receipts.filter(r=>!r.test&&!r.deviceId).length,unnamed=(S.registers||[]).filter(r=>!L[r.deviceId]).length;
   if(a.rejected)it.push({lvl:'bad',t:'Square notifications are being rejected',d:'The last one was '+ago(a.rejected.at)+'. Receipts will not appear until the webhook signature key and address match Square.',b:'Check connection',f:'openConn()'});
-  if(a.tokenFail)it.push({lvl:'bad',t:'Square token stopped working',d:'Square refused it '+ago(a.tokenFail.at)+', so new receipts have no item list. '+(a.notify?'A phone alert was sent. ':'')+'Paste a new token in the Locations tab (Square token card).',b:'Open Locations',f:"setTab('locations')"});
-  (S.accounts||[]).filter(x=>x.error).forEach(x=>it.push({lvl:'bad',t:acctName(x.id)+' needs attention',d:x.error+(x.source==='oauth'?' Reconnect it so its sales keep arriving.':''),b:'Open accounts',f:"setTab('locations')"}));
+  if(a.tokenFail)it.push({lvl:'bad',t:'Square token stopped working',d:'Square refused it '+ago(a.tokenFail.at)+', so new receipts have no item list. '+(a.notify?'A phone alert was sent. ':'')+'Paste a new token in Settings → Square connection.',b:'Open Settings',f:"openSettings('square')"});
+  (S.accounts||[]).filter(x=>x.error&&(!inAcct()||x.id===ACCT)).forEach(x=>it.push({lvl:'bad',t:acctName(x.id)+' needs attention',d:x.error+(x.source==='oauth'?' Reconnect it so its sales keep arriving.':''),b:'Open account',f:"openAcct('"+x.id+"','a_settings')"}));
   if(a.stale)it.push({lvl:'warn',t:`No sale for over ${a.hours} hour${a.hours===1?'':'s'}`,d:'The last one arrived '+ago(a.lastSaleAt)+'. '+(a.notify?'A phone alert has been sent.':'You can turn on phone alerts in Settings.'),b:'Check connection',f:'openConn()'});
   if(noReg)it.push({lvl:'warn',t:`${noReg} stored sale${noReg===1?' has':'s have'} no register`,d:'Probably older web orders. They will never get a tap link.',b:'Remove them',f:'purgeOld()'});
-  if(unnamed&&!S.config.testMode)it.push({lvl:'warn',t:`${unnamed} register${unnamed===1?' is':'s are'} not named yet`,d:'Name each one so every counter gets its own card link.',b:'Name registers',f:"setTab('locations')"});
+  if(unnamed&&!S.config.testMode)it.push({lvl:'warn',t:`${unnamed} register${unnamed===1?' is':'s are'} not named yet`,d:'Name each one so every counter gets its own card link.',b:'Name registers',f:"goLoc()"});
   const lvl=it.some(x=>x.lvl==='bad')?'bad':it.length?'warn':'';
   if(!it.length)return ''; // nothing to fix: show nothing (the Mode card below already says Live and when the last sale was)
   return `<div class="card attn ${lvl}"><div class="ttl"><span class="ic">${lvl==='bad'?CRS:EXC}</span>${it.length===1?'1 thing needs attention':it.length+' things need attention'}</div>`+it.map(x=>`<div class="it"><div><b>${E(x.t)}</b><p class="muted small">${E(x.d)}</p></div><button class="b p" onclick="${x.f}">${E(x.b)}</button></div>`).join('')+'</div>'}
 const regName=id=>{const l=(S.config.locations||{})[id],r=(S.registers||[]).find(x=>x.deviceId===id);return E((l&&l.label)||(r&&r.name)||(id==='unknown'?'Unknown':'…'+String(id).slice(-5)))};
+function scopedStats(){
+  const st=S.stats||{};if(!inAcct())return st;const out={};
+  for(const [d,v] of Object.entries(st)){const r={},c={};for(const [rg,m] of Object.entries(v.r||{}))if(acctOfReg(rg)===ACCT){r[rg]=m;for(const [k,n] of Object.entries(m))c[k]=(c[k]||0)+n}out[d]={c,r}}
+  return out}
 function statsCard(){
-  const st0=S.stats||{},ks=Object.keys(st0).sort(),td=new Date().toLocaleDateString('en-CA'),endK=ks.length&&ks[ks.length-1]>td?ks[ks.length-1]:td,days=[];for(let n=statN-1;n>=0;n--){const k=new Date(new Date(endK+'T12:00:00Z').getTime()-n*864e5).toISOString().slice(0,10);days.push([k,st0[k]||{c:{},r:{}}])}
+  const st0=scopedStats(),ks=Object.keys(st0).sort(),td=new Date().toLocaleDateString('en-CA'),endK=ks.length&&ks[ks.length-1]>td?ks[ks.length-1]:td,days=[];for(let n=statN-1;n>=0;n--){const k=new Date(new Date(endK+'T12:00:00Z').getTime()-n*864e5).toISOString().slice(0,10);days.push([k,st0[k]||{c:{},r:{}}])}
   const tot={},reg={};
   days.forEach(([,v])=>{for(const [k,n] of Object.entries(v.c||{}))tot[k]=(tot[k]||0)+n;for(const [r,m] of Object.entries(v.r||{}))for(const [k,n] of Object.entries(m))(reg[r]=reg[r]||{})[k]=(reg[r][k]||0)+n});
   const T=(k,l)=>`<div class="tile"><small>${l}</small><b>${tot[k]||0}</b></div>`,mx=Math.max(1,...days.map(([,v])=>Math.max((v.c||{}).taps||0,(v.c||{}).views||0)));
@@ -416,8 +434,8 @@ function qrGroups(items,A,many,link,o){
 function cards(){
   const qs=qrQs();
   const o=location.origin,L=S.config.locations||{},R=S.registers||[],Q=S.config.qr||{};
-  const items=Object.entries(L).map(([id,l])=>{const r=R.find(x=>x.deviceId===id);return {name:l.label||id,sub:r?'Branch: '+branchOf(r.locationId):'',tag:l.tag||id,acct:l.account||acctOf(id)||(r&&acctOf(r.locationId))||''}});
-  const A=S.accounts||[],many=A.length>1;
+  const items=Object.entries(L).map(([id,l])=>{const r=R.find(x=>x.deviceId===id);return {name:l.label||id,sub:r?'Branch: '+branchOf(r.locationId):'',tag:l.tag||id,acct:l.account||acctOf(id)||(r&&acctOf(r.locationId))||''}}).filter(i=>!inAcct()||i.acct===ACCT);
+  const A0=S.accounts||[],A=inAcct()?A0.filter(a=>a.id===ACCT):A0,many=A0.length>1;
   const link=(t,x)=>'/admin/qr?u='+encodeURIComponent(o+'/r/'+t)+qs+(x||'');
   const opt=(k,v,t)=>`<option value="${v}" ${(Q[k]||'')===v?'selected':''}>${t}</option>`;
   const style=`<div class="g3"><label>Style<select onchange="setQ('style',this.value)">${opt('style','dots','Round dots (modern)')}${opt('style','square','Classic squares')}</select></label>
@@ -446,25 +464,45 @@ function secList(arr,mv,tg){
 function moveSecL(id,i,d){const a=S.config.locations[id].sections,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];dirty=true;redraw()}
 function toggleSecL(id,n){const a=S.config.locations[id].sections,i=a.indexOf(n);i<0?a.push(n):a.splice(i,1);if(!a.length)a.push('receipt');dirty=true;redraw()}
 function ownSecs(id,on){const l=S.config.locations[id];if(on)l.sections=S.config.sections.slice();else delete l.sections;dirty=true;redraw()}
-function setTab(t){tab=t;draw();scrollTo(0,0);if(t==='setup')wizEnter()}
+// ---- Account scope. With several Square accounts the admin opens on a list; choosing one opens that account's own area. One account: nothing changes. ----
+const inAcct=()=>multiAcct()&&!!ACCT&&(S.accounts||[]).some(a=>a.id===ACCT);
+const mine=x=>!inAcct()||x.merchantId===ACCT;
+const acctOfReg=id=>acctOf(id)||acctOf(((S.registers||[]).find(x=>x.deviceId===id)||{}).locationId);
+const TABS_ALL=[['home','Accounts'],['design','Brand theme'],['testsale','Test sale'],['settings','Settings']];
+const TABS_ACCT=[['a_overview','Overview'],['a_branches','Branches'],['a_look','Look'],['a_cards','NFC & QR'],['a_customers','Customers'],['a_stats','Results'],['a_settings','Account settings']];
+const tabsNow=()=>!multiAcct()?TABS:inAcct()?[['__all','All accounts'],...TABS_ACCT,['design','Brand theme'],['settings','Settings']]:TABS_ALL;
+const A2S={home:'a_overview',locations:'a_branches',cards:'a_cards',customers:'a_customers'};
+function fixTab(){
+  if(tab==='setup')return;
+  if(!multiAcct()){ACCT='';if(tab.startsWith('a_'))tab='home';return}
+  if(!inAcct()){ACCT='';if(tab.startsWith('a_')||['locations','cards','customers'].includes(tab))tab='home';return}
+  if(A2S[tab])tab=A2S[tab]}
+function pickAcct(id){ACCT=id||'';try{sessionStorage.setItem('ra_acct',ACCT)}catch(e){}}
+function openAcct(id,t){pickAcct(id);tab=id?(t||'a_overview'):'home';draw();scrollTo(0,0)}
+function openSettings(k){sset=k||'square';setTab('settings')}
+function goLoc(){if(multiAcct()&&!inAcct()&&(S.accounts||[])[0])return openAcct(S.accounts[0].id,'a_branches');setTab('locations')}
+const acctStrip=()=>{const a=(S.accounts||[]).find(x=>x.id===ACCT)||{};return `<div class="astrip"><span class="av">${E(acctName(ACCT).slice(0,1).toUpperCase())}</span><div><b>${E(acctName(ACCT))}</b> <span class="pill">Account</span><div class="muted small">${E(a.businessName||'')}${a.businessName?' · ':''}${(a.locations||[]).length} branch${(a.locations||[]).length===1?'':'es'} · everything on these pages is only for this account</div></div><span style="flex:1"></span><button class="b" onclick="openAcct('')">Switch account</button></div>`};
+function setTab(t){if(t==='__all'){pickAcct('');t='home'}tab=t;draw();scrollTo(0,0);if(t==='setup')wizEnter()}
 const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',design:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.6 0-1.3-1.2-1.5-1.2-2.6 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.9 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',locations:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',cards:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v1M17 20h4v1"/>',customers:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .6 3.2 2.2 3.5 5.2"/>',settings:'<path d="M10.2 4.8 L10.5 2.5 L13.5 2.5 L13.8 4.8 L15.8 5.7 L17.6 4.2 L19.8 6.4 L18.3 8.2 L19.2 10.2 L21.5 10.5 L21.5 13.5 L19.2 13.8 L18.3 15.8 L19.8 17.6 L17.6 19.8 L15.8 18.3 L13.8 19.2 L13.5 21.5 L10.5 21.5 L10.2 19.2 L8.2 18.3 L6.4 19.8 L4.2 17.6 L5.7 15.8 L4.8 13.8 L2.5 13.5 L2.5 10.5 L4.8 10.2 L5.7 8.2 L4.2 6.4 L6.4 4.2 L8.2 5.7Z"/><circle cx="12" cy="12" r="3"/>'};
 const SALES_IC='<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>';
 const svg=(k,x)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${x||''}>${k}</svg>`;
 const CHK=svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',' stroke-width="3"'),CRS=svg('<path d="M6 6l12 12M18 6L6 18"/>',' stroke-width="3"'),EXC=svg('<path d="M12 6v8M12 18v.5"/>',' stroke-width="3"');
 const TABS=[['home','Home'],['design','Design'],['locations','Locations'],['cards','NFC & QR'],['customers','Customers'],['testsale','Test sale'],['settings','Settings']];
+IC.__all=IC.home;IC.a_overview=IC.home;IC.a_branches=IC.locations;IC.a_look=IC.design;IC.a_cards=IC.cards;IC.a_customers=IC.customers;IC.a_stats='<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';IC.a_settings=IC.settings;
 IC.testsale='<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2.5l2.2 11h10.6l2-8H6.5"/>';
 function moveHl(){const nv=document.getElementById('nav'),hl=nv.querySelector('.hl'),b=nv.querySelector('[aria-selected=true]');if(!hl)return;if(!b){hl.style.opacity=0;return}hl.style.opacity=1;hl.style.width=b.offsetWidth+'px';hl.style.transform='translateX('+b.offsetLeft+'px)'}
 addEventListener('resize',moveHl);
 function draw(){
   const nv=document.getElementById('nav');nv.className=tab==='setup'?'plain':'';
-  nv.innerHTML=tab==='setup'?'<span>First-time setup</span>':'<i class="hl"></i>'+TABS.map(([k,l])=>`<button role="tab" aria-selected="${tab===k}" aria-label="${l}" title="${l}" onclick="setTab('${k}')">${svg(IC[k])}<span>${l}</span></button>`).join('')+`<button class="sl" aria-label="Sales" title="Sales" onclick="location.href='/sales'">${svg(SALES_IC)}<span>Sales</span></button>`;
+  fixTab();const TB=tabsNow();
+  nv.innerHTML=tab==='setup'?'<span>First-time setup</span>':'<i class="hl"></i>'+TB.map(([k,l])=>`<button role="tab" aria-selected="${tab===k}" aria-label="${l}" title="${l}" onclick="setTab('${k}')">${svg(IC[k])}<span>${l}</span></button>`).join('')+`<button class="sl" aria-label="Sales" title="Sales" onclick="location.href='/sales${'${inAcct()?`?account=${encodeURIComponent(ACCT)}`:``}'}'">${svg(SALES_IC)}<span>Sales</span></button>`;
   moveHl();
   document.getElementById('tpill').innerHTML=S.config.testMode?'<span class="pill warn">Test mode</span>':'';
   document.getElementById('tbar').innerHTML=S.config.testMode&&tab!=='setup'?`<div class="tbar"><span>Test mode is on. Receipts show a TEST banner and a tap opens the latest sale.</span><button class="b" onclick="toggleTest(false)">Turn off</button></div>`:'';
-  document.body.dataset.tab=tab;
+  document.body.dataset.tab=tab;document.body.dataset.multi=multiAcct()?'y':'';
   document.getElementById('save').hidden=!dirty;
-  document.getElementById('main').innerHTML=({setup:wizard,home,design,locations,cards,customers,testsale,settings})[tab]();
-  document.getElementById('main').className=tab==='design'?'wide':tab==='setup'?'narrow':tab==='settings'?'cols mason':'cols';
+  document.getElementById('main').innerHTML=(inAcct()&&tab.startsWith('a_')?acctStrip():'')+({setup:wizard,home,design,locations,cards,customers,testsale,settings,a_overview,a_branches:locations,a_look,a_cards:cards,a_customers:customers,a_stats,a_settings})[tab]();
+  document.getElementById('main').className=tab==='design'?'wide':tab==='setup'?'narrow':tab==='settings'?'wide':'cols';
   if(tab==='design'){renderPreview();fitPv()}
   if(tab==='testsale')tsEnter();
 }
@@ -499,7 +537,56 @@ function nextStep(){
   else if(!S.receipts.length||!S.receipts.some(r=>!r.test)){t='Try a receipt';d='Turn on Test mode, create a test sale and open the receipt on your phone.';b='Open Test sale';f="setTab('testsale')"}
   else{t='Write your NFC cards';d='Everything works. Copy the link for each register, write it to an NFC card, then press Go live.';b='Open NFC & QR';f="setTab('cards')"}
   return `<div class="card attn"><div class="ttl">Next step</div><div class="it"><div><b>${E(t)}</b><p class="muted small">${E(d)}</p></div><button class="b p" onclick="${f}">${E(b)}</button></div></div>`}
-function home(){
+function home(){return multiAcct()?accountsHome():homeOne()}
+function accountsHome(){
+  if(!S.config.setupDone&&!DG&&!dgBusy&&!window.__dgAuto){window.__dgAuto=1;setTimeout(runCheck,0)}
+  const st=setupSteps(),dn=st.filter(x=>x.done).length,O=S.oauth||{},T=S.config.testMode,A=S.alert||{};
+  const hero=S.config.setupDone?'':`<div class="card hero"><div><h2>Finish setting up</h2><p class="muted">${dn} of ${st.length} steps done.</p><div class="prog"><i style="width:${Math.round(dn/st.length*100)}%"></i></div></div><div class="row"><button class="b g" onclick="finishSetup()">Hide</button><button class="b p" onclick="wizInit=false;setTab('setup')">${dn?'Continue setup':'Start setup'}</button></div></div>`;
+  const tiles=(S.accounts||[]).map(a=>{const R=(S.config.accounts||{})[a.id]||{},st=a.error?['bad','Needs attention']:R.paused?['warn','Paused']:['ok','Connected'];
+    return `<button class="acct" onclick="openAcct('${E(a.id)}')"><div class="ah"><span class="av">${E(acctName(a.id).slice(0,1).toUpperCase())}</span><div><b>${E(acctName(a.id))}</b><div class="muted small">${E(a.businessName||'')}${a.businessName?' · ':''}${a.locations.length} branch${a.locations.length===1?'':'es'}</div></div><span style="flex:1"></span><span class="chip ${st[0]==='ok'?'ok':''}">${st[1]}</span></div><div class="an"><div><b>${a.sales}</b><small>sales stored</small></div><div><b>${a.lastSaleAt?E(ago(a.lastSaleAt)):'none'}</b><small>last sale</small></div></div><span class="small" style="font-weight:600">Open ${E(acctName(a.id))} →</span></button>`}).join('');
+  const add=`<button class="acct add" onclick="${O.ready?'connectSquare()':"openSettings('square')"}"><b>+ Connect a Square account</b><span class="muted small">${O.ready?'Sign in to the account you want to add':'Do the one-time setup first (Settings → Square connection)'}</span></button>`;
+  return hero+nextStep()+attention()+`<div class="card"><div class="head"><div><h2>Square accounts</h2><p class="muted small">Pick an account to open its own area: sales, branches, look, cards, customers and results.</p></div></div><div class="agrid">${tiles}${add}</div></div>
+   <div class="card"><div class="status"><div><div class="lbl">Mode</div><div class="val"><span class="dotc ${T?'warn':'ok'}"></span>${T?'Test mode':'Live'}</div><p class="muted small">${T?'Practising with sample sales.':'Customers get their real receipt.'}</p></div>
+    <div><div class="lbl">Square</div><div class="val">${A.lastSaleAt?'Last sale '+E(ago(A.lastSaleAt)):'No sales yet'}</div><p class="small"><a href="#" onclick="openConn();return false">Check connection</a></p></div>
+    <div class="act"><label class="swl nb"><span>Test mode</span><span class="sw"><input type="checkbox" ${T?'checked':''} onchange="toggleTest(this.checked)"><i></i></span></label></div></div>${T?testPanel():''}</div>`
+   +acc('conn','Connection details','Check that Square, the webhook and your secrets are set up correctly',`<div class="row" style="margin-bottom:6px"><button class="b" onclick="runCheck()">Check my setup</button></div>${checklist()}`,false)}
+function a_overview(){
+  const a=(S.accounts||[]).find(x=>x.id===ACCT)||{locations:[]},R=S.receipts.filter(r=>r.merchantId===ACCT),shown=R.slice(0,8);
+  const err=a.error?`<div class="card attn bad"><div class="ttl"><span class="ic">${CRS}</span>${E(acctName(ACCT))} needs attention</div><div class="it"><div><p class="muted small">${E(a.error)}</p></div><button class="b p" onclick="openAcct('${E(ACCT)}','a_settings')">Open account settings</button></div></div>`:'';
+  const tl=(k,v)=>`<div class="tile"><small>${k}</small><b>${v}</b></div>`;
+  return err+`<div class="tiles">${tl('Sales stored',a.sales||0)}${tl('Last sale',a.lastSaleAt?E(ago(a.lastSaleAt)):'none yet')}${tl('Last Square notification',a.lastWebhookAt?E(ago(a.lastWebhookAt)):'none yet')}${tl('Branches',(a.locations||[]).length)}</div>
+   <div class="card"><div class="head"><div><h2>Recent sales</h2><p class="muted small">Only this account. <a href="/sales?account=${encodeURIComponent(ACCT)}">Open the full Sales page</a></p></div></div>
+   ${shown.length?`<table><tr><th>When</th><th>Where</th><th>Receipt</th><th class="r">Total</th><th></th></tr>`+shown.map(r=>`<tr><td>${when(r.at)}</td><td>${locName(r.locationId)}${r.device?' · '+E(r.device):''}</td><td>${saleChip(r)}</td><td class="r num">${E(r.total)}</td><td><a href="/receipt/${E(r.id)}" target="_blank">View</a></td></tr>`).join('')+`</table>`:'<p class="muted" style="margin:0">No sales from this account yet.</p>'}</div>`}
+function a_stats(){return statsCard()}
+const LOOK_PARTS=[['colours','Colours'],['logo','Logo'],['promo','Promo block'],['social','Social links']];
+let lookPick={colours:true,logo:true,promo:true,social:true};
+function lookState(id){const b=((S.config.accounts||{})[id]||{}).brand||{};return (b.bg||b.ink||b.accent||b.logoUrl)?'own':'brand'}
+function copyLook(from,to,partsArg){
+  const parts=partsArg||lookPick;S.config.accounts=S.config.accounts||{};const d=S.config.accounts[to]=S.config.accounts[to]||{};
+  const src=from?((S.config.accounts||{})[from]||{}):S.config,sb=src.brand||{};d.brand=d.brand||{};
+  if(parts.colours){d.brand.bg=sb.bg||'';d.brand.ink=sb.ink||'';d.brand.accent=sb.accent||''}
+  if(parts.logo)d.brand.logoUrl=sb.logoUrl||'';
+  if(parts.promo)d.promo=JSON.parse(JSON.stringify(src.promo||{}));
+  if(parts.social)d.social=JSON.parse(JSON.stringify(src.social||[]));
+  mark();redraw();flash('Look copied to '+acctName(to)+'. Press Save changes to keep it')}
+function followBrand(id){S.config.accounts=S.config.accounts||{};const d=S.config.accounts[id]=S.config.accounts[id]||{};d.brand=d.brand||{};d.brand.bg=d.brand.ink=d.brand.accent=d.brand.logoUrl='';mark();redraw();flash(acctName(id)+' now follows the brand theme. Press Save changes to keep it')}
+function lookPicks(){return `<div class="row wrap" style="gap:16px;margin:6px 0">${LOOK_PARTS.map(([k,l])=>`<label class="row" style="color:var(--ink);margin:0"><input type="checkbox" ${lookPick[k]?'checked':''} onchange="lookPick['${k}']=this.checked"> ${l}</label>`).join('')}</div><p class="muted small" style="margin:0">Business name, address, phone, website and Google review link are never copied: each account has its own.</p>`}
+function a_look(){
+  const o=(S.accounts||[]).filter(x=>x.id!==ACCT),st=lookState(ACCT);
+  return `<div class="card"><div class="head"><div><h2>Look source</h2><p class="muted small">${st==='brand'?'This account follows the brand theme.':'This account has its own look.'}</p></div><span class="pill ${st==='brand'?'ok':''}">${st==='brand'?'Brand theme':'Own look'}</span></div>
+   <p class="muted small" style="margin:0 0 6px">What to copy</p>${lookPicks()}
+   <div class="row wrap" style="margin-top:10px"><button class="b" onclick="followBrand('${E(ACCT)}')">Follow the brand theme</button><button class="b" onclick="setTab('design')">Edit brand theme</button>
+   ${o.length?`<select id="cpFrom" style="width:auto">${o.map(x=>`<option value="${E(x.id)}">${E(acctName(x.id))}</option>`).join('')}</select><button class="b" onclick="copyLook(document.getElementById('cpFrom').value,'${E(ACCT)}')">Copy look from this account</button>`:''}</div></div>
+   <div class="card"><div class="head"><div><h2>Look &amp; details</h2><p class="muted small">Every branch of this account uses these, unless the branch has its own. Blank = the brand theme.</p></div></div>${acctLookHtml('accounts.'+ACCT)}</div>`}
+function a_settings(){const a=(S.accounts||[]).find(x=>x.id===ACCT);return a?acctCard(a,'settings'):''}
+function brandCopyCard(){
+  if(!multiAcct())return '';
+  return `<div class="card"><div class="head"><div><h2>Use this brand theme on your accounts</h2><p class="muted small">Build the look below once, then let each account follow it or copy it. Receipts keep each shop's own branding.</p></div></div>
+   <p class="muted small" style="margin:0 0 6px">What to copy</p>${lookPicks()}
+   <table><tr><th>Account</th><th>Look</th><th></th></tr>${(S.accounts||[]).map(a=>{const st=lookState(a.id);return `<tr><td><b>${E(acctName(a.id))}</b></td><td><span class="pill ${st==='brand'?'ok':''}">${st==='brand'?'Follows brand theme':'Own look'}</span></td><td class="r"><button class="b" onclick="followBrand('${E(a.id)}')">Follow</button> <button class="b" onclick="copyLook('','${E(a.id)}')">Copy as own</button></td></tr>`}).join('')}</table>
+   <p class="muted small" style="margin:8px 0 0">Follow = the account uses whatever the brand theme is, now and later. Copy as own = a one-time copy the account can then change.</p></div>`}
+
+function homeOne(){
   if(!S.config.setupDone&&!DG&&!dgBusy&&!window.__dgAuto){window.__dgAuto=1;setTimeout(runCheck,0)}
   const T=S.config.testMode,st=setupSteps(),dn=st.filter(x=>x.done).length,A=S.alert||{};
   const hero=S.config.setupDone?'':`<div class="card hero"><div><h2>Finish setting up</h2><p class="muted">${dn} of ${st.length} steps done.</p><div class="prog"><i style="width:${Math.round(dn/st.length*100)}%"></i></div></div><div class="row"><button class="b g" onclick="finishSetup()">Hide</button><button class="b p" onclick="wizInit=false;setTab('setup')">${dn?'Continue setup':'Start setup'}</button></div></div>`;
@@ -574,7 +661,7 @@ function design(){
    <p class="muted small">With the switch off this card is a fixed display, the same for everyone.</p>`;
   const words=`<p class="muted small" style="margin:0 0 4px">Change or translate any customer text (e.g. Sinhala or Tamil). Empty = English default.</p>${labelEd('labels')}`;
   const custom=area('Your own HTML block. Only you can edit this.','customHtml',6);
-  return `<div class="split"><div class="forms">`
+  return brandCopyCard()+`<div class="split"><div class="forms">`
    +acc('d-brand','Business details',E(b.name||'Not set yet'),brand,true)
    +acc('d-look','Colours &amp; style','Presets, colours, fonts and corners',look,false)
    +acc('d-secs','Page sections',`${c.sections.length} shown on the receipt page`,secs,false)
@@ -587,7 +674,7 @@ function design(){
    +`</div>${previewPane()}</div>`}
 function theme(){try{return localStorage.getItem('ra_theme')||'auto'}catch(e){return 'auto'}}
 function setTheme(v){try{v==='auto'?localStorage.removeItem('ra_theme'):localStorage.setItem('ra_theme',v)}catch(e){}if(v==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;redraw()}
-function settings(){
+function settingsCards(){
   const T=S.config.testMode,th=theme();
   return `<div class="card"><div class="head"><div><h2>Appearance</h2><p class="muted small">This admin panel only. Saved on this device.</p></div><div class="seg">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button class="${th===v?'on':''}" onclick="setTheme('${v}')">${l}</button>`).join('')}</div></div></div>`+`<div class="card"><div class="head"><div><h2>Which sales get a receipt</h2><p class="muted small">Web orders are skipped and not stored.</p></div></div>${sw('Counter sales only (ignore web orders)','ignoreOnline')}</div>
   <div class="card"><div class="head"><div><h2>Data &amp; alerts</h2><p class="muted small">Older receipts are deleted automatically. Email signups are kept until you delete them.</p></div></div>
@@ -615,6 +702,18 @@ function settings(){
 
 
 const acctName=id=>{const a=(S.accounts||[]).find(x=>x.id===id),r=(S.config.accounts||{})[id];return (r&&r.name)||(a&&a.businessName)||'Square account'};
+const SSN=[['square','Square connection'],['security','Security & links'],['brand','Brand theme'],['defaults','Defaults for all accounts'],['testing','Test mode'],['backup','Backup & move'],['legacy','Legacy links']];
+function settings(){
+  const parts=settingsCards().split(/(?=<div class="card">)/).filter(x=>x.trim()),by=(...t)=>parts.filter(p=>t.includes((p.match(/<h2>([^<]*)<\/h2>/)||[])[1])).join('');
+  const P={square:()=>connectBlock()+tokenCard(),
+   security:()=>by('Sales page link (no password)','Check a refund'),
+   brand:()=>`<div class="card"><div class="head"><div><h2>Brand theme</h2><p class="muted small">Your logo, colours, fonts and wording live on the Brand theme page${multiAcct()?', where you can also copy the look to your other accounts':''}.</p></div><button class="b p" onclick="setTab('design')">Open Brand theme</button></div></div>`,
+   defaults:()=>by('Appearance','Which sales get a receipt','Data &amp; alerts','WhatsApp message'),
+   testing:()=>by('Test mode'),
+   backup:()=>by('Backup &amp; reset','Move to another Cloudflare account','Setup guide'),
+   legacy:()=>`<div class="card"><div class="head"><div><h2>Legacy links</h2><p class="muted small">The old "all registers" link <code>/r/any</code> mixes every account, so it is not offered once you connect several. Cards already printed with it keep working.</p></div></div><div class="row"><code>${E(location.origin)}/r/any</code> <span class="chip ok">Still works</span></div></div>`};
+  if(!P[sset])sset='square';
+  return `<div class="sset"><nav class="snv" aria-label="Settings">${SSN.map(([k,l])=>`<button ${sset===k?'aria-current="true"':''} onclick="sset='${k}';redraw()">${l}</button>`).join('')}</nav><div class="spane">${P[sset]()}</div></div>`}
 function mkAcctTag(id){S.config.accounts=S.config.accounts||{};const a=S.config.accounts[id]=S.config.accounts[id]||{};a.tag=uniqTag(acctName(id)+' all',id);mark();redraw();flash('Press Save changes to keep the new link')}
 function connectSquare(){if(dirty&&!confirm('You have unsaved changes. They will be lost when you go to Square. Continue anyway?'))return;location.href='/admin/square/connect'}
 async function importAcct(id){
@@ -625,7 +724,16 @@ async function refreshAccounts(){await api('/admin/api/account/refresh','POST',{
 async function disconnectAcct(id){
   if(!confirm('Disconnect "'+acctName(id)+'"? Sales from its branches will stop getting receipts until you connect it again. Stored receipts stay.'))return;
   try{await api('/admin/api/account/disconnect','POST',{id});SQ=null;await load();flash('Disconnected')}catch(e){flash('Could not disconnect')}}
-function acctCard(a){
+function acctLookHtml(b){return `<p class="muted small">Every branch of this account uses these, unless the branch has its own. Blank = the main Design settings.</p>
+   <div class="g2">${inp('Business name',b+'.brand.name')}${inp('Tagline',b+'.brand.tagline')}</div>
+   <div class="g2">${inp('Address',b+'.brand.address')}${inp('Phone',b+'.brand.phone')}</div>
+   <div class="g2">${inp('Website',b+'.brand.website','url')}${inp('Timezone',b+'.brand.timezone','text','e.g. Europe/London')}</div>
+   ${inp('Logo image URL',b+'.brand.logoUrl','url')}${inp('Google review link',b+'.review.googleUrl','url')}
+   <div class="g3">${inp('Accent colour',b+'.brand.accent','text','#1b3b34')}${inp('Background colour',b+'.brand.bg','text','#ffffff')}${inp('Text colour',b+'.brand.ink','text','#14192b')}</div>
+   <div class="g2">${inp('Promo title',b+'.promo.title')}${inp('Promo link',b+'.promo.url','url')}</div>
+   <div class="g2">${inp('Promo text',b+'.promo.text')}${inp('Promo image URL',b+'.promo.image','url')}</div>
+   <h3>Social links</h3>${listEd(b+'.social','Name','https://…','Leave empty to use the main links.')}`}
+function acctCard(a,mode){
   const b='accounts.'+a.id,R=(S.config.accounts||{})[a.id]||{},exp=a.expiresAt?Date.parse(a.expiresAt):0;
   const soon=exp&&exp-Date.now()<3*864e5,state=a.error?'bad':(soon?'warn':'ok');
   const row=(k,v)=>`<div class="kv"><span class="muted small">${E(k)}</span><span>${v}</span></div>`;
@@ -638,19 +746,11 @@ function acctCard(a){
    ${inp('Nickname (only you see it, so you can tell the accounts apart)',b+'.name','text',a.businessName||'e.g. Main shop')}
    <label>Counter sales only<select onchange="set('${b}.ignoreOnline',this.value)">${[['inherit','Follow the main setting'],['yes','Yes, ignore web orders'],['no','No, include web orders']].map(([v,t])=>`<option value="${v}" ${(R.ignoreOnline||'inherit')===v?'selected':''}>${t}</option>`).join('')}</select></label>
    <label class="swl"><span>Pause receipts for this account<small>Its sales get no tap receipt and nothing is stored</small></span><span class="sw"><input type="checkbox" ${R.paused===true?'checked':''} onchange="set('${b}.paused',this.checked)"><i></i></span></label>
-   <details class="help"><summary>Look &amp; details for this account's receipts</summary>
-   <p class="muted small">Every branch of this account uses these, unless the branch has its own. Blank = the main Design settings.</p>
-   <div class="g2">${inp('Business name',b+'.brand.name')}${inp('Tagline',b+'.brand.tagline')}</div>
-   <div class="g2">${inp('Address',b+'.brand.address')}${inp('Phone',b+'.brand.phone')}</div>
-   <div class="g2">${inp('Website',b+'.brand.website','url')}${inp('Timezone',b+'.brand.timezone','text','e.g. Europe/London')}</div>
-   ${inp('Logo image URL',b+'.brand.logoUrl','url')}${inp('Google review link',b+'.review.googleUrl','url')}
-   <div class="g3">${inp('Accent colour',b+'.brand.accent','text','#1b3b34')}${inp('Background colour',b+'.brand.bg','text','#ffffff')}${inp('Text colour',b+'.brand.ink','text','#14192b')}</div>
-   <div class="g2">${inp('Promo title',b+'.promo.title')}${inp('Promo link',b+'.promo.url','url')}</div>
-   <div class="g2">${inp('Promo text',b+'.promo.text')}${inp('Promo image URL',b+'.promo.image','url')}</div>
-   <h3>Social links</h3>${listEd(b+'.social','Name','https://…','Leave empty to use the main links.')}</details>
+   ${mode==='settings'?'':`<details class="help"><summary>Look &amp; details for this account's receipts</summary>${acctLookHtml(b)}</details>`}
    ${inp('Link name for "all registers of this account" (optional)',b+'.tag','text','e.g. shop-one-all')}
-   <div class="row wrap" style="margin-top:14px"><button class="b" onclick="importAcct('${E(a.id)}')">Add its branches below</button>
-    ${a.source==='oauth'?`<button class="b" onclick="connectSquare()">Reconnect</button><button class="b d" onclick="disconnectAcct('${E(a.id)}')">Disconnect</button>`:`<span class="muted small">To change this one, use the Square token card below.</span>`}</div>`;
+   <div class="row wrap" style="margin-top:14px">${mode==='settings'?'':`<button class="b" onclick="importAcct('${E(a.id)}')">Add its branches below</button>`}
+    ${a.source==='oauth'?`<button class="b" onclick="connectSquare()">Reconnect</button><button class="b d" onclick="disconnectAcct('${E(a.id)}')">Disconnect</button>`:`<span class="muted small">To change this one, use Settings → Square connection (Square token).</span>`}</div>`;
+  if(mode==='settings')return `<div class="card"><div class="head"><div><h2><span class="dotc ${state}" style="margin-right:8px"></span>${E(acctName(a.id))}</h2><p class="muted small">${E(a.locations.length+' branch'+(a.locations.length===1?'':'es')+' · '+(a.error?'needs attention':soon?'renews itself soon':'connected'))}</p></div></div>${body}</div>`;
   return acc('acct-'+a.id,`<span class="dotc ${state}" style="margin-right:8px"></span>${E(acctName(a.id))}`,E(a.locations.length+' branch'+(a.locations.length===1?'':'es')+' · '+(a.error?'needs attention':soon?'renews itself soon':'connected')),body,false)}
 function tokenCard(){
   const s=DG&&DG.tokenSource,un=DG&&DG.tokenUnreadable;
@@ -661,7 +761,7 @@ function tokenCard(){
    <label>Paste a new token<input id="tokIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Production access token"></label>
    <div class="row wrap" style="margin-top:10px"><button class="b p" onclick="saveTok()" ${tokBusy?'disabled':''}>${tokBusy?'Checking with Square…':'Check and save'}</button>${s==='admin'?'<button class="b d" onclick="removeTok()">Remove saved token</button>':''}</div>
    <details class="help"><summary>How this stays safe</summary><ul class="how"><li>The token is checked with Square first. A wrong one changes nothing.</li><li>It is saved scrambled (encrypted) with a key that only lives in Cloudflare, and this page can never show it again.</li><li>Only someone signed in to this admin can change it. Never send the token to anyone by chat or email.</li></ul></details></div>`}
-function accountsCard(){
+function connectBlock(){
   const A=S.accounts||[],O=S.oauth||{},wh=location.origin+'/webhook';
   const btn=O.ready?`<button class="b p" onclick="connectSquare()">Connect a Square account</button>`:`<button class="b p" disabled title="Do the one-time setup below first">Connect a Square account</button><p class="small" style="margin:6px 0 0;color:#b45309">This button is off because the <code>SQUARE_APP_ID</code> and <code>SQUARE_APP_SECRET</code> secrets are not set in Cloudflare yet. Add both (steps below), then reload this page.</p>`;
   const setup=`<details class="help" ${O.ready?'':'open'}><summary>${O.ready?'One-time setup (already done)':'One-time setup for the Connect button'}</summary><ol class="how">
@@ -671,12 +771,14 @@ function accountsCard(){
     <li>In <b>Webhooks → Subscriptions</b> keep one subscription for <b>payment.updated</b> at <code>${E(wh)}</code>. It covers every account you connect, with the same signature key.</li>
     <li>Press <b>Connect a Square account</b>, sign in to the account you want and approve. Square asks you to sign in each time, so repeat for the second account.</li></ol></details>`;
   const refresh=A.length?`<button class="b g" onclick="refreshAccounts()">Refresh details from Square</button>`:'';
-  if(A.length===1&&!O.ready)return `<div class="card"><div class="head"><div><h2>Square account</h2><p class="muted small">The account your receipts come from.</p></div></div>
-   ${acctCard(A[0])}<div class="row" style="margin:10px 0">${refresh}</div>
-   <details class="help"><summary>Need more than one Square account?</summary><div class="row" style="margin:10px 0">${btn}</div>${setup}</details></div>`;
-  return `<div class="card"><div class="head"><div><h2>Square accounts</h2><p class="muted small">Each account's receipts, branches and rules. All accounts share this one web address.</p></div>${btn}</div>
-   ${A.length?A.map(acctCard).join(''):'<p class="muted small" style="margin:0 0 8px">No account connected yet.</p>'}
+  return `<div class="card"><div class="head"><div><h2>Square app &amp; connect</h2><p class="muted small">Set up once. Every Square account you connect uses the same app and web address.</p></div>${btn}</div>
+   ${A.length?`<p class="small" style="margin:0 0 6px">${A.length} account${A.length===1?'':'s'} connected: ${E(A.map(x=>acctName(x.id)).join(', '))}.</p>`:'<p class="muted small" style="margin:0 0 8px">No account connected yet.</p>'}
    <div class="row" style="margin:10px 0">${refresh}</div>${setup}</div>`}
+function accountsCard(){
+  const A=S.accounts||[];
+  if(!A.length)return `<div class="card"><div class="head"><div><h2>Square account</h2><p class="muted small">The account your receipts come from.</p></div><button class="b p" onclick="openSettings('square')">Connect in Settings</button></div></div>`;
+  return `<div class="card"><div class="head"><div><h2>Square account</h2><p class="muted small">The account your receipts come from. Connecting more accounts and the Square token are in Settings → Square connection.</p></div></div>
+   ${A.map(a=>acctCard(a)).join('')}<div class="row" style="margin:10px 0"><button class="b g" onclick="refreshAccounts()">Refresh details from Square</button></div></div>`}
 function locations(){
   const o=location.origin,L=S.config.locations||{};
   const imp=`<div class="card"><div class="head"><div><h2>Branches &amp; registers</h2><p class="muted small">Each branch or register gets its own link. Blank fields use your main settings.</p></div>
@@ -684,7 +786,7 @@ function locations(){
   ${sqErr?`<p class="small" style="color:var(--bad);margin:0 0 8px">${E(sqErr)}</p>`:''}
   ${SQ?(SQ.length?`<table><tr><th>Square location</th><th>Details</th><th></th></tr>`+SQ.map(q=>`<tr><td><b>${E(q.name||q.id)}</b><br><span class="muted small">${(S.accounts||[]).length>1?E(acctName(q.accountId))+' · ':''}${E(q.id)}${q.status&&q.status!=='ACTIVE'?' · '+E(q.status):''}</span></td><td class="small muted">${E([q.address,q.phone,q.timezone].filter(Boolean).join(' · '))}</td><td><button class="b" onclick="importLoc('${E(q.id)}')">${(S.config.locations||{})[q.id]?'Fill blanks':'Add'}</button></td></tr>`).join('')+`</table>`:'<p class="muted small">Square returned no locations.</p>'):'<p class="muted small" style="margin:0">Import reads your branches, addresses and logos from Square.</p>'}
   <details class="help"><summary>Add by ID instead</summary><div class="row" style="margin-top:8px"><input id="newLoc" placeholder="Square location or register ID"><button class="b" onclick="addLoc()">Add</button></div></details></div>`;
-  const cardsHtml=Object.entries(L).map(([id,l])=>{const b=`locations.${id}`;
+  const cardsHtml=Object.entries(L).filter(([id,l])=>!inAcct()||(l.account||acctOf(id))===ACCT).map(([id,l])=>{const b=`locations.${id}`;
     const body=`<p class="muted small" style="margin-top:0">${acctOf(id)&&multiAcct()?'Account: <b>'+E(acctName(acctOf(id)))+'</b> · ':''}ID: <code>${E(id)}</code> · Link: <code>${E(o+'/r/'+(l.tag||id))}</code></p>
      <div class="g2">${inp('Label (for you)',b+'.label')}${inp('Link name (optional)',b+'.tag','text','e.g. main')}</div>
      <div class="g2">${inp('Business name',b+'.brand.name')}${inp('Tagline',b+'.brand.tagline')}</div>
@@ -704,27 +806,30 @@ function locations(){
      <details class="help"><summary>Wording for this branch</summary><p class="muted small">Blank boxes use the wording from Design.</p>${labelEd(b+'.labels')}</details>
      <div class="row" style="margin-top:14px"><button class="b d" onclick="delLoc('${E(id)}')">Remove this entry</button></div>`;
     return acc('loc-'+id,E(l.label||id),(acctOf(id)&&multiAcct()?E(acctName(acctOf(id)))+' · ':'')+'Link: /r/'+E(l.tag||id),body,false)}).join('');
-  return tagWarn()+accountsCard()+tokenCard()+imp+registersCard()+cardsHtml}
+  const impA=`<div class="card"><div class="head"><div><h2>Branches &amp; registers of ${E(acctName(ACCT))}</h2><p class="muted small">Each branch or register gets its own link. Blank fields use this account's look, then the brand theme.</p></div>
+   <div class="row"><button class="b p" onclick="importAcct('${E(ACCT)}')">Add its branches from Square</button><button class="b g" onclick="refreshAccounts()">Refresh details from Square</button></div></div></div>`;
+  return inAcct()?tagWarn()+impA+registersCard()+cardsHtml:tagWarn()+accountsCard()+imp+registersCard()+cardsHtml}
 
 
 let custQ='';
 const cm=(...v)=>!custQ||v.some(x=>String(x||'').toLowerCase().includes(custQ));
 const cnt=(n,t)=>custQ?`${n} of ${t}`:t;
-const dl=t=>`<a class="b" style="text-decoration:none;display:inline-flex;align-items:center;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;color:inherit;min-height:34px" href="/admin/export?type=${t}">Download CSV</a>`;
+const dl=t=>`<a class="b" style="text-decoration:none;display:inline-flex;align-items:center;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;color:inherit;min-height:34px" href="/admin/export?type=${t}${inAcct()?'&account='+encodeURIComponent(ACCT):''}">Download CSV</a>`;
+const SGN=()=>S.signups.filter(mine),FBK=()=>S.feedback.filter(mine),LYM=()=>(S.loyalty||[]).filter(x=>!inAcct()||x.mid===ACCT),showAcctCol=()=>multiAcct()&&!inAcct();
 function sqChip(x){
   const m={added:['ok','Added'],existing:['ok','Already in Square'],skipped:['warn','Not sent'],failed:['bad','Failed']}[x.square];
   if(!m)return '<span class="muted small">—</span>';
   return `<span class="small" title="${E(x.squareError||'')}"><span class="dotc ${m[0]}" style="margin-right:6px"></span>${m[1]}</span>`+(x.square==='failed'?` <button class="b" onclick="retrySq('${E(x.key)}')">Try again</button>`:'')+(x.square==='failed'&&x.squareError?`<div class="muted small">${E(x.squareError)}</div>`:'')}
 async function retrySq(key){try{const r=await api('/admin/api/signup/square','POST',{key});await load();flash(r.square==='failed'?'Still failed: '+(r.error||'Square refused it'):'Done')}catch(e){flash('Could not try again')}}
 function signups(){
-  const L=S.signups.slice().reverse().filter(x=>cm(x.email,x.name,x.phone,when(x.at)));
-  return `<div class="card"><div class="row"><h2 style="flex:1">Email signups (${cnt(L.length,S.signups.length)})</h2>${dl('signup')}</div>
-  ${L.length?`<table><tr><th>Date</th><th>Name</th><th>Email</th><th>Phone</th>${multiAcct()?'<th>Account</th>':''}<th>Square</th><th></th></tr>`+L.map(x=>`<tr><td>${E(when(x.at))}</td><td>${E(x.name||'')}</td><td>${E(x.email)}</td><td>${E(x.phone||'')}</td>${multiAcct()?`<td class="small">${E(x.merchantId?acctName(x.merchantId):'')}</td>`:''}<td>${sqChip(x)}</td><td class="r"><button class="b d" onclick="del('${E(x.key)}')">Delete</button></td></tr>`).join('')+`</table>`:`<p class="muted">${custQ?'No matches.':'No signups yet.'}</p>`}
+  const L=SGN().slice().reverse().filter(x=>cm(x.email,x.name,x.phone,when(x.at)));
+  return `<div class="card"><div class="row"><h2 style="flex:1">Email signups (${cnt(L.length,SGN().length)})</h2>${dl('signup')}</div>
+  ${L.length?`<table><tr><th>Date</th><th>Name</th><th>Email</th><th>Phone</th>${showAcctCol()?'<th>Account</th>':''}<th>Square</th><th></th></tr>`+L.map(x=>`<tr><td>${E(when(x.at))}</td><td>${E(x.name||'')}</td><td>${E(x.email)}</td><td>${E(x.phone||'')}</td>${showAcctCol()?`<td class="small">${E(x.merchantId?acctName(x.merchantId):'')}</td>`:''}<td>${sqChip(x)}</td><td class="r"><button class="b d" onclick="del('${E(x.key)}')">Delete</button></td></tr>`).join('')+`</table>`:`<p class="muted">${custQ?'No matches.':'No signups yet.'}</p>`}
   <p class="muted small">Only people who ticked the consent box are stored. Delete entries on request. Deleting here does not remove the person from Square.</p></div>`}
 function feedback(){
-  const L=S.feedback.slice().reverse().filter(x=>cm(x.text,when(x.at),'★'.repeat(x.stars)));
-  return `<div class="card"><div class="row"><h2 style="flex:1">Private feedback (${cnt(L.length,S.feedback.length)})</h2>${dl('feedback')}</div>
-  ${L.length?`<table><tr><th>Date</th><th>Stars</th>${multiAcct()?'<th>Account</th>':''}<th>Comment</th><th></th></tr>`+L.map(x=>`<tr><td>${E(when(x.at))}</td><td>${'★'.repeat(x.stars)}</td>${multiAcct()?`<td class="small">${E(x.merchantId?acctName(x.merchantId):'')}</td>`:''}<td>${E(x.text)}</td><td class="r"><button class="b d" onclick="del('${E(x.key)}')">Delete</button></td></tr>`).join('')+`</table>`:`<p class="muted">${custQ?'No matches.':'No feedback yet.'}</p>`}</div>`}
+  const L=FBK().slice().reverse().filter(x=>cm(x.text,when(x.at),'★'.repeat(x.stars)));
+  return `<div class="card"><div class="row"><h2 style="flex:1">Private feedback (${cnt(L.length,FBK().length)})</h2>${dl('feedback')}</div>
+  ${L.length?`<table><tr><th>Date</th><th>Stars</th>${showAcctCol()?'<th>Account</th>':''}<th>Comment</th><th></th></tr>`+L.map(x=>`<tr><td>${E(when(x.at))}</td><td>${'★'.repeat(x.stars)}</td>${showAcctCol()?`<td class="small">${E(x.merchantId?acctName(x.merchantId):'')}</td>`:''}<td>${E(x.text)}</td><td class="r"><button class="b d" onclick="del('${E(x.key)}')">Delete</button></td></tr>`).join('')+`</table>`:`<p class="muted">${custQ?'No matches.':'No feedback yet.'}</p>`}</div>`}
 function custSearch(v){custQ=v.trim().toLowerCase();document.getElementById('custList').innerHTML=cust==='signups'?signups():cust==='loyalty'?loyaltyTab():feedback()}
 const emsg=e=>{try{return JSON.parse(e.message).error||e.message}catch{return(e&&e.message)||'Something went wrong'}};
 let lyFound=null,lyErr='',lyQ='';
@@ -736,17 +841,17 @@ async function lyFind(){lyQ=document.getElementById('lyq').value;lyErr='';lyFoun
   try{const r=await api('/admin/api/loyalty/find','POST',{q:lyQ});lyFound=r.found;if(!r.found.length)lyErr='Nobody in Square matches that.'}catch(e){lyErr=emsg(e)}redraw()}
 async function lyAdd(i){try{await api('/admin/api/loyalty/member','POST',lyFound[i]);lyFound=null;lyQ='';await load();flash('Added. Press +1 to give the first stamp')}catch(e){flash(emsg(e))}}
 function loyaltyTab(){
-  const L=S.config.loyalty||{},need=L.stamps||5,list=(S.loyalty||[]).filter(x=>cm(x.name,x.phone,x.email));
+  const L=S.config.loyalty||{},need=L.stamps||5,list=LYM().filter(x=>cm(x.name,x.phone,x.email));
   const warn=!L.auto?`<p class="small" style="color:var(--warn)"><b>The loyalty program is off.</b> Switch on "Collect real stamps" under Design -> Email signup &amp; loyalty, and make sure the Loyalty card section is on.</p>`:'';
   const found=lyFound&&lyFound.length?`<div style="margin-top:8px">${lyFound.map((f,i)=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span style="flex:1"><b>${E(f.name||'Unnamed')}</b> <span class="muted small">${E([f.phone,f.email].filter(Boolean).join(' · '))}</span></span><button class="b p" onclick="lyAdd(${i})">Add</button></div>`).join('')}</div>`:'';
-  return `<div class="card"><div class="row"><h2 style="flex:1">Loyalty members (${cnt(list.length,(S.loyalty||[]).length)})</h2></div>${warn}
+  return `<div class="card"><div class="row"><h2 style="flex:1">Loyalty members (${cnt(list.length,LYM().length)})</h2></div>${warn}
    <p class="muted small">A stamp is added automatically for every paid order that has a customer attached in Square POS (search them by phone on the sale). Reward: <b>${E(L.reward||'')}</b> after <b>${need}</b> stamps.${L.minAmount?' Sales under '+E(String(L.minAmount))+' do not earn a stamp.':''}</p>
    ${list.length?`<table><tr><th>Customer</th><th>Stamps</th><th>Earned</th><th>Rewards given</th><th></th></tr>`+list.map(x=>`<tr><td><b>${E(x.name||'Unnamed')}</b><br><span class="muted small">${E([x.phone,x.email].filter(Boolean).join(' · '))}</span></td><td>${x.stamps} / ${need}${x.stamps>=need?' <span class="small"><span class="dotc ok" style="margin:0 4px 0 8px"></span>Reward ready</span>':''}</td><td>${x.earned}</td><td>${x.redeemed}</td><td class="r"><button class="b" onclick="lyAct('${E(x.key)}','add')">+1</button> <button class="b" onclick="lyAct('${E(x.key)}','remove')">-1</button> <button class="b p" ${x.stamps>=need?'':'disabled'} onclick="lyRedeem('${E(x.key)}')">Redeem</button> <button class="b d" onclick="lyAct('${E(x.key)}','delete')">Remove</button></td></tr>`).join('')+`</table>`:'<p class="muted">No members yet. They appear when a sale with a customer attached is paid, or add one below.</p>'}
    <h3>Add a customer by hand</h3><p class="muted small">For a sale where no customer was attached. Type the full phone number or email they gave you.</p>
    <div class="row"><input id="lyq" placeholder="Phone number or email" value="${E(lyQ)}" onkeydown="if(event.key==='Enter')lyFind()"><button class="b p" onclick="lyFind()">Find in Square</button></div>
    ${lyErr?`<p class="small" style="color:var(--bad)">${E(lyErr)}</p>`:''}${found}</div>`}
 function customers(){
-  return `<div class="row wrap"><div class="seg"><button class="${cust==='signups'?'on':''}" onclick="cust='signups';redraw()">Email signups (${S.signups.length})</button><button class="${cust==='feedback'?'on':''}" onclick="cust='feedback';redraw()">Private feedback (${S.feedback.length})</button><button class="${cust==='loyalty'?'on':''}" onclick="cust='loyalty';redraw()">Loyalty (${(S.loyalty||[]).length})</button></div><input class="sbox" type="search" placeholder="Search" aria-label="Search" value="${E(custQ)}" oninput="custSearch(this.value)"></div><div id="custList" style="display:grid;gap:14px">`+(cust==='signups'?signups():cust==='loyalty'?loyaltyTab():feedback())+'</div>'}
+  return `<div class="row wrap"><div class="seg"><button class="${cust==='signups'?'on':''}" onclick="cust='signups';redraw()">Email signups (${SGN().length})</button><button class="${cust==='feedback'?'on':''}" onclick="cust='feedback';redraw()">Private feedback (${FBK().length})</button><button class="${cust==='loyalty'?'on':''}" onclick="cust='loyalty';redraw()">Loyalty (${LYM().length})</button></div><input class="sbox" type="search" placeholder="Search" aria-label="Search" value="${E(custQ)}" oninput="custSearch(this.value)"></div><div id="custList" style="display:grid;gap:14px">`+(cust==='signups'?signups():cust==='loyalty'?loyaltyTab():feedback())+'</div>'}
 // ---- Test sale: pick Square items, check out, get a test receipt (nothing is charged) ----
 let TS={loc:'',items:null,err:'',busy:false,q:'',cart:[],disc:'',tax:'',tip:'',cur:'',msg:'',rows:[],cn:'',cp:''};
 const tsF=()=>{try{return Math.pow(10,new Intl.NumberFormat('en',{style:'currency',currency:TS.cur||'USD'}).resolvedOptions().maximumFractionDigits)}catch{return 100}};

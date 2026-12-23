@@ -73,7 +73,7 @@ export async function admin(req, env, store, u) {
   }
 
   if (p === '/admin/api/sales' && req.method === 'GET') {
-    return salesList(env, store);
+    return salesList(env, store, u.searchParams.get('account') || '');
   }
   if (p === '/admin/api/sales/sent' && req.method === 'POST') { // the cashier pressed the WhatsApp button for this sale (same header + origin check as every other change)
     if (req.headers.get('X-Admin') !== '1' || (req.headers.get('Origin') && req.headers.get('Origin') !== u.origin)) return json({ error: 'bad request' }, 400);
@@ -205,12 +205,12 @@ export async function admin(req, env, store, u) {
     }
     const regSaved = (await store.list('reg:', 500)).map(([, v]) => v), real = receipts.filter(r => !r.test), lastSaleAt = real.length ? real[0].at : null, rej = await store.get('meta:rejected'), lw = await store.get('meta:lastWebhook');
     return json({
-      loyalty: (await store.list('lc:', 2000)).map(([key, c]) => ({ key, name: c.name || '', phone: c.phone || '', email: c.email || '', stamps: c.stamps, earned: c.earned, redeemed: c.redeemed, last: c.last || c.since })).sort((a, b) => b.last - a.last),
+      loyalty: (await store.list('lc:', 2000)).map(([key, c]) => ({ key, name: c.name || '', phone: c.phone || '', email: c.email || '', mid: c.mid || '', stamps: c.stamps, earned: c.earned, redeemed: c.redeemed, last: c.last || c.since })).sort((a, b) => b.last - a.last),
       config: cfg, waAuto: dialFor(Object.values(info.m).find(x => x.country)?.country || ''), accounts, oauth: { ready: oauthReady(env), redirectUri: u.origin + '/oauth/square/callback' },
       alert: { lastSaleAt, hours: cfg.alerts.noSalesHours, stale: !cfg.testMode && !!lastSaleAt && Date.now() - lastSaleAt > cfg.alerts.noSalesHours * 3600e3,
         rejected: rej && rej.at > (lw?.at || 0) ? rej : null, notify: !!cfg.alerts.notifyUrl, tokenFail: (await store.get('meta:tokenFail')) || null },
       stats: Object.fromEntries((await store.list('stat:', 1000)).slice(-30).map(([k, v]) => [k.slice(5), v])),
-      receipts: receipts.slice(0, 50).map(r => ({ id: r.id, at: r.at, total: money(r.total, r.currency), number: r.number, locationId: r.locationId, deviceId: r.deviceId, test: !!r.test, device: r.deviceName, product: r.product, ev: evMap[r.id] || [] })),
+      receipts: receipts.slice(0, 50).map(r => ({ id: r.id, at: r.at, total: money(r.total, r.currency), number: r.number, locationId: r.locationId, merchantId: r.merchantId || info.acct[r.locationId] || '', deviceId: r.deviceId, test: !!r.test, device: r.deviceName, product: r.product, ev: evMap[r.id] || [] })),
       receiptCount: receipts.filter(r => !r.test).length,
       registers: mergeRegs(regSaved, Object.values(receipts.filter(r => !r.test && r.deviceId).reduce((m, r) => {
         const g = m[r.deviceId] ||= { deviceId: r.deviceId, name: '', lastAt: 0, count: 0, locationId: r.locationId };

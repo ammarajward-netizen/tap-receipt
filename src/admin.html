@@ -357,6 +357,12 @@ function labelEd(base){
    +Object.keys(LB_NAMES).map(k=>inp(LB_NAMES[k],base+'.'+k,'text',(S.labelDefaults||{})[k]||'')).join('')+'</div>'}
 function dlCfg(){const b=new Blob([JSON.stringify({app:'tap-receipt',version:S.version,savedAt:new Date().toISOString(),config:S.config},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='receipt-settings-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function dlFull(){location.href='/admin/api/backup'}
+function upFull(el){const f=el.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=async()=>{try{const d=JSON.parse(rd.result);if(d.kind!=='full-backup'||!d.data)throw new Error('this is not a full backup file (use "Download full backup")');
+    if(!confirm('Restore '+Object.keys(d.data).length+' records from this backup into THIS account? Records with the same name are overwritten.'))return;
+    const r=await api('/admin/api/restore','POST',d);flash('Restored '+r.restored+' records');await load()}catch(e){flash('Could not restore: '+e.message)}};
+  rd.readAsText(f);el.value=''}
 function upCfg(el){const f=el.files[0];if(!f)return;const rd=new FileReader();
   rd.onload=async()=>{try{const d=JSON.parse(rd.result),c=d.config||d;if(!c||!c.brand||typeof c.brand!=='object')throw new Error('this file is not a settings backup');
     if(!confirm('Replace ALL current settings with the ones in this backup?'))return;S.config=c;await saveCfg()}catch(e){flash('Could not restore: '+e.message)}};
@@ -581,6 +587,8 @@ function settings(){
    <label class="swl nb"><span>Test mode is ${T?'on':'off'}</span><span class="sw"><input type="checkbox" ${T?'checked':''} onchange="toggleTest(this.checked)"><i></i></span></label></div>
   <div class="card"><div class="head"><div><h2>Backup &amp; reset</h2><p class="muted small">Download all your settings and restore them later if needed.</p></div></div>
    <div class="row wrap"><button class="b" onclick="dlCfg()">Download settings</button><label class="b" style="display:inline-block;margin:0;cursor:pointer;color:var(--ink)">Restore from file…<input type="file" accept=".json,application/json" hidden onchange="upCfg(this)"></label><button class="b d" onclick="resetCfg()">Reset to defaults</button></div></div>
+  <div class="card"><div class="head"><div><h2>Move to another Cloudflare account</h2><p class="muted small">Download a full backup (settings, sales, customers, loyalty stamps, feedback, statistics) from this account, deploy the app on the new account, sign in there and restore the file. <b>Not included:</b> Square connections and the Square access token, the webhook key, and your Cloudflare secrets (ADMIN_TOKEN etc.). On the new account, set the secrets again, reconnect Square and press "Create the webhook for me".</p></div></div>
+   <div class="row wrap"><button class="b" onclick="dlFull()">Download full backup</button><label class="b" style="display:inline-block;margin:0;cursor:pointer;color:var(--ink)">Restore full backup…<input type="file" accept=".json,application/json" hidden onchange="upFull(this)"></label></div></div>
   <div class="card"><div class="head"><div><h2>Setup guide</h2><p class="muted small">Go through the setup steps again.</p></div><button class="b" onclick="wizInit=false;setTab('setup')">Open guide</button></div></div>`}
 
 

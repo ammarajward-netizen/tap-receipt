@@ -15,5 +15,5 @@ const adm=await (await call('/admin',{headers:A})).text(); ok('admin has the Squ
 const sp=await (await call('/sales',{headers:A})).text(); ok('sales page uses the new look',sp.includes('/fonts/sqmarket-bold.woff')&&sp.includes('class="th"')&&!sp.includes('googleapis'));
 ok('admin has the Square dashboard look (sidebar, black buttons)',adm.includes('Square Dashboard look')&&adm.includes('grid-template-columns:224px'));
 ok('public version ships no font files: route answers 404, no crash',(await call('/fonts/sqmarket-regular.woff')).status===404);
-ok('admin names the font but never loads from Google',adm.includes('"SQ Market"')&&!adm.includes('googleapis'));
+ok('admin uses its embedded DM Sans and never loads from Google',adm.includes('"DM Sans"')&&adm.includes('font/woff2;base64')&&!adm.includes('googleapis'));
 console.log(`${pass} passed, ${fail} failed`);

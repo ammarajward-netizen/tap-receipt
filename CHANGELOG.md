@@ -3,6 +3,13 @@
 Check what is live: open `https://YOUR-WORKER/version`, or look next to "Receipt admin" in the admin header.
 Each release bumps `VERSION` in `src/version.js`.
 
+## 1.42.0 (2026-12-23)
+- **The admin is organised around your Square accounts.** With two or more accounts connected, the admin opens on a list of them. Choosing one opens its own area (Overview, Branches, Look, NFC & QR, Customers, Results, Account settings) with a bar that always says which account you are in and a Switch account button. Each area only shows that account's sales, branches and registers, cards and QR codes, signups, feedback, loyalty members and results (counted from its own registers). The Sales page opens filtered to the account (`/sales?account=<id>`, also on the private link). With one account nothing changes except the new Settings layout.
+- **Settings reworked into pages:** Square connection (the one-time Connect setup, the Connect button and the Square token moved here from Locations), Security & links, Brand theme, Defaults for all accounts, Test mode, Backup & move, Legacy links.
+- **Brand theme can be used on every account.** On the Brand theme page (the old Design tab), pick what to copy (colours, logo, promo, social links) and set each account to Follow the brand theme or Copy as own. In an account's Look page: follow the brand theme, or copy the look from another account. Business name, address, phone, website and Google review link are never copied.
+- **Admin restyled to the Square theme:** theme colours (light and dark), weights 400 and 500 only, black pill buttons, 44px tap targets (36px for compact buttons), round status pills, theme link colour and focus ring. On phones, Settings is a list of rows with a back bar, and the bottom bar scrolls sideways when an account area has many pages.
+- Admin state now tells each receipt and loyalty member which account they belong to. New test `test44`. Not in this release (planned): statistics counted per account at the source and a separate loyalty rule set per account; until then Results are summed from each account's registers and the stamp card rules stay shared.
+
 ## 1.41.1 (2026-12-23)
 - **Fixed "Not authorized to list payments for location_id" when reading registers with two Square accounts.** Branches of the account that uses the saved/secret token were read with the other account's sign-in, which Square refuses. Each branch is now read with its own account's token; a branch whose account is not connected is skipped and named (and one failing branch no longer stops the others). The same mix-up is fixed for the Test sale item list. Receipts from webhooks were never affected.
 

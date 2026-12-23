@@ -12,10 +12,10 @@ for (const [id,amt,cur,want,bad] of [['m1',640000,'LKR','Rs',/LKR/],['m2',1500,'
 const v=await call('/version'); const vt=await v.text();
 ok('/version public', v.status===200 && /^tap-receipt \d+\.\d+\.\d+ \(\d{4}-\d\d-\d\d\)$/.test(vt)); console.log(vt);
 const r=await (await call('/receipt/m3')).text();
-ok('generator meta', /<meta name="generator" content="tap-receipt 1\.41\.1">/.test(r));
+ok('generator meta', /<meta name="generator" content="tap-receipt 1\.42\.0">/.test(r));
 const li=await call('/admin/login',{method:'POST',headers:{'Content-Type':'application/json','X-Admin':'1'},body:JSON.stringify({token:'adm-secret'})});
 const ck=li.headers.get('Set-Cookie').split(';')[0];
 const st=await (await call('/admin/api/state',{headers:{Cookie:ck}})).json();
-ok('state has version', st.version==='1.41.1' && !!st.buildDate);
+ok('state has version', st.version==='1.42.0' && !!st.buildDate);
 const ad=await (await call('/admin',{headers:{Cookie:ck}})).text();
 ok('admin header has version slot', ad.includes('id="ver"'));

@@ -41,7 +41,7 @@ export default {
     if (sl && env.ADMIN_TOKEN) { // private Sales link, no password
       if (!(await safeEq(sl[1], await salesKey(env)))) return new Response('not found', { status: 404 });
       if (!sl[2] && req.method === 'GET') return html(SALES_HTML.replace(/\{\{SHOP\}\}/g, esc((await getConfig(store)).brand.name)));
-      if (sl[2] === '/list' && req.method === 'GET') return salesList(env, store);
+      if (sl[2] === '/list' && req.method === 'GET') return salesList(env, store, new URL(req.url).searchParams.get('account') || '');
       if (sl[2] === '/sent' && req.method === 'POST') return salesSent(store, (await req.json().catch(() => ({}))).id);
       return new Response('not found', { status: 404 });
     }
